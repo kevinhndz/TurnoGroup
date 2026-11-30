@@ -3968,3 +3968,74 @@
 .tg-overview-shortcuts .tg-quick-links a:hover {
   border-color: #9a3412;
 }
+
+/* El menu se convierte en un panel desplegable en telefonos y tablets. */
+@media (max-width: 1024px) {
+  .tg-stitch .tg-overview-grid {
+    grid-template-columns: 1fr;
+  }
+  .tg-stitch .tg-overview-ledger .tg-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 20px;
+  }
+}
+@media (max-width: 760px) {
+  .tg-stitch .tg-sidebar {
+    width: min(288px, calc(100vw - 36px));
+  }
+  .tg-stitch .tg-workspace {
+    margin-left: 0;
+  }
+  .tg-stitch .tg-app-header {
+    padding: 12px 16px;
+    gap: 10px;
+  }
+  .tg-stitch .tg-breadcrumb {
+    flex: 1;
+    overflow: hidden;
+  }
+  .tg-breadcrumb [aria-current] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tg-stitch .tg-main {
+    padding: 24px 16px;
+  }
+  .tg-stitch.tg-compacto .tg-app-header > .tg-compact-toggle {
+    display: none;
+  }
+  .tg-stitch .tg-header-actions {
+    gap: 6px;
+  }
+  .tg-stitch .tg-header-actions > .tg-button {
+    padding: 10px;
+    font-size: 11px;
+  }
+  .tg-stitch .tg-sidebar-session .tg-user > span:last-child {
+    display: block;
+  }
+  .tg-stitch .tg-overview-primary > .tg-card,
+  .tg-stitch .tg-overview-ledger {
+    padding: 18px;
+  }
+}
+@media (max-width: 480px) {
+  .tg-stitch .tg-breadcrumb > a,
+  .tg-stitch .tg-breadcrumb > span[aria-hidden] {
+    display: none;
+  }
+  .tg-stitch .tg-overview-ledger .tg-stats {
+    display: block;
+  }
+  .tg-stitch .tg-header-actions .tg-resume-cart {
+    font-size: 11px;
+  }
+}
+.tg-stitch a:focus-visible,
+.tg-stitch button:focus-visible,
+.tg-stitch select:focus-visible {
+  outline: 2px solid #9a3412;
+  outline-offset: 3px;
+}

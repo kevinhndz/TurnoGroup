@@ -242,7 +242,7 @@ function Interior({ children }) {
             className="tg-icon-button tg-sidebar-collapse"
             aria-label="Ocultar menú"
             onClick={() => {
-              if (window.matchMedia('(max-width: 800px)').matches) setMenu(false);
+              if (window.matchMedia('(max-width: 760px)').matches) setMenu(false);
               else alternarCompacto();
             }}
           >

@@ -251,7 +251,9 @@ function Interior({ children }) {
         </div>
         <section className="tg-sidebar-context" aria-label="Empresa y sucursal activa">
           <strong>
-            {superadmin ? 'Plataforma Turno Group' : empresa?.nombre || 'Tu espacio de trabajo'}
+            {superadmin
+              ? 'Plataforma Turno Group'
+              : empresa?.nombre || 'Tu espacio de trabajo'}
           </strong>
           <small>{empresa?.tipo_negocio || 'Gestión presencial'}</small>
           <SelectorContexto />
@@ -306,20 +308,33 @@ function Interior({ children }) {
         </nav>
         <div className="tg-sidebar-bottom">
           <span className="tg-nav-label">Sistema</span>
-          <Link href="/panel/configuracion" aria-current={pathname === '/panel/configuracion' ? 'page' : undefined}>
+          <Link
+            href="/panel/configuracion"
+            aria-current={pathname === '/panel/configuracion' ? 'page' : undefined}
+          >
             <Icon name="settings" size={18} /> Configuración
           </Link>
-          <Link href="/"><Icon name="arrow" size={18} /> Volver al inicio</Link>
+          <Link href="/">
+            <Icon name="arrow" size={18} /> Volver al inicio
+          </Link>
         </div>
         <div className="tg-sidebar-session">
           <Link href="/panel/configuracion" className="tg-user">
-            <span className="tg-avatar">{sesion.usuario.nombre.slice(0, 1).toUpperCase()}</span>
+            <span className="tg-avatar">
+              {sesion.usuario.nombre.slice(0, 1).toUpperCase()}
+            </span>
             <span>
               <strong>{sesion.usuario.nombre}</strong>
               <small>{sesion.rol_empresa || sesion.usuario.rol_plataforma}</small>
             </span>
           </Link>
-          <button className="tg-icon-button" onClick={salir} disabled={saliendo} aria-label={saliendo ? 'Saliendo…' : 'Cerrar sesión'} title="Cerrar sesión">
+          <button
+            className="tg-icon-button"
+            onClick={salir}
+            disabled={saliendo}
+            aria-label={saliendo ? 'Saliendo…' : 'Cerrar sesión'}
+            title="Cerrar sesión"
+          >
             <Icon name="logout" size={18} />
           </button>
         </div>
@@ -346,14 +361,20 @@ function Interior({ children }) {
             <Link href="/panel">Inicio</Link>
             <span aria-hidden="true">›</span>
             <span aria-current="page">
-              {grupos.flatMap((grupo) => grupo.enlaces).find(([, href]) => href === pathname)?.[0] ||
-                (pathname.startsWith('/panel/configuracion') ? 'Configuración' : 'Tu espacio')}
+              {grupos
+                .flatMap((grupo) => grupo.enlaces)
+                .find(([, href]) => href === pathname)?.[0] ||
+                (pathname.startsWith('/panel/configuracion')
+                  ? 'Configuración'
+                  : 'Tu espacio')}
             </span>
           </nav>
           <div className="tg-header-actions">
             {!superadmin && <CarritoPendiente />}
             {!superadmin && (
-              <Link href="/nuevo-pedido" className="tg-button tg-primary">+ Nuevo pedido</Link>
+              <Link href="/nuevo-pedido" className="tg-button tg-primary">
+                + Nuevo pedido
+              </Link>
             )}
           </div>
         </header>

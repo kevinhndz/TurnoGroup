@@ -1,4 +1,21 @@
 const paths = {
+  settings: (
+    <>
+      <path d="m9 3-1 3-3 1-2 3 2 3 1 3 3 1 3 2 3-2 3-1 1-3 2-3-2-3-3-1-1-3H9Z" />
+      <circle cx="12" cy="11" r="3" />
+    </>
+  ),
+  logout: (
+    <>
+      <path d="M9 4H4v16h5M9 12h12m-4-4 4 4-4 4" />
+    </>
+  ),
+  sidebar: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M9 4v16" />
+    </>
+  ),
   cart: (
     <>
       <path d="M3 3h2l3 12h10l3-9H6" />

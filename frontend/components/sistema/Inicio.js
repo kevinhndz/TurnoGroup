@@ -59,7 +59,7 @@ export default function Inicio() {
 
   return (
     <>
-      <div className="tg-section-heading">
+      <div className="tg-section-heading tg-overview-heading">
         <div>
           <span className="tg-eyebrow">
             {new Intl.DateTimeFormat('es-HN', { dateStyle: 'full' }).format(new Date())}
@@ -73,11 +73,7 @@ export default function Inicio() {
               : 'Resumen de tu empresa y de la sucursal seleccionada.'}
           </p>
         </div>
-        {!superadmin && (
-          <Link className="tg-button tg-primary" href="/nuevo-pedido">
-            + Nuevo pedido
-          </Link>
-        )}
+
       </div>
       <Mensaje error={datos.error} />
       {!superadmin && !sesion.id_empresa ? (
@@ -93,27 +89,8 @@ export default function Inicio() {
         </section>
       ) : (
         <>
-          {!!tarjetas.length && (
-            <div className="tg-stats">
-              {tarjetas.map(([titulo, icono, href], indice) => (
-                <Link href={href} key={titulo} className="tg-card tg-stat">
-                  <span className="tg-stat-label">
-                    {titulo}
-                    <Icon name={icono} />
-                  </span>
-                  <strong>
-                    {datos.cargando
-                      ? '…'
-                      : datos.error
-                        ? '—'
-                        : (datos.datos?.[indice]?.total ?? '—')}
-                  </strong>
-                  <small>Ver registros →</small>
-                </Link>
-              ))}
-            </div>
-          )}
-          <div className="tg-home-grid">
+          <div className="tg-overview-grid">
+            <div className="tg-overview-primary">
             <section className="tg-card">
               <span className="tg-eyebrow">
                 {superadmin ? 'GESTIÓN DE PLATAFORMA' : 'PEDIDOS EN CURSO'}
@@ -154,10 +131,16 @@ export default function Inicio() {
                       : 'Crea el primer pedido desde el catálogo de la sucursal.'
                   }
                   icono={superadmin ? 'store' : 'receipt'}
-                />
+                >
+                  {!superadmin && (
+                    <Link href="/nuevo-pedido" className="tg-button tg-secondary">
+                      Ir al catálogo de la sucursal
+                    </Link>
+                  )}
+                </Vacio>
               )}
             </section>
-            <section className="tg-card">
+            <section className="tg-overview-shortcuts">
               <span className="tg-eyebrow">ACCESOS RÁPIDOS</span>
               <h2>A un paso</h2>
               <div className="tg-quick-links">
@@ -170,6 +153,33 @@ export default function Inicio() {
                 ))}
               </div>
             </section>
+            </div>
+          {!!tarjetas.length && (
+            <aside className="tg-overview-ledger" aria-label="Registros de la empresa">
+              <header>
+                <span className="tg-eyebrow">{superadmin ? 'PLATAFORMA' : 'TU EMPRESA'}</span>
+                <h2>Registros actuales</h2>
+              </header>
+            <div className="tg-stats">
+              {tarjetas.map(([titulo, icono, href], indice) => (
+                <Link href={href} key={titulo} className="tg-card tg-stat">
+                  <span className="tg-stat-label">
+                    {titulo}
+                    <Icon name={icono} />
+                  </span>
+                  <strong>
+                    {datos.cargando
+                      ? '…'
+                      : datos.error
+                        ? '—'
+                        : (datos.datos?.[indice]?.total ?? '—')}
+                  </strong>
+                  <small>Ver registros →</small>
+                </Link>
+              ))}
+            </div>
+            </aside>
+          )}
           </div>
         </>
       )}

@@ -216,7 +216,7 @@ function Interior({ children }) {
 
   return (
     <div
-      className={`tg-app ${compacto ? 'tg-compacto' : ''}`}
+      className={`tg-app tg-stitch ${compacto ? 'tg-compacto' : ''}`}
       onKeyDown={(event) => {
         if (event.key === 'Escape') setMenu(false);
       }}
@@ -229,12 +229,28 @@ function Interior({ children }) {
         />
       )}
       <aside className={`tg-sidebar ${menu ? 'is-open' : ''}`}>
-        <Link href="/panel" className="tg-brand">
-          Turno Group
-          <span />
-        </Link>
-        <span className="tg-sidebar-caption">EL ORDEN DETRÁS DEL SERVICIO</span>
+        <div className="tg-sidebar-brand">
+          <div>
+            <Link href="/panel" className="tg-brand">
+              Turno Group
+              <span />
+            </Link>
+            <span className="tg-sidebar-caption">EL ORDEN DETRÁS DEL SERVICIO</span>
+          </div>
+          <button
+            type="button"
+            className="tg-icon-button tg-sidebar-collapse"
+            aria-label="Ocultar menú"
+            onClick={() => {
+              if (window.matchMedia('(max-width: 760px)').matches) setMenu(false);
+              else alternarCompacto();
+            }}
+          >
+            <Icon name="sidebar" size={18} />
+          </button>
+        </div>
         <nav aria-label="Panel de gestión">
+          <span className="tg-nav-label">Espacio de trabajo</span>
           {grupos
             .filter((grupo) => grupo.enlaces.length)
             .map((grupo, indice) => {
@@ -282,11 +298,36 @@ function Interior({ children }) {
             })}
         </nav>
         <div className="tg-sidebar-bottom">
-          <Link href="/panel/configuracion">Configuración</Link>
-          <button onClick={salir} disabled={saliendo}>
-            {saliendo ? 'Saliendo…' : 'Cerrar sesión'}
+          <span className="tg-nav-label">Sistema</span>
+          <Link
+            href="/panel/configuracion"
+            aria-current={pathname === '/panel/configuracion' ? 'page' : undefined}
+          >
+            <Icon name="settings" size={18} /> Configuración
+          </Link>
+          <Link href="/">
+            <Icon name="arrow" size={18} /> Volver al inicio
+          </Link>
+        </div>
+        <div className="tg-sidebar-session">
+          <Link href="/panel/configuracion" className="tg-user">
+            <span className="tg-avatar">
+              {sesion.usuario.nombre.slice(0, 1).toUpperCase()}
+            </span>
+            <span>
+              <strong>{sesion.usuario.nombre}</strong>
+              <small>{sesion.rol_empresa || sesion.usuario.rol_plataforma}</small>
+            </span>
+          </Link>
+          <button
+            className="tg-icon-button"
+            onClick={salir}
+            disabled={saliendo}
+            aria-label={saliendo ? 'Saliendo…' : 'Cerrar sesión'}
+            title="Cerrar sesión"
+          >
+            <Icon name="logout" size={18} />
           </button>
-          <Link href="/">Volver al inicio</Link>
         </div>
       </aside>
       <div className="tg-workspace">
@@ -307,48 +348,37 @@ function Interior({ children }) {
           >
             <Icon name="menu" />
           </button>
-          <div className="tg-header-business">
-            <strong>
-              {superadmin
-                ? 'Plataforma Turno Group'
-                : empresa?.nombre || 'Tu espacio de trabajo'}
-            </strong>
-            <span>{empresa?.tipo_negocio || 'Gestión presencial'}</span>
-          </div>
-          {!superadmin && <CarritoPendiente />}
-          <SelectorContexto />
-          <details
-            className="tg-profile"
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                event.currentTarget.open = false;
-                event.currentTarget.querySelector('summary').focus();
-              }
-            }}
-          >
-            <summary className="tg-user">
-              <span className="tg-avatar">
-                {sesion.usuario.nombre.slice(0, 1).toUpperCase()}
-              </span>
-              <span>
-                <strong>{sesion.usuario.nombre}</strong>
-                <small>{sesion.rol_empresa || sesion.usuario.rol_plataforma}</small>
-              </span>
-            </summary>
-            <div className="tg-profile-menu">
-              <Link
-                href="/panel/configuracion"
-                onClick={(event) => {
-                  event.currentTarget.closest('details').open = false;
-                }}
-              >
-                Configuración
+          <nav className="tg-breadcrumb" aria-label="Ubicación actual">
+            <Link href="/panel">Inicio</Link>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page">
+              {grupos
+                .flatMap((grupo) => grupo.enlaces)
+                .find(([, href]) => href === pathname)?.[0] ||
+                (pathname.startsWith('/panel/configuracion')
+                  ? 'Configuración'
+                  : 'Tu espacio')}
+            </span>
+          </nav>
+          <div className="tg-header-actions">
+            <section className="tg-header-context" aria-label="Empresa y sucursal activa">
+              <div className="tg-header-business">
+                <strong>
+                  {superadmin
+                    ? 'Plataforma Turno Group'
+                    : empresa?.nombre || 'Tu espacio de trabajo'}
+                </strong>
+                <span>{empresa?.tipo_negocio || 'Gestión presencial'}</span>
+              </div>
+              <SelectorContexto />
+            </section>
+            {!superadmin && <CarritoPendiente />}
+            {!superadmin && (
+              <Link href="/nuevo-pedido" className="tg-button tg-primary">
+                + Nuevo pedido
               </Link>
-              <button onClick={salir} disabled={saliendo}>
-                {saliendo ? 'Saliendo…' : 'Cerrar sesión'}
-              </button>
-            </div>
-          </details>
+            )}
+          </div>
         </header>
         <main
           id="contenido"

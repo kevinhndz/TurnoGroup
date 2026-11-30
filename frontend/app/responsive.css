@@ -1,0 +1,234 @@
+/* Cabecera: el contexto acompana las acciones y se reorganiza sin ocultarse. */
+.tg-stitch .tg-app-header {
+  display: flex;
+  flex-wrap: wrap;
+  padding-inline: clamp(16px, 3vw, 48px);
+  gap: 16px 24px;
+}
+.tg-stitch .tg-header-actions {
+  flex: 1 1 580px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 12px 20px;
+  margin-left: 0;
+  min-width: 0;
+}
+.tg-header-context {
+  display: flex;
+  flex: 1 1 300px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  min-width: 0;
+}
+.tg-stitch .tg-header-business {
+  min-width: 0;
+  flex: 1 1 140px;
+}
+.tg-stitch .tg-header-business strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.tg-stitch .tg-header-context .tg-context {
+  display: block;
+  flex: 1 1 200px;
+  width: auto;
+  order: initial;
+  min-width: 0;
+}
+.tg-stitch .tg-header-context .tg-context label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.tg-stitch .tg-header-context select {
+  width: 100%;
+  max-width: 320px;
+  min-width: 0;
+}
+.tg-stitch .tg-header-context .tg-branch-name {
+  display: block;
+  max-width: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.tg-stitch .tg-breadcrumb {
+  flex-shrink: 1;
+  flex-wrap: wrap;
+}
+.tg-stitch .tg-breadcrumb [aria-current] {
+  white-space: normal;
+  overflow: visible;
+}
+
+/* Los hijos de flex y grid deben poder reducirse al ancho disponible. */
+.tg-workspace,
+.tg-main,
+.tg-card,
+.tg-form,
+.tg-finance-card,
+.tg-checkout > *,
+.tg-summary-grid > *,
+.tg-form-grid > *,
+.tg-finance-grid > * {
+  min-width: 0;
+}
+.tg-main,
+.tg-order-main,
+.tg-wizard-main,
+.tg-auth {
+  overflow-wrap: anywhere;
+}
+.tg-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.tg-table-scroll .tg-table {
+  min-width: 600px;
+}
+.tg-modal {
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+}
+.tg-toolbar,
+.tg-section-heading,
+.tg-form-actions,
+.tg-wizard-header,
+.tg-wizard-actions,
+.tg-order-header,
+.tg-finance-controls {
+  flex-wrap: wrap;
+}
+.tg-toolbar > *,
+.tg-list-filters,
+.tg-search,
+.tg-inline-form .tg-field {
+  min-width: 0;
+  max-width: 100%;
+}
+.tg-field :is(input, select, textarea),
+.tg-photo-field input {
+  min-width: 0;
+  max-width: 100%;
+}
+.tg-orders-tabs,
+.tg-category-tabs,
+.tg-stepper {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 1100px) {
+  .tg-catalog-layout,
+  .tg-checkout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tg-cart,
+  .tg-checkout-summary {
+    position: static;
+    width: 100%;
+    max-height: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .tg-stitch .tg-app-header {
+    display: flex;
+    align-items: center;
+  }
+  .tg-stitch .tg-breadcrumb {
+    flex: 1 1 calc(100% - 70px);
+    overflow: visible;
+  }
+  .tg-stitch .tg-header-actions {
+    flex-basis: 100%;
+    width: 100%;
+  }
+  .tg-stitch .tg-header-context {
+    flex-basis: 100%;
+  }
+  .tg-stitch .tg-header-actions .tg-resume-cart {
+    width: auto;
+    flex: 1 1 170px;
+    margin: 0;
+  }
+  .tg-stitch .tg-header-actions > .tg-button {
+    margin: 0;
+    min-height: 44px;
+  }
+  .tg-form-grid,
+  .tg-summary-grid,
+  .tg-finance-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tg-finance-card {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .tg-wizard-main,
+  .tg-order-main {
+    width: calc(100% - 32px);
+    margin-inline: auto;
+  }
+  .tg-wizard-header,
+  .tg-order-header {
+    padding: 16px;
+    gap: 12px;
+  }
+  .tg-list-filters {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .tg-list-filters .tg-field {
+    flex: 1 1 150px;
+  }
+  .tg-toolbar > :last-child {
+    margin-left: 0;
+  }
+  .tg-field :is(input, select, textarea),
+  .tg-search input,
+  .tg-header-context select {
+    font-size: 16px;
+  }
+  .tg-cart-peek-lines article {
+    min-width: 0;
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+  .tg-cart-peek-lines article > strong {
+    grid-column: 2;
+  }
+  .tg-wizard-actions .tg-button,
+  .tg-form-actions .tg-button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .tg-stitch .tg-breadcrumb > a,
+  .tg-stitch .tg-breadcrumb > span[aria-hidden] {
+    display: inline;
+  }
+  .tg-stitch .tg-header-context .tg-header-business,
+  .tg-stitch .tg-header-context .tg-context {
+    flex-basis: 100%;
+  }
+  .tg-stitch .tg-header-context select {
+    max-width: 100%;
+  }
+  .tg-toolbar .tg-search {
+    width: 100%;
+  }
+  .tg-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .tg-choice-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tg-modal {
+    padding: 16px;
+  }
+}

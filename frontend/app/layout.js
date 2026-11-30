@@ -1,6 +1,7 @@
 import { connection } from 'next/server';
 import './globals.css';
 import './sistema.css';
+import './responsive.css';
 import { ProveedorSesion } from '../components/sistema/Sesion';
 
 export const metadata = {

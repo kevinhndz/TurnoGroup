@@ -249,15 +249,6 @@ function Interior({ children }) {
             <Icon name="sidebar" size={18} />
           </button>
         </div>
-        <section className="tg-sidebar-context" aria-label="Empresa y sucursal activa">
-          <strong>
-            {superadmin
-              ? 'Plataforma Turno Group'
-              : empresa?.nombre || 'Tu espacio de trabajo'}
-          </strong>
-          <small>{empresa?.tipo_negocio || 'Gestión presencial'}</small>
-          <SelectorContexto />
-        </section>
         <nav aria-label="Panel de gestión">
           <span className="tg-nav-label">Espacio de trabajo</span>
           {grupos
@@ -370,6 +361,17 @@ function Interior({ children }) {
             </span>
           </nav>
           <div className="tg-header-actions">
+            <section className="tg-header-context" aria-label="Empresa y sucursal activa">
+              <div className="tg-header-business">
+                <strong>
+                  {superadmin
+                    ? 'Plataforma Turno Group'
+                    : empresa?.nombre || 'Tu espacio de trabajo'}
+                </strong>
+                <span>{empresa?.tipo_negocio || 'Gestión presencial'}</span>
+              </div>
+              <SelectorContexto />
+            </section>
             {!superadmin && <CarritoPendiente />}
             {!superadmin && (
               <Link href="/nuevo-pedido" className="tg-button tg-primary">

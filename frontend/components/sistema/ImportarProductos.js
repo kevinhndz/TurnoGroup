@@ -217,6 +217,13 @@ export function ImagenProducto({ producto, guardar }) {
               });
               setImagen(actualizado.ruta_imagen);
               setAviso(`Foto actualizada correctamente: ${archivo.name}`);
+              window.dispatchEvent(new Event('turno-datos'));
+              if (typeof BroadcastChannel === 'function') {
+                // Solo aviso del cambio; cada pestana vuelve a pedir su catalogo autorizado.
+                const canal = new BroadcastChannel('turno-catalogo');
+                canal.postMessage('foto-actualizada');
+                canal.close();
+              }
               guardar();
             } catch (fallo) {
               setError(fallo.message);

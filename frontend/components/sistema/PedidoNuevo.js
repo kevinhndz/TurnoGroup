@@ -1,13 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccesoPrivado, usarSesion } from './Sesion';
 import { useDatos } from './Datos';
 import { Campo, Mensaje, Modal, Vacio } from './Controles';
 import { api, dinero } from '../../lib/api';
 import Icon from '../Icon';
 import SelectorMesas from './SelectorMesas';
+import CatalogoVisual from '../catalogo/CatalogoVisual';
+import DetalleProducto from '../catalogo/DetalleProducto';
+import MostradorPedido from '../catalogo/MostradorPedido';
+import RegistroPedido from '../catalogo/RegistroPedido';
+import ReciboPedido from '../catalogo/ReciboPedido';
 
 export default function PedidoNuevo({
   editar = null,
@@ -35,10 +40,14 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
   const { sesion, mesasHabilitadas } = usarSesion();
   const [paso, setPaso] = useState(incrustado ? 'revision' : 'catalogo');
   const [categoria, setCategoria] = useState('todas');
+  const [vistaCatalogo, setVistaCatalogo] = useState('cuadricula');
+  const [detalleProductoId, setDetalleProductoId] = useState(null);
   const [busqueda, setBusqueda] = useState('');
+  const [efectivoRecibido, setEfectivoRecibido] = useState('');
   const [carrito, setCarrito] = useState([]);
   const [listo, setListo] = useState(false);
   const [nota, setNota] = useState(null);
+  const [confirmarCancelacion, setConfirmarCancelacion] = useState(false);
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
   useEffect(() => {
@@ -49,6 +58,15 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
   const [cotizacion, setCotizacion] = useState(null);
   const [calculando, setCalculando] = useState(false);
   const [creado, setCreado] = useState(null);
+  const [productosRegistro, setProductosRegistro] = useState([]);
+  const [animacionLista, setAnimacionLista] = useState(false);
+  const terminarAnimacion = useCallback(() => setAnimacionLista(true), []);
+  useEffect(() => {
+    if (paso === 'registrando' && creado && animacionLista) {
+      setPaso('confirmado');
+      setEnviando(false);
+    }
+  }, [paso, creado, animacionLista]);
   const [seleccion, setSeleccion] = useState({
     id_tipo_servicio: '',
     id_metodo_pago: '',
@@ -75,6 +93,27 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
       })),
     };
   }, [sesion.id_sucursal, mesasHabilitadas]);
+
+  // Una foto nueva se refleja al volver al catalogo, sin duplicarla en cada vista.
+  useEffect(() => {
+    function refrescar() {
+      if (document.visibilityState === 'visible') datos.recargar();
+    }
+    const canal =
+      typeof BroadcastChannel === 'function'
+        ? new BroadcastChannel('turno-catalogo')
+        : null;
+    if (canal) canal.onmessage = refrescar;
+    window.addEventListener('focus', refrescar);
+    window.addEventListener('turno-datos', refrescar);
+    document.addEventListener('visibilitychange', refrescar);
+    return () => {
+      canal?.close();
+      window.removeEventListener('focus', refrescar);
+      window.removeEventListener('turno-datos', refrescar);
+      document.removeEventListener('visibilitychange', refrescar);
+    };
+  }, [sesion.id_sucursal]);
 
   useEffect(() => {
     function sincronizar(event) {
@@ -328,6 +367,23 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
   async function registrar(event) {
     event.preventDefault();
     if (!cotizacion || calculando || enviando || verificandoOperacion) return;
+    if (!carrito.length) {
+      setError('Agrega al menos un producto al pedido.');
+      return;
+    }
+    const cobrado = editar
+      ? seleccion.cobrado
+      : event.nativeEvent.submitter?.value === 'cobrar';
+    if (
+      cobrado &&
+      d.pagos.find((item) => item.id_metodo_pago === Number(seleccion.id_metodo_pago))
+        ?.clave_concepto === 'efectivo' &&
+      efectivoRecibido !== '' &&
+      Number(efectivoRecibido) < Number(cotizacion.total)
+    ) {
+      setError('El efectivo recibido es menor que el total del pedido.');
+      return;
+    }
     if (
       servicio?.clave_concepto === 'comer_aqui' &&
       servicio.mesas_habilitadas &&
@@ -337,6 +393,10 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
       return;
     }
     setEnviando(true);
+    setCreado(null);
+    setAnimacionLista(false);
+    setProductosRegistro(lineas.map((item) => item.producto).filter(Boolean));
+    setPaso('registrando');
     setError('');
     try {
       claveOperacion.current ||= crypto.randomUUID();
@@ -345,7 +405,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
           claveCarrito,
           JSON.stringify({
             lineas: carrito,
-            seleccion,
+            seleccion: { ...seleccion, cobrado },
             paso,
             claveOperacion: claveOperacion.current,
             actualizado: Date.now(),
@@ -359,7 +419,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
           : {
               ...cuerpo,
               clave_operacion: claveOperacion.current,
-              cobrado: seleccion.cobrado,
+              cobrado,
               total_esperado: Number(cotizacion.total).toFixed(2),
             },
       });
@@ -369,17 +429,28 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
       } catch {}
       setCreado(pedido);
       setCarrito([]);
-      setPaso('confirmado');
     } catch (fallo) {
       setError(fallo.message);
-    } finally {
+      setPaso('revision');
       setEnviando(false);
     }
   }
 
+  const productoDetalle = d.productos.find(
+    (producto) => producto.id === detalleProductoId,
+  );
   const Contenedor = incrustado ? 'div' : 'main';
   return (
     <div className={`tg-wizard tg-orders ${incrustado ? 'tg-inline-checkout' : ''}`}>
+      {productoDetalle && (
+        <DetalleProducto
+          key={productoDetalle.id}
+          producto={productoDetalle}
+          moneda={moneda}
+          agregar={agregar}
+          cerrar={() => setDetalleProductoId(null)}
+        />
+      )}
       <header className="tg-order-header">
         {incrustado ? (
           <button
@@ -409,15 +480,6 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
         <Mensaje error={error} />
         {paso === 'catalogo' && (
           <>
-            <label className="tg-search tg-order-search">
-              <span>Buscar producto</span>
-              <input
-                type="search"
-                placeholder="Buscar producto por nombre…"
-                value={busqueda}
-                onChange={(event) => setBusqueda(event.target.value)}
-              />
-            </label>
             <div className="tg-order-layout">
               <nav className="tg-order-categories" aria-label="Categorías">
                 <button
@@ -439,14 +501,49 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                   ))}
               </nav>
               <section className="tg-catalog-main">
+                <label className="tg-search tg-order-search">
+                  <span>Buscar producto</span>
+                  <input
+                    type="search"
+                    placeholder="Buscar producto por nombre…"
+                    value={busqueda}
+                    onChange={(event) => setBusqueda(event.target.value)}
+                  />
+                </label>
                 <div className="tg-section-heading">
                   <h2>Catálogo de productos</h2>
                   <small>{visibles.length} productos</small>
+                </div>
+                <div
+                  className="tg-catalog-views"
+                  role="group"
+                  aria-label="Vista del catálogo"
+                >
+                  {[
+                    ['cuadricula', 'Catálogo'],
+                    ['explorar', 'Vista animada'],
+                  ].map(([valor, texto]) => (
+                    <button
+                      key={valor}
+                      type="button"
+                      aria-pressed={vistaCatalogo === valor}
+                      onClick={() => setVistaCatalogo(valor)}
+                    >
+                      {texto}
+                    </button>
+                  ))}
                 </div>
                 {!visibles.length ? (
                   <Vacio
                     titulo="No hay productos disponibles"
                     detalle="El gerente debe asignar productos activos a esta sucursal."
+                  />
+                ) : vistaCatalogo !== 'cuadricula' ? (
+                  <CatalogoVisual
+                    key={`${vistaCatalogo}:${categoria}:${busqueda}`}
+                    productos={visibles}
+                    moneda={moneda}
+                    agregar={agregar}
                   />
                 ) : (
                   <div className="tg-product-grid">
@@ -462,21 +559,65 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                               loading="lazy"
                             />
                           ) : (
-                            <Icon name="coffee" size={46} />
+                            <Icon name="product" size={46} />
                           )}
                         </div>
                         <div className="tg-product-body">
                           <h3>{producto.nombre}</h3>
                           <p>{producto.descripcion || 'Sin descripción.'}</p>
+                          <button
+                            type="button"
+                            className="tg-link-button tg-product-detail-link"
+                            onClick={() => setDetalleProductoId(producto.id)}
+                          >
+                            Ver detalle
+                          </button>
                           <footer>
                             <strong>{dinero(producto.precioLocal / 100, moneda)}</strong>
-                            <button
-                              className="tg-button tg-secondary"
-                              onClick={() => agregar(producto)}
-                            >
-                              <Icon name="plus" size={15} />
-                              Agregar
-                            </button>
+                            {lineas.find((item) => item.id_producto === producto.id) ? (
+                              <div className="tg-quantity tg-catalog-quantity">
+                                <button
+                                  type="button"
+                                  aria-label={`Restar ${producto.nombre}`}
+                                  onClick={() =>
+                                    cantidad(
+                                      producto.id,
+                                      (lineas.find(
+                                        (item) => item.id_producto === producto.id,
+                                      )?.cantidad || 0) - 1,
+                                    )
+                                  }
+                                >
+                                  −
+                                </button>
+                                <span>
+                                  {
+                                    lineas.find(
+                                      (item) => item.id_producto === producto.id,
+                                    )?.cantidad
+                                  }
+                                </span>
+                                <button
+                                  type="button"
+                                  aria-label={`Añadir ${producto.nombre}`}
+                                  disabled={
+                                    lineas.find(
+                                      (item) => item.id_producto === producto.id,
+                                    )?.cantidad >= 99
+                                  }
+                                  onClick={() => agregar(producto)}
+                                >
+                                  +
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                className="tg-button tg-secondary"
+                                onClick={() => agregar(producto)}
+                              >
+                                <Icon name="plus" size={15} /> Agregar
+                              </button>
+                            )}
                           </footer>
                         </div>
                       </article>
@@ -484,98 +625,18 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                   </div>
                 )}
               </section>
-              <aside className="tg-cart">
-                <header>
-                  <Icon name="receipt" />
-                  <div>
-                    <h2>Carrito</h2>
-                    <small>
-                      {carrito.reduce((n, item) => n + item.cantidad, 0)} productos
-                    </small>
-                  </div>
-                </header>
-                <div className="tg-cart-lines">
-                  {!lineas.length ? (
-                    <Vacio
-                      titulo="Carrito vacío"
-                      detalle="Selecciona productos del catálogo para armar el pedido."
-                    />
-                  ) : (
-                    lineas.map((item) => (
-                      <article className="tg-cart-line" key={item.id_producto}>
-                        <div>
-                          <h3>{item.producto?.nombre || 'Producto no disponible'}</h3>
-                          <strong>
-                            {dinero(
-                              ((item.producto?.precioLocal || 0) * item.cantidad) / 100,
-                              moneda,
-                            )}
-                          </strong>
-                        </div>
-                        <small>
-                          {dinero((item.producto?.precioLocal || 0) / 100, moneda)} ×{' '}
-                          {item.cantidad}
-                        </small>
-                        <div className="tg-cart-line-actions">
-                          <button
-                            className="tg-link-button"
-                            onClick={() => setNota(item)}
-                          >
-                            {item.nota ? `Nota: ${item.nota}` : '+ Añadir nota libre'}
-                          </button>
-                          <button
-                            className="tg-link-button"
-                            onClick={() => cantidad(item.id_producto, 0)}
-                          >
-                            Quitar
-                          </button>
-                        </div>
-                        <div className="tg-quantity">
-                          <button
-                            aria-label="Restar una unidad"
-                            onClick={() => cantidad(item.id_producto, item.cantidad - 1)}
-                          >
-                            −
-                          </button>
-                          <span>{item.cantidad}</span>
-                          <button
-                            disabled={item.cantidad === 99}
-                            aria-label="Agregar una unidad"
-                            onClick={() => cantidad(item.id_producto, item.cantidad + 1)}
-                          >
-                            +
-                          </button>
-                        </div>
-                      </article>
-                    ))
-                  )}
-                </div>
-                <footer>
-                  <div className="tg-subtotal">
-                    <span>Subtotal de productos</span>
-                    <strong>{dinero(subtotal / 100, moneda)}</strong>
-                  </div>
-                  <button
-                    className="tg-button tg-primary tg-wide"
-                    disabled={!carrito.length || lineas.some((item) => !item.producto)}
-                    onClick={() => {
-                      setError('');
-                      setPaso('revision');
-                    }}
-                  >
-                    Continuar →
-                  </button>
-                  <button
-                    className="tg-link-button"
-                    onClick={() => {
-                      if (window.confirm('¿Quitar los productos de este carrito?'))
-                        setCarrito([]);
-                    }}
-                  >
-                    Cancelar pedido
-                  </button>
-                </footer>
-              </aside>
+              <MostradorPedido
+                lineas={lineas}
+                moneda={moneda}
+                subtotal={subtotal}
+                cantidad={cantidad}
+                anotar={setNota}
+                continuar={() => {
+                  setError('');
+                  setPaso('revision');
+                }}
+                cancelar={() => setConfirmarCancelacion(true)}
+              />
             </div>
           </>
         )}
@@ -583,7 +644,10 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
           <form onSubmit={registrar} className="tg-checkout">
             <div className="tg-step-stack">
               <section className="tg-card">
-                <h2>1. Tipo de servicio</h2>
+                <div className="tg-checkout-section-title">
+                  <h2>1. Tipo de servicio</h2>
+                  <span>Paso 1 de 2</span>
+                </div>
                 <div className="tg-choice-grid">
                   {d.servicios.map((item) => (
                     <button
@@ -642,9 +706,19 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                     />
                   </Campo>
                 )}
+                <Campo label="Nota de preparación (opcional)">
+                  <textarea
+                    maxLength={1000}
+                    value={seleccion.nota}
+                    onChange={(event) => cambiar('nota', event.target.value)}
+                  />
+                </Campo>
               </section>
               <section className="tg-card">
-                <h2>2. ¿Cómo pagará el cliente?</h2>
+                <div className="tg-checkout-section-title">
+                  <h2>2. Método de pago</h2>
+                  <span>Paso 2 de 2</span>
+                </div>
                 <div className="tg-choice-grid tg-payment-options">
                   {d.pagos.map((item) => (
                     <button
@@ -657,24 +731,16 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                       onClick={() => cambiar('id_metodo_pago', item.id_metodo_pago)}
                     >
                       <span className="tg-payment-art" aria-hidden="true">
-                        {item.clave_concepto === 'tarjeta' ? (
-                          <span className="tg-bank-card">
-                            <span className="tg-card-chip" />
-                            <span>•••• •••• ••••</span>
-                            <span className="tg-card-circles" />
-                          </span>
-                        ) : item.clave_concepto === 'transferencia' ? (
-                          <span className="tg-bank-app">
-                            <span>Transferencia</span>
-                            <strong>✓</strong>
-                            <span>Recibida</span>
-                          </span>
-                        ) : (
-                          <span className="tg-cash-note">
-                            <strong>L</strong>
-                            <span>EFECTIVO</span>
-                          </span>
-                        )}
+                        <Icon
+                          name={
+                            item.clave_concepto === 'tarjeta'
+                              ? 'card'
+                              : item.clave_concepto === 'transferencia'
+                                ? 'transfer'
+                                : 'money'
+                          }
+                          size={22}
+                        />
                       </span>
                       <strong>{item.nombre_visible}</strong>
                       <small>
@@ -685,60 +751,106 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                     </button>
                   ))}
                 </div>
-                <label className="tg-check">
-                  <input
-                    type="checkbox"
-                    checked={seleccion.cobrado}
-                    onChange={(event) => cambiar('cobrado', event.target.checked)}
-                  />
-                  Registrar que ya se recibió el pago
-                </label>
-                <p className="tg-muted">
-                  Selecciona el método con el que pagó el cliente. También puedes guardar
-                  el pedido pendiente y registrar el cobro después desde Pedidos.
-                </p>
-                <Campo label="Descuento">
-                  <select
-                    value={seleccion.id_descuento}
-                    onChange={(event) => cambiar('id_descuento', event.target.value)}
-                  >
-                    <option value="">Sin descuento</option>
-                    {d.descuentos.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.nombre} ·{' '}
-                        {item.tipo_descuento === 'Porcentaje'
-                          ? `${item.valor}%`
-                          : dinero(item.valor, moneda)}
-                      </option>
-                    ))}
-                  </select>
-                </Campo>
-                <Campo label="Nota general del pedido">
-                  <textarea
-                    maxLength={1000}
-                    value={seleccion.nota}
-                    onChange={(event) => cambiar('nota', event.target.value)}
-                  />
-                </Campo>
+                {d.pagos.find(
+                  (item) => item.id_metodo_pago === Number(seleccion.id_metodo_pago),
+                )?.clave_concepto === 'efectivo' && (
+                  <div className="tg-change-card">
+                    <div className="tg-change-heading">
+                      <strong>Cálculo rápido de cambio</strong>
+                      <div>
+                        {[
+                          Number(cotizacion?.total || 0),
+                          ...(moneda === 'HNL' ? [150, 200, 500] : [20, 50, 100]),
+                        ].map((valor, indice) => (
+                          <button
+                            type="button"
+                            key={`${valor}-${indice}`}
+                            onClick={() => setEfectivoRecibido(String(valor))}
+                          >
+                            {indice === 0 ? 'Exacto' : dinero(valor, moneda)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="tg-change-fields">
+                      <Campo label={`Efectivo recibido (${moneda})`}>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          inputMode="decimal"
+                          value={efectivoRecibido}
+                          onChange={(event) => setEfectivoRecibido(event.target.value)}
+                        />
+                      </Campo>
+                      <output>
+                        Cambio a entregar{' '}
+                        <strong>
+                          {dinero(
+                            Math.max(
+                              0,
+                              Number(efectivoRecibido || 0) -
+                                Number(cotizacion?.total || 0),
+                            ),
+                            moneda,
+                          )}
+                        </strong>
+                      </output>
+                    </div>
+                  </div>
+                )}
+                {d.pagos.find(
+                  (item) => item.id_metodo_pago === Number(seleccion.id_metodo_pago),
+                )?.clave_concepto === 'tarjeta' && (
+                  <p className="tg-muted">
+                    Procesa el cobro en la terminal POS y luego confirma el pedido.
+                  </p>
+                )}
+                {editar && (
+                  <label className="tg-check">
+                    <input
+                      type="checkbox"
+                      checked={seleccion.cobrado}
+                      onChange={(event) => cambiar('cobrado', event.target.checked)}
+                    />{' '}
+                    Registrar que ya se recibió el pago
+                  </label>
+                )}
               </section>
             </div>
             <aside className="tg-card tg-checkout-summary">
               <h2>Resumen del pedido</h2>
-              <button
-                type="button"
-                className="tg-link-button"
-                disabled={enviando}
-                onClick={() => (incrustado ? alCerrar?.() : setPaso('catalogo'))}
-              >
-                {incrustado ? '← Volver al carrito' : '← Volver al catálogo'}
-              </button>
+              <span className="tg-badge">
+                {lineas.reduce((total, item) => total + item.cantidad, 0)} artículos
+              </span>
               <div className="tg-review-lines">
                 {lineas.map((item) => (
                   <div key={item.id_producto}>
                     <span>
-                      {item.cantidad} × {item.producto?.nombre}
+                      <strong>{item.producto?.nombre}</strong>
+                      <small>
+                        {dinero((item.producto?.precioLocal || 0) / 100, moneda)} c/u
+                      </small>
                       <small>{item.nota}</small>
                     </span>
+                    <div className="tg-quantity">
+                      <button
+                        type="button"
+                        aria-label={`Restar ${item.producto?.nombre}`}
+                        onClick={() => cantidad(item.id_producto, item.cantidad - 1)}
+                      >
+                        −
+                      </button>
+                      <span>{item.cantidad}</span>
+                      <button
+                        type="button"
+                        disabled={item.cantidad >= 99}
+                        aria-label={`Añadir ${item.producto?.nombre}`}
+                        onClick={() => cantidad(item.id_producto, item.cantidad + 1)}
+                      >
+                        +
+                      </button>
+                    </div>
                     <strong>
                       {dinero(
                         ((item.producto?.precioLocal || 0) * item.cantidad) / 100,
@@ -748,6 +860,30 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                   </div>
                 ))}
               </div>
+              <button
+                type="button"
+                className="tg-link-button"
+                disabled={enviando}
+                onClick={() => (incrustado ? alCerrar?.() : setPaso('catalogo'))}
+              >
+                + Agregar más productos
+              </button>
+              <Campo label="Descuento">
+                <select
+                  value={seleccion.id_descuento}
+                  onChange={(event) => cambiar('id_descuento', event.target.value)}
+                >
+                  <option value="">Sin descuento</option>
+                  {d.descuentos.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.nombre} ·{' '}
+                      {item.tipo_descuento === 'Porcentaje'
+                        ? `${item.valor}%`
+                        : dinero(item.valor, moneda)}
+                    </option>
+                  ))}
+                </select>
+              </Campo>
               {calculando ? (
                 <p role="status">Calculando total…</p>
               ) : (
@@ -775,34 +911,65 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                 )
               )}
               <Mensaje error={error} />
-              <button
-                className="tg-button tg-primary tg-wide"
-                disabled={enviando || calculando || verificandoOperacion || !cotizacion}
-              >
-                {enviando
-                  ? 'Guardando…'
-                  : editar
-                    ? 'Guardar cambios'
-                    : 'Registrar pedido'}
-              </button>
+              {editar ? (
+                <button
+                  className="tg-button tg-primary tg-wide"
+                  disabled={enviando || calculando || verificandoOperacion || !cotizacion}
+                >
+                  Guardar cambios
+                </button>
+              ) : (
+                <div className="tg-checkout-actions">
+                  <button
+                    className="tg-button tg-secondary tg-wide"
+                    type="submit"
+                    value="pendiente"
+                    disabled={
+                      enviando ||
+                      calculando ||
+                      verificandoOperacion ||
+                      !cotizacion ||
+                      !carrito.length
+                    }
+                  >
+                    Guardar como pendiente
+                  </button>
+                  <button
+                    className="tg-button tg-primary tg-wide"
+                    type="submit"
+                    value="cobrar"
+                    disabled={
+                      enviando ||
+                      calculando ||
+                      verificandoOperacion ||
+                      !cotizacion ||
+                      !carrito.length
+                    }
+                  >
+                    {enviando
+                      ? 'Guardando…'
+                      : `Cobrar ${dinero(cotizacion?.total || 0, moneda)}`}
+                  </button>
+                </div>
+              )}
             </aside>
           </form>
         )}
+        {paso === 'registrando' && (
+          <RegistroPedido
+            productos={productosRegistro}
+            moneda={moneda}
+            terminar={terminarAnimacion}
+          />
+        )}
         {paso === 'confirmado' && creado && (
-          <section className="tg-card tg-confirmation">
-            <span className="tg-empty-icon">
-              <Icon name="check" size={32} />
-            </span>
-            <span className="tg-badge">Pedido registrado</span>
-            <h1>Todo listo, pedido #TG-{creado.id}</h1>
-            <p>El pedido quedó guardado en {d.sucursal.nombre}.</p>
-            <div className="tg-confirmation-total">
-              {dinero(creado.total, creado.moneda)}
-            </div>
-            <p>
-              {creado.fecha_pago ? 'Cobro registrado' : 'Pendiente de cobro'} ·{' '}
-              {creado.estado}
-            </p>
+          <ReciboPedido
+            pedido={creado}
+            productos={d.productos}
+            sucursal={d.sucursal.nombre}
+            pagos={d.pagos}
+            servicios={d.servicios}
+          >
             <div className="tg-form-actions">
               <Link
                 className="tg-button tg-primary"
@@ -834,7 +1001,31 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                 </Link>
               )}
             </div>
-          </section>
+          </ReciboPedido>
+        )}
+        {confirmarCancelacion && (
+          <Modal titulo="Cancelar carrito" cerrar={() => setConfirmarCancelacion(false)}>
+            <p>Se quitarán todos los productos de este pedido. ¿Quieres continuar?</p>
+            <div className="tg-cancel-actions">
+              <button
+                type="button"
+                className="tg-button tg-secondary"
+                onClick={() => setConfirmarCancelacion(false)}
+              >
+                Seguir con el pedido
+              </button>
+              <button
+                type="button"
+                className="tg-button tg-primary"
+                onClick={() => {
+                  setCarrito([]);
+                  setConfirmarCancelacion(false);
+                }}
+              >
+                Sí, vaciar carrito
+              </button>
+            </div>
+          </Modal>
         )}
         {nota && (
           <Modal titulo="Nota de producto" cerrar={() => setNota(null)}>

@@ -77,6 +77,24 @@ const paths = {
       <path d="M5 9h1M18 15h1" />
     </>
   ),
+  card: (
+    <>
+      <rect x="2" y="5" width="20" height="14" rx="2" />
+      <path d="M2 10h20M6 15h5" />
+    </>
+  ),
+  transfer: (
+    <>
+      <rect x="5" y="2" width="14" height="20" rx="2" />
+      <path d="M9 7h6M9 11h6M10 17l2 2 3-3" />
+    </>
+  ),
+  product: (
+    <>
+      <path d="m3 7 9-4 9 4v10l-9 4-9-4V7Z" />
+      <path d="m3 7 9 4 9-4M12 11v10" />
+    </>
+  ),
   upload: (
     <>
       <path d="M14 2H5v20h14V7l-5-5ZM14 2v5h5M12 18V10m-3 3 3-3 3 3" />

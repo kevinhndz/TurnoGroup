@@ -157,23 +157,20 @@ test('mesero registra un pedido pendiente y cobra una sola vez desde pedidos', a
     .getByRole('article')
     .filter({ has: page.getByRole('heading', { name: 'Cafe E2E 1', exact: true }) });
   await producto.getByRole('button', { name: 'Agregar', exact: true }).click();
-  await page.getByRole('button', { name: 'Continuar →', exact: true }).click();
+  await page.getByRole('button', { name: 'Continuar pedido →', exact: true }).click();
   await page
     .getByLabel('Nombre del cliente (requerido)', { exact: true })
     .fill('Cliente navegador');
   await page
     .getByLabel('Teléfono de contacto (requerido)', { exact: true })
     .fill('99991234');
-  await page
-    .getByRole('checkbox', { name: 'Registrar que ya se recibió el pago' })
-    .uncheck();
   const respuesta = page.waitForResponse(
     (r) =>
       /\/pedidos\/?$/.test(r.url()) &&
       r.request().method() === 'POST' &&
       r.status() !== 308,
   );
-  await page.getByRole('button', { name: 'Registrar pedido', exact: true }).click();
+  await page.getByRole('button', { name: 'Guardar como pendiente', exact: true }).click();
   const creado = await respuesta;
   expect(creado.status()).toBe(201);
   const pedido = await creado.json();

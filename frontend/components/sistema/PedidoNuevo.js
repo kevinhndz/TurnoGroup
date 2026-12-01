@@ -9,7 +9,7 @@ import { api, dinero } from '../../lib/api';
 import Icon from '../Icon';
 import SelectorMesas from './SelectorMesas';
 import CatalogoVisual from '../catalogo/CatalogoVisual';
-import { preparacionCafe } from '../catalogo/productos';
+import DetalleProducto from '../catalogo/DetalleProducto';
 
 export default function PedidoNuevo({
   editar = null,
@@ -38,6 +38,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
   const [paso, setPaso] = useState(incrustado ? 'revision' : 'catalogo');
   const [categoria, setCategoria] = useState('todas');
   const [vistaCatalogo, setVistaCatalogo] = useState('cuadricula');
+  const [detalleProductoId, setDetalleProductoId] = useState(null);
   const [busqueda, setBusqueda] = useState('');
   const [carrito, setCarrito] = useState([]);
   const [listo, setListo] = useState(false);
@@ -401,9 +402,21 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
     }
   }
 
+  const productoDetalle = d.productos.find(
+    (producto) => producto.id === detalleProductoId,
+  );
   const Contenedor = incrustado ? 'div' : 'main';
   return (
     <div className={`tg-wizard tg-orders ${incrustado ? 'tg-inline-checkout' : ''}`}>
+      {productoDetalle && (
+        <DetalleProducto
+          key={productoDetalle.id}
+          producto={productoDetalle}
+          moneda={moneda}
+          agregar={agregar}
+          cerrar={() => setDetalleProductoId(null)}
+        />
+      )}
       <header className="tg-order-header">
         {incrustado ? (
           <button
@@ -473,12 +486,8 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                   aria-label="Vista del catálogo"
                 >
                   {[
-                    ['cuadricula', 'Cuadrícula'],
-                    ['detalle', 'Lista con detalle'],
-                    ['explorar', 'Explorar'],
-                    ...(d.productos.some((producto) => preparacionCafe(producto))
-                      ? [['cafe', 'Preparar café']]
-                      : []),
+                    ['cuadricula', 'Catálogo'],
+                    ['explorar', 'Vista animada'],
                   ].map(([valor, texto]) => (
                     <button
                       key={valor}
@@ -499,7 +508,6 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                   <CatalogoVisual
                     key={`${vistaCatalogo}:${categoria}:${busqueda}`}
                     productos={visibles}
-                    vista={vistaCatalogo}
                     moneda={moneda}
                     agregar={agregar}
                   />
@@ -523,6 +531,13 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                         <div className="tg-product-body">
                           <h3>{producto.nombre}</h3>
                           <p>{producto.descripcion || 'Sin descripción.'}</p>
+                          <button
+                            type="button"
+                            className="tg-link-button tg-product-detail-link"
+                            onClick={() => setDetalleProductoId(producto.id)}
+                          >
+                            Ver detalle
+                          </button>
                           <footer>
                             <strong>{dinero(producto.precioLocal / 100, moneda)}</strong>
                             <button

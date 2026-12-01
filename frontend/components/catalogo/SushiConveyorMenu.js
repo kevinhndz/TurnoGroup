@@ -213,6 +213,7 @@ export function SushiConveyorMenu({
   onActiveChange,
   onOpenChange,
   onAdd,
+  detalleAdicional,
   legend,
   labels = DEFAULT_LABELS,
   className,
@@ -1346,6 +1347,7 @@ export function SushiConveyorMenu({
           source={openSource}
           onLift={onLift}
           onAdd={onDialogAdd}
+          detalleAdicional={detalleAdicional}
           onClose={onDialogClose}
         />
       )}
@@ -1363,6 +1365,7 @@ function DishDialog({
   source,
   onLift,
   onAdd,
+  detalleAdicional,
   onClose,
 }) {
   const dialogRef = React.useRef(null);
@@ -1566,6 +1569,7 @@ function DishDialog({
               {item.description}
             </p>
           )}
+          {detalleAdicional?.(item)}
           {item.details && item.details.length > 0 && (
             <ul className="flex flex-wrap justify-center gap-2 sm:justify-start">
               {item.details.map((detail) => (

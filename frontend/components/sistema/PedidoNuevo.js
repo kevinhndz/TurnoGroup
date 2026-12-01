@@ -461,15 +461,6 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
         <Mensaje error={error} />
         {paso === 'catalogo' && (
           <>
-            <label className="tg-search tg-order-search">
-              <span>Buscar producto</span>
-              <input
-                type="search"
-                placeholder="Buscar producto por nombre…"
-                value={busqueda}
-                onChange={(event) => setBusqueda(event.target.value)}
-              />
-            </label>
             <div className="tg-order-layout">
               <nav className="tg-order-categories" aria-label="Categorías">
                 <button
@@ -491,6 +482,15 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                   ))}
               </nav>
               <section className="tg-catalog-main">
+                <label className="tg-search tg-order-search">
+                  <span>Buscar producto</span>
+                  <input
+                    type="search"
+                    placeholder="Buscar producto por nombre…"
+                    value={busqueda}
+                    onChange={(event) => setBusqueda(event.target.value)}
+                  />
+                </label>
                 <div className="tg-section-heading">
                   <h2>Catálogo de productos</h2>
                   <small>{visibles.length} productos</small>

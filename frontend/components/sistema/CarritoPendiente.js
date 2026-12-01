@@ -14,6 +14,7 @@ export default function CarritoPendiente() {
   const [checkout, setCheckout] = useState(false);
   const [bloqueado, setBloqueado] = useState(false);
   const [abierto, setAbierto] = useState(false);
+  const [confirmarDescarte, setConfirmarDescarte] = useState(false);
   const [catalogo, setCatalogo] = useState(null);
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
@@ -126,18 +127,17 @@ export default function CarritoPendiente() {
     setAbierto(false);
     setCheckout(false);
     setRespaldo(null);
+    setConfirmarDescarte(false);
   }
   function descartar() {
-    if (
-      !window.confirm(
-        '¿Descartar este carrito? Un pedido ya registrado, si existe, se conserva.',
-      )
-    )
-      return;
+    setConfirmarDescarte(true);
+  }
+  function confirmarDescartar() {
     sessionStorage.removeItem(pendiente.clave);
     setAbierto(false);
     setCheckout(false);
     setRespaldo(null);
+    setConfirmarDescarte(false);
     window.dispatchEvent(
       new CustomEvent('turno-carrito', {
         detail: { clave: pendiente.clave, lineas: [] },
@@ -284,6 +284,30 @@ export default function CarritoPendiente() {
                 )}
               </>
             )}
+          </div>
+        </Modal>
+      )}
+      {confirmarDescarte && (
+        <Modal titulo="Cancelar carrito" cerrar={() => setConfirmarDescarte(false)}>
+          <p>
+            ¿Quieres descartar los productos de este carrito? Si ya registraste un pedido,
+            ese pedido se conserva.
+          </p>
+          <div className="tg-cart-discard-actions">
+            <button
+              type="button"
+              className="tg-button tg-secondary"
+              onClick={() => setConfirmarDescarte(false)}
+            >
+              Seguir con el carrito
+            </button>
+            <button
+              type="button"
+              className="tg-button tg-primary"
+              onClick={confirmarDescartar}
+            >
+              Sí, descartar carrito
+            </button>
           </div>
         </Modal>
       )}

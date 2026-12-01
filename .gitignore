@@ -18,6 +18,10 @@ frontend/.env*
 .env.pruebas
 
 .archivos/
+implementation.md
+imp2.md
+checkout.md
+details.md
 
 # Credenciales de migracion y otros entornos locales
 .env.*

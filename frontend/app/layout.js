@@ -3,7 +3,9 @@ import './globals.css';
 import './sistema.css';
 import './responsive.css';
 import './catalogo-animado.css';
+import './tema-glass.css';
 import { ProveedorSesion } from '../components/sistema/Sesion';
+import TemaSistema from '../components/sistema/TemaSistema';
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
@@ -50,6 +52,7 @@ export default async function RootLayout({ children }) {
           Saltar al contenido
         </a>
         <ProveedorSesion>{children}</ProveedorSesion>
+        <TemaSistema />
       </body>
     </html>
   );

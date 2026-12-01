@@ -11,6 +11,7 @@ ROLES_EMPRESA = ("Gerente", "Administrador", "Mesero")
 # Rutas conocidas por la capa de autorizacion.
 RUTAS_CON_PERMISO = {
     ("POST", "/productos/menu-inteligente/preparar"),
+    ("POST", "/productos/menu-inteligente/dictar"),
     ("POST", "/productos/menu-inteligente/revisar"),
     ("POST", "/productos/menu-inteligente/confirmar"),
     ("POST", "/usuarios/verificacion/solicitar"),
@@ -18,6 +19,7 @@ RUTAS_CON_PERMISO = {
     ("POST", "/usuarios/{id}/correo/solicitar"),
     ("POST", "/usuarios/{id}/correo/confirmar"),
     ("GET", "/finanzas/dashboard"),
+    ("GET", "/finanzas/informe.pdf"),
     ("POST", "/productos/revisar-archivo"),
     ("POST", "/suscripciones/desactivar-cuenta"),
     ("POST", "/suscripciones/tarjetas"),
@@ -144,6 +146,7 @@ RUTAS_CON_PERMISO = {
     ("POST", "/servicios-sucursales/{id_sucursal}/{id_tipo_servicio}/desactivar"),
     ("POST", "/sesiones/cerrar"),
     ("POST", "/sesiones/iniciar"),
+    ("POST", "/sesiones/google"),
     ("POST", "/sesiones/renovar"),
     ("POST", "/sesiones/revocar-todas"),
     ("POST", "/sucursales/"),
@@ -263,6 +266,7 @@ def autorizar_ruta(request: Request, db: Session = Depends(abrir_puerta_bd)):
         return
     if (ruta, metodo) in {
         ("/sesiones/iniciar", "POST"),
+        ("/sesiones/google", "POST"),
         ("/invitaciones-laborales/registrar", "POST"),
         ("/recuperaciones-clave/solicitar", "POST"),
         ("/recuperaciones-clave/restablecer", "POST"),
@@ -426,7 +430,7 @@ def aplicar_rate_limit(request: Request, ruta: str, metodo: str) -> None:
         limitar_por_ip(request, "cambio_correo", 5, ventana)
     elif ruta == "/usuarios/registro-negocio":
         limitar_por_ip(request, "registro", revision.LIMITE_REGISTRO, ventana)
-    elif ruta == "/sesiones/iniciar":
+    elif ruta in ("/sesiones/iniciar", "/sesiones/google"):
         limitar_por_ip(request, "login", revision.LIMITE_LOGIN, ventana)
     elif ruta in (
         "/recuperaciones-clave/solicitar",

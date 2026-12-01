@@ -7,6 +7,7 @@ from backend.Sesiones.repository import SesionRepository
 from backend.Sesiones.schema import (
     RespuestaSesion,
     Revisar_Json_Iniciar_Sesion,
+    Revisar_Json_Google,
     Revisar_Json_Seleccionar_Contexto,
 )
 from backend.Sesiones.service import SesionService as service
@@ -58,6 +59,19 @@ def iniciar_sesion(
     request.state.sesion_validada = (sesion, usuario)
     poner_cookie(response, token, sesion.vencimiento)
 
+    return service.respuesta_sesion_service(sesion, usuario, db)
+
+
+@router.post("/google", response_model=RespuestaSesion)
+def iniciar_con_google(
+    json: Revisar_Json_Google,
+    request: Request,
+    response: Response,
+    db: Session = Depends(abrir_puerta_bd),
+):
+    sesion, usuario, token = service.iniciar_google_service(json.credential, db)
+    request.state.sesion_validada = (sesion, usuario)
+    poner_cookie(response, token, sesion.vencimiento)
     return service.respuesta_sesion_service(sesion, usuario, db)
 
 

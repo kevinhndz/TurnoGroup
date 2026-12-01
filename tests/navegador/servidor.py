@@ -171,7 +171,7 @@ def preparar():
     from backend.Productos import menu_ia
     from backend.Productos.menu_schema import ExtraccionMenu
 
-    def leer_menu_prueba(solicitud, moneda):
+    def leer_menu_prueba(solicitud, moneda, categorias_existentes):
         if solicitud.imagen:
             menu_ia.preparar_imagen(solicitud.imagen)
         productos = []

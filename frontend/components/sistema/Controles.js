@@ -29,12 +29,20 @@ export function Vacio({
   titulo = 'Todavía no hay registros',
   detalle,
   children,
-  icono = 'book',
+  icono = 'dots',
 }) {
   return (
     <div className="tg-empty">
-      <span className="tg-empty-icon">
-        <Icon name={icono} size={26} />
+      <span className="tg-empty-icon" aria-hidden="true">
+        {icono === 'dots' ? (
+          <span className="tg-empty-dots">
+            <i />
+            <i />
+            <i />
+          </span>
+        ) : (
+          <Icon name={icono} size={26} />
+        )}
       </span>
       <h3>{titulo}</h3>
       {detalle && <p>{detalle}</p>}

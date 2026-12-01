@@ -26,6 +26,8 @@ export default function MenuInteligente({
 }) {
   const [modo, setModo] = useState('texto');
   const [texto, setTexto] = useState('');
+  const [vozDisponible, setVozDisponible] = useState(false);
+  const [escuchando, setEscuchando] = useState(false);
   const [foto, setFoto] = useState(null);
   const [filas, setFilas] = useState([]);
   const [advertencias, setAdvertencias] = useState([]);
@@ -35,8 +37,112 @@ export default function MenuInteligente({
   const [pendiente, setPendiente] = useState(false);
   const [confirmado, setConfirmado] = useState(false);
   const solicitud = useRef(null);
+  const grabadora = useRef(null);
+  const flujoAudio = useRef(null);
+  const limiteGrabacion = useRef(null);
+  const descartarAudio = useRef(false);
+  const montado = useRef(true);
   const listaCategorias = useId();
   useEffect(() => () => solicitud.current?.abort(), []);
+  useEffect(() => {
+    montado.current = true;
+    setVozDisponible(!!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder));
+    return () => {
+      montado.current = false;
+      descartarAudio.current = true;
+      clearTimeout(limiteGrabacion.current);
+      if (grabadora.current?.state === 'recording') grabadora.current.stop();
+      flujoAudio.current?.getTracks().forEach((pista) => pista.stop());
+    };
+  }, []);
+
+  function detenerDictado() {
+    if (grabadora.current?.state !== 'recording') return;
+    clearTimeout(limiteGrabacion.current);
+    ocupar('dictando');
+    setEscuchando(false);
+    grabadora.current.stop();
+  }
+
+  async function iniciarDictado() {
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      setError('Este navegador no permite dictar. Puedes escribir la lista aquí.');
+      return;
+    }
+    setError('');
+    ocupar('microfono');
+    try {
+      const flujo = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!montado.current) {
+        flujo.getTracks().forEach((pista) => pista.stop());
+        return;
+      }
+      flujoAudio.current = flujo;
+      const formatos = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg', 'audio/mp4'];
+      const formato = formatos.find((tipo) => MediaRecorder.isTypeSupported(tipo));
+      if (!formato)
+        throw new Error('Este navegador no ofrece un formato de grabación compatible.');
+      const partes = [];
+      const grabacion = new MediaRecorder(flujo, { mimeType: formato });
+      grabadora.current = grabacion;
+      descartarAudio.current = false;
+      grabacion.ondataavailable = (evento) => {
+        if (evento.data.size) partes.push(evento.data);
+      };
+      grabacion.onstop = async () => {
+        flujo.getTracks().forEach((pista) => pista.stop());
+        flujoAudio.current = null;
+        grabadora.current = null;
+        if (descartarAudio.current || !montado.current) return;
+        try {
+          const archivo = new Blob(partes, { type: formato });
+          if (!archivo.size) throw new Error('No se grabó audio. Intenta de nuevo.');
+          if (archivo.size > 2_000_000)
+            throw new Error('La grabación es muy larga. Dicta un fragmento más corto.');
+          const audio = await new Promise((resolve, reject) => {
+            const lector = new FileReader();
+            lector.onload = () => resolve(String(lector.result).split(',')[1]);
+            lector.onerror = () => reject(new Error('No se pudo leer la grabación.'));
+            lector.readAsDataURL(archivo);
+          });
+          const resultado = await api(`${ruta}/dictar`, {
+            method: 'POST',
+            body: { audio, mime_type: formato.split(';')[0] },
+          });
+          if (montado.current)
+            setTexto((anterior) =>
+              [anterior.trim(), resultado.texto.trim()]
+                .filter(Boolean)
+                .join(' ')
+                .slice(0, 12000),
+            );
+        } catch (fallo) {
+          if (montado.current) setError(fallo.message);
+        } finally {
+          if (montado.current) ocupar('');
+        }
+      };
+      grabacion.start();
+      setEscuchando(true);
+      ocupar('grabando');
+      limiteGrabacion.current = setTimeout(() => {
+        if (grabadora.current?.state === 'recording') {
+          grabadora.current.stop();
+          setEscuchando(false);
+          ocupar('dictando');
+        }
+      }, 60_000);
+    } catch (fallo) {
+      flujoAudio.current?.getTracks().forEach((pista) => pista.stop());
+      flujoAudio.current = null;
+      ocupar('');
+      setError(
+        fallo.name === 'NotAllowedError'
+          ? 'Permite el micrófono en el navegador para dictar.'
+          : fallo.message || 'No se pudo iniciar el micrófono.',
+      );
+    }
+  }
 
   function ocupar(valor) {
     setOcupado(valor);
@@ -130,7 +236,7 @@ export default function MenuInteligente({
   );
 
   return (
-    <div className="tg-form tg-menu-ia" aria-busy={!!ocupado}>
+    <div className="tg-form tg-menu-ia" aria-busy={!!ocupado || escuchando}>
       <p>
         Pega tus productos o sube una foto del menú. Prepararemos una propuesta editable.
         Los productos se guardan únicamente cuando confirmas.
@@ -140,7 +246,7 @@ export default function MenuInteligente({
           <Campo label="Origen del catálogo">
             <select
               value={modo}
-              disabled={!!ocupado}
+              disabled={!!ocupado || escuchando}
               onChange={(event) => {
                 setModo(event.target.value);
                 setError('');
@@ -151,19 +257,56 @@ export default function MenuInteligente({
             </select>
           </Campo>
           {modo === 'texto' ? (
-            <Campo
-              label="Lista de productos"
-              ayuda="Hasta 100 productos. Si falta un precio, podrás completarlo después."
-            >
+            <div className="tg-field">
+              <label htmlFor="menu-ia-texto">Lista de productos</label>
               <textarea
+                id="menu-ia-texto"
                 value={texto}
                 maxLength={12000}
                 rows={5}
-                disabled={!!ocupado}
+                disabled={!!ocupado || escuchando}
                 onChange={(event) => setTexto(event.target.value)}
                 placeholder="Vendo café a 15 lempiras, pan dulce a 10 y agua pequeña sin precio todavía."
               />
-            </Campo>
+              <div className="tg-menu-voice">
+                <button
+                  type="button"
+                  className={
+                    escuchando ? 'tg-button tg-primary' : 'tg-button tg-secondary'
+                  }
+                  disabled={(!!ocupado && ocupado !== 'grabando') || !vozDisponible}
+                  aria-pressed={escuchando}
+                  onClick={escuchando ? detenerDictado : iniciarDictado}
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <rect x="9" y="2" width="6" height="13" rx="3" />
+                    <path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8" />
+                  </svg>
+                  {escuchando ? 'Detener dictado' : 'Dictar productos'}
+                </button>
+                <small role="status" aria-live="polite">
+                  {escuchando
+                    ? 'Grabando… Habla con claridad y detén el dictado al terminar.'
+                    : ocupado === 'microfono'
+                      ? 'Esperando permiso para usar el micrófono…'
+                      : ocupado === 'dictando'
+                        ? 'Transcribiendo tu grabación…'
+                        : vozDisponible
+                          ? 'Al detener la grabación, el dictado aparecerá en la lista para revisarlo.'
+                          : 'El dictado no está disponible en este navegador. Puedes escribir aquí.'}
+                </small>
+              </div>
+            </div>
           ) : (
             <Campo
               label="Foto del menú · JPG o PNG, hasta 3 MB"
@@ -201,14 +344,12 @@ export default function MenuInteligente({
             </Campo>
           )}
           {modo === 'foto' && foto && <small>Foto seleccionada: {foto.nombre}</small>}
-          <small className="tg-muted">
-            Al preparar, el texto o la foto se envía a Google Gemini para su lectura.
-            Revisa los nombres y precios antes de guardar.
-          </small>
           <button
             type="button"
             className="tg-button tg-primary"
-            disabled={!!ocupado || (modo === 'texto' ? !texto.trim() : !foto)}
+            disabled={
+              !!ocupado || escuchando || (modo === 'texto' ? !texto.trim() : !foto)
+            }
             onClick={preparar}
           >
             Preparar catálogo
@@ -219,11 +360,17 @@ export default function MenuInteligente({
         <p role="status">
           {ocupado === 'leyendo'
             ? 'Leyendo el menú y buscando coincidencias…'
-            : ocupado === 'guardando'
-              ? 'Guardando catálogo…'
-              : ocupado === 'archivo'
-                ? 'Preparando foto…'
-                : 'Revisando cambios…'}
+            : ocupado === 'microfono'
+              ? 'Solicitando acceso al micrófono…'
+              : ocupado === 'grabando'
+                ? 'Grabando audio…'
+                : ocupado === 'dictando'
+                  ? 'Transcribiendo la grabación…'
+                  : ocupado === 'guardando'
+                    ? 'Guardando catálogo…'
+                    : ocupado === 'archivo'
+                      ? 'Preparando foto…'
+                      : 'Revisando cambios…'}
         </p>
       )}
       <Mensaje error={error} />

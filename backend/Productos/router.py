@@ -15,6 +15,7 @@ from backend.Productos.schema import (
 from backend.Productos.service import ProductoService as service
 from backend.Productos.menu_schema import (
     SolicitudMenuIA,
+    SolicitudDictadoMenu,
     RevisionMenu,
     ConfirmacionMenu,
 )
@@ -66,6 +67,14 @@ def preparar_menu_inteligente(
     id_empresa: int = Depends(obtener_empresa),
 ):
     return MenuService.preparar(json, db, id_empresa)
+
+
+@router.post("/menu-inteligente/dictar")
+def dictar_menu_inteligente(
+    json: SolicitudDictadoMenu,
+    id_empresa: int = Depends(obtener_empresa),
+):
+    return MenuService.dictar(json, id_empresa)
 
 
 @router.post("/menu-inteligente/revisar")

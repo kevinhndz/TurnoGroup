@@ -17,6 +17,12 @@ class Revisar_Json_Iniciar_Sesion(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class Revisar_Json_Google(BaseModel):
+    credential: str = Field(min_length=100, max_length=4096)
+
+    model_config = ConfigDict(extra="forbid")
+
+
 class RespuestaSesion(BaseModel):
     usuario: NuevoUsuarioRespuesta
     vencimiento: datetime

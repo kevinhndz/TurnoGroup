@@ -15,6 +15,7 @@ export default function ProductPreview() {
         <figure className="product-preview-frame">
           <Image
             src="/images/panel-ejemplo.png"
+            unoptimized
             alt="Vista de ejemplo del panel de Turno Group con resumen de sucursales, productos y pedidos"
             width={1440}
             height={1000}

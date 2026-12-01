@@ -7,17 +7,25 @@ import { api, listarTodo } from '../../lib/api';
 import { useDatos } from './Datos';
 import { Campo, Mensaje, Modal, Vacio } from './Controles';
 import Formulario from './Formulario';
+import { usarSesion } from './Sesion';
+import GafeteEmpleado from './GafeteEmpleado';
 
 const roles = ['Gerente', 'Administrador', 'Mesero'];
 
 export default function Equipo() {
+  const { sesion } = usarSesion();
   const [pagina, setPagina] = useState(1);
   const filtros = useFiltrosListado();
   const [invitacion, setInvitacion] = useState(false);
   const [seleccionado, setSeleccionado] = useState(null);
+  const [gafete, setGafete] = useState(null);
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  const empresa = useDatos(
+    () => api(`/empresas/${sesion.id_empresa}`),
+    [sesion.id_empresa],
+  );
   const datos = useDatos(async () => {
     const [vinculos, invitaciones, sucursales] = await Promise.all([
       api(`/vinculos-laborales/?pagina_actual=${pagina}&limite=10&${filtros.parametros}`),
@@ -249,9 +257,26 @@ export default function Equipo() {
       )}
       {seleccionado && (
         <Modal
-          titulo={`Usuario #${seleccionado.id_usuario}`}
+          titulo={
+            seleccionado.nombre_usuario ||
+            seleccionado.correo_usuario ||
+            'Persona del equipo'
+          }
           cerrar={() => setSeleccionado(null)}
         >
+          {seleccionado.correo_usuario && (
+            <p className="tg-muted">{seleccionado.correo_usuario}</p>
+          )}
+          <button
+            className="tg-button tg-secondary"
+            type="button"
+            onClick={() => {
+              setGafete(seleccionado);
+              setSeleccionado(null);
+            }}
+          >
+            Ver gafete
+          </button>
           <Mensaje error={error} />
           <Formulario
             campos={[
@@ -306,6 +331,18 @@ export default function Equipo() {
               );
             })}
           </div>
+        </Modal>
+      )}
+      {gafete && (
+        <Modal
+          titulo={`Gafete de ${gafete.nombre_usuario || 'empleado'}`}
+          cerrar={() => setGafete(null)}
+        >
+          <GafeteEmpleado
+            persona={gafete}
+            empresa={empresa.datos?.nombre || 'Turno Group'}
+            sucursales={datos.datos?.sucursales || []}
+          />
         </Modal>
       )}
     </section>

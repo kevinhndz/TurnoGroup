@@ -5,7 +5,13 @@ import CoffeePourMenu, { DEFAULT_COFFEE_ITEMS } from './CoffeePourMenu';
 import { preparacionCafe } from './productos';
 import { dinero } from '../../lib/api';
 
-export default function PreparacionesCafe({ productos, elegido, moneda, elegir }) {
+export default function PreparacionesCafe({
+  productos,
+  elegido,
+  moneda,
+  elegir,
+  alCompletar,
+}) {
   const bebidas = useMemo(() => {
     const resultado = [];
     for (const producto of productos) {
@@ -25,6 +31,7 @@ export default function PreparacionesCafe({ productos, elegido, moneda, elegir }
 
   return (
     <CoffeePourMenu
+      alCompletar={alCompletar}
       items={bebidas}
       value={String(elegido)}
       onValueChange={(id) => elegir(Number(id))}

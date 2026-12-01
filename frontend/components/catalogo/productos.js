@@ -13,11 +13,11 @@ function textoNormalizado(texto) {
 }
 
 // La ilustracion representa un estilo de bebida, no una receta del negocio.
-// Los productos frios, empacados o sin una preparacion reconocida usan su foto.
+// Se excluyen alimentos con sabor a cafe y granos empacados.
 export function preparacionCafe(producto) {
   const nombre = textoNormalizado(producto.nombre);
   if (
-    /\b(helado|frio|fria|frappe|iced|cold|grano|molido|bolsa|capsula|botella|lata)\b/.test(
+    /\b(galleta|galletas|pastel|torta|pie|pan|helado de|grano|granos|molido|bolsa|capsula|capsulas)\b/.test(
       nombre,
     )
   ) {
@@ -31,6 +31,7 @@ export function preparacionCafe(producto) {
   else if (/\bamericano\b|\bcafe (negro|caliente|de olla|americano)\b/.test(nombre))
     estilo = 'americano';
   else if (/\bcafe con leche\b/.test(nombre)) estilo = 'latte';
+  else if (/\b(cafe|coffee|cold brew)\b/.test(nombre)) estilo = 'americano';
 
   return estilo;
 }

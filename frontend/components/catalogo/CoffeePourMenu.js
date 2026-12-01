@@ -1704,6 +1704,7 @@ export function CoffeePourMenu({
   defaultValue,
   value,
   onValueChange,
+  alCompletar,
   className,
 }) {
   const [inner, setInner] = React.useState(defaultValue ?? items[0]?.id);
@@ -1720,6 +1721,9 @@ export function CoffeePourMenu({
   const nextKey = React.useRef(1);
   const shown = React.useRef(null);
   const btns = React.useRef([]);
+  const completado = React.useRef(false);
+  const callbackCompletar = React.useRef(alCompletar);
+  callbackCompletar.current = alCompletar;
   const loop = React.useCallback(() => {
     if (raf.current) return;
     let last = performance.now();
@@ -1731,6 +1735,15 @@ export function CoffeePourMenu({
       let removed = false;
       for (const c of sim.current.values()) {
         busy = stepCup(c, dt, t, spills.current) || busy;
+        if (
+          !completado.current &&
+          c.level > 0 &&
+          c.next >= c.item.layers.length &&
+          c.pours.every((vertido) => vertido.phase === 'done')
+        ) {
+          completado.current = true;
+          callbackCompletar.current?.();
+        }
         const gone =
           (c.mode === 'fall' && c.y - c.pivot - c.geo.height > H + 20) ||
           (c.mode === 'fadeOut' && c.opacity <= 0);

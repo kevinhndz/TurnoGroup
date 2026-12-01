@@ -4301,26 +4301,95 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   white-space: nowrap;
   min-height: 44px;
 }
-.tg-order-period {
-  display: flex;
-  gap: 12px 16px;
-  align-items: end;
-  flex-wrap: wrap;
-  padding: 18px 24px;
+.tg-orders-filter-panel {
+  display: grid;
+  gap: 16px;
+  padding: 20px 24px;
   border-bottom: 1px solid #eee7df;
 }
+.tg-copy-products {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-bottom: 20px;
+}
+.tg-copy-products > div {
+  flex: 2 1 280px;
+}
+.tg-copy-products h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+.tg-copy-products p {
+  margin: 0;
+}
+.tg-copy-products .tg-field {
+  flex: 1 1 250px;
+}
+.tg-orders-filter-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.tg-orders-filter-panel .tg-orders-tabs {
+  flex-wrap: nowrap;
+  margin: 0;
+  padding: 0 0 4px;
+}
+.tg-orders-filter-panel .tg-orders-tabs button {
+  min-height: 36px;
+  padding: 7px 12px;
+}
+.tg-orders-filter-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+.tg-orders-filter-controls .tg-list-filters {
+  flex: 2 1 380px;
+  margin: 0;
+}
+.tg-orders-filter-controls .tg-list-filters .tg-field {
+  min-width: min(175px, 100%);
+}
+.tg-orders-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+}
+.tg-order-period {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+  flex-wrap: wrap;
+  flex: 1 1 280px;
+}
 .tg-order-average {
-  flex-basis: 100%;
   color: #665d52;
+  font-size: 12px;
 }
 .tg-order-date input {
   min-height: 42px;
-  min-width: 175px;
+  width: 175px;
   background: #faf8f3;
 }
 .tg-order-period .tg-button,
 .tg-order-period .tg-link-button {
   min-height: 42px;
+}
+@media (max-width: 700px) {
+  .tg-orders-filter-panel {
+    padding: 16px;
+  }
+  .tg-orders-filter-controls .tg-list-filters,
+  .tg-order-period {
+    flex-basis: 100%;
+  }
 }
 .tg-menu-table {
   min-width: 960px;

@@ -4,7 +4,9 @@ from fastapi import APIRouter, Depends, Path, Query, Response
 from sqlalchemy.orm import Session
 
 from backend.DisponibilidadProductos.schema import (
+    RespuestaCopiaDisponibilidad,
     RespuestaDisponibilidadProducto,
+    Revisar_Json_Copiar_Disponibilidad,
     Revisar_Json_Crear_Disponibilidad_Producto,
     Revisar_Json_Editar_Disponibilidad_Producto,
 )
@@ -18,6 +20,18 @@ from utils.autorizacion import obtener_empresa, obtener_sucursal
 router = APIRouter(
     prefix="/disponibilidad-productos", tags=["Disponibilidad de productos"]
 )
+
+
+@router.post("/copiar", response_model=RespuestaCopiaDisponibilidad)
+def copiar_disponibilidad(
+    json: Revisar_Json_Copiar_Disponibilidad,
+    id_empresa: int = Depends(obtener_empresa),
+    id_sucursal: int = Depends(obtener_sucursal),
+    db: Session = Depends(abrir_puerta_bd),
+):
+    return service.copiar_disponibilidad_service(
+        json.id_sucursal_origen, id_sucursal, id_empresa, db
+    )
 
 
 @router.post("/", response_model=RespuestaDisponibilidadProducto, status_code=201)

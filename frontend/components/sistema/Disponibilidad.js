@@ -1,7 +1,7 @@
 'use client';
 import FiltrosListado, { useFiltrosListado } from './FiltrosListado';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usarSesion } from './Sesion';
 import { useDatos } from './Datos';
 import { Campo, Mensaje, Modal, Vacio } from './Controles';
@@ -17,17 +17,20 @@ export default function Disponibilidad() {
   const [aviso, setAviso] = useState('');
   const [busqueda, setBusqueda] = useState('');
   const [pagina, setPagina] = useState(1);
+  const [origen, setOrigen] = useState('');
+  useEffect(() => setOrigen(''), [sesion.id_sucursal]);
   const filtros = useFiltrosListado();
   const gerente = sesion.rol_empresa === 'Gerente';
   const editable = gerente || sesion.rol_empresa === 'Administrador';
   const datos = useDatos(async () => {
     if (!sesion.id_sucursal) return null;
-    const [productos, asignaciones, empresa] = await Promise.all([
+    const [productos, asignaciones, empresa, sucursales] = await Promise.all([
       listarTodo('/productos/'),
       listarTodo('/disponibilidad-productos/'),
       api(`/empresas/${sesion.id_empresa}`),
+      gerente ? listarTodo('/sucursales/') : Promise.resolve([]),
     ]);
-    return { productos, asignaciones, moneda: empresa.codigo_moneda };
+    return { productos, asignaciones, sucursales, moneda: empresa.codigo_moneda };
   }, [sesion.id_sucursal]);
   if (!sesion.id_sucursal)
     return (
@@ -71,6 +74,27 @@ export default function Disponibilidad() {
     setAviso('Disponibilidad guardada para este local.');
   }
 
+  async function copiarDesdeSucursal() {
+    if (!origen) return;
+    setOcupado(true);
+    setError('');
+    setAviso('');
+    try {
+      const resultado = await api('/disponibilidad-productos/copiar', {
+        method: 'POST',
+        body: { id_sucursal_origen: Number(origen) },
+      });
+      setAviso(
+        `${resultado.agregados} productos agregados. ${resultado.existentes} ya estaban asignados y se conservaron.`,
+      );
+      datos.recargar();
+    } catch (fallo) {
+      setError(fallo.message);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
   return (
     <section>
       <div className="tg-section-heading">
@@ -84,6 +108,40 @@ export default function Disponibilidad() {
         </div>
       </div>
       <Mensaje error={error || datos.error} aviso={aviso} />
+      {gerente &&
+        datos.datos?.sucursales.some(
+          (item) => item.activo && item.id !== sesion.id_sucursal,
+        ) && (
+          <div className="tg-card tg-copy-products">
+            <div>
+              <h2>Usar productos de otra sucursal</h2>
+              <p>
+                Agrega a este local los productos asignados en otra sucursal. Los que ya
+                están aquí conservarán su disponibilidad.
+              </p>
+            </div>
+            <label className="tg-field">
+              <span>Sucursal de origen</span>
+              <select value={origen} onChange={(event) => setOrigen(event.target.value)}>
+                <option value="">Selecciona una sucursal</option>
+                {datos.datos.sucursales
+                  .filter((item) => item.activo && item.id !== sesion.id_sucursal)
+                  .map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.nombre} · {item.direccion}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <button
+              className="tg-button tg-primary"
+              disabled={!origen || ocupado}
+              onClick={copiarDesdeSucursal}
+            >
+              {ocupado ? 'Agregando…' : 'Agregar productos faltantes'}
+            </button>
+          </div>
+        )}
       <section className="tg-card tg-table-card">
         <div className="tg-toolbar">
           <FiltrosListado filtros={filtros} cambiar={() => setPagina(1)} soloOrden />

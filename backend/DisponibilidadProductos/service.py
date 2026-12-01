@@ -20,6 +20,49 @@ from core.exceptions import (
 
 class DisponibilidadProductoService:
     @staticmethod
+    def copiar_disponibilidad_service(
+        id_origen: int, id_destino: int, id_empresa: int, db: Session
+    ):
+        if id_origen == id_destino:
+            raise SolicitudError(422, "Elige otra sucursal como origen")
+        try:
+            origen = repo_sucursal.buscar_sucursal_por_id(db, id_origen, id_empresa)
+            destino = repo.bloquear_sucursal_destino(db, id_empresa, id_destino)
+            if not origen or not destino or not origen.activo or not destino.activo:
+                raise RecursoNoEncontradoError("No se encontro la sucursal")
+
+            origen_asignaciones = repo.asignaciones_para_copia(
+                db, id_empresa, id_origen
+            )
+            destino_asignaciones = repo.asignaciones_para_copia(
+                db, id_empresa, id_destino
+            )
+            existentes = {item.id_producto for item in destino_asignaciones}
+            agregados = 0
+            repetidos = 0
+            for item in origen_asignaciones:
+                if item.id_producto in existentes:
+                    repetidos += 1
+                    continue
+                db.add(
+                    DisponibilidadProductos(
+                        id_producto=item.id_producto,
+                        id_sucursal=id_destino,
+                        disponible=item.disponible,
+                    )
+                )
+                agregados += 1
+            db.commit()
+            return {
+                "agregados": agregados,
+                "existentes": repetidos,
+                "total_origen": len(origen_asignaciones),
+            }
+        except Exception:
+            db.rollback()
+            raise
+
+    @staticmethod
     def crear_disponibilidad_producto_service(
         json: Revisar_Json_Crear_Disponibilidad_Producto,
         id_empresa: int,

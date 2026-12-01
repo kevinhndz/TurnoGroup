@@ -2,9 +2,31 @@ from sqlalchemy.orm import Session
 
 from backend.DisponibilidadProductos.tabla import DisponibilidadProductos
 from backend.Productos.tabla import Productos
+from backend.Sucursales.tabla import Sucursales
 
 
 class DisponibilidadProductoRepository:
+    @staticmethod
+    def bloquear_sucursal_destino(db: Session, id_empresa: int, id_sucursal: int):
+        return (
+            db.query(Sucursales)
+            .filter(Sucursales.id_empresa == id_empresa, Sucursales.id == id_sucursal)
+            .with_for_update()
+            .first()
+        )
+
+    @staticmethod
+    def asignaciones_para_copia(db: Session, id_empresa: int, id_sucursal: int):
+        return (
+            db.query(DisponibilidadProductos)
+            .join(Productos, DisponibilidadProductos.id_producto == Productos.id)
+            .filter(
+                DisponibilidadProductos.id_sucursal == id_sucursal,
+                Productos.id_empresa == id_empresa,
+            )
+            .all()
+        )
+
     @staticmethod
     def buscar_disponibilidad_producto(db: Session, id_producto: int, id_sucursal: int):
         return (

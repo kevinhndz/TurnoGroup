@@ -43,6 +43,7 @@ RUTAS_CON_PERMISO = {
     ("GET", "/pedidos/catalogo"),
     ("POST", "/invitaciones-laborales/registrar"),
     ("POST", "/productos/importar"),
+    ("POST", "/disponibilidad-productos/copiar"),
     ("POST", "/productos/{id}/imagen"),
     ("GET", "/productos/{id}/imagen"),
     ("GET", "/pedidos/"),

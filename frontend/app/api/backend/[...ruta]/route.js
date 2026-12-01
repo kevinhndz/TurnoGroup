@@ -29,7 +29,14 @@ const colecciones = new Set([
 async function comunicar(request, { params }) {
   const { ruta } = await params;
 
-  if (!ruta?.length || ruta.some((parte) => !/^[a-z0-9_-]+$/i.test(parte))) {
+  if (
+    !ruta?.length ||
+    ruta.some(
+      (parte, indice) =>
+        !/^[a-z0-9_-]+$/i.test(parte) &&
+        !(indice === 1 && ruta[0] === 'finanzas' && parte === 'informe.pdf'),
+    )
+  ) {
     return Response.json({ detail: 'Ruta no válida' }, { status: 400 });
   }
 
@@ -115,14 +122,16 @@ async function comunicar(request, { params }) {
 
     let body;
     if (escritura) {
-      const limite =
-        ['productos/menu-inteligente/preparar', 'productos/menu-inteligente/dictar'].includes(ruta.join('/'))
-          ? 4_100_000
-          : ruta[0] === 'productos' && ruta.at(-1) === 'imagen'
-            ? 7_100_000
-            : ruta[0] === 'productos' && ruta.at(-1) === 'revisar-archivo'
-              ? 1_400_000
-              : 1_000_000;
+      const limite = [
+        'productos/menu-inteligente/preparar',
+        'productos/menu-inteligente/dictar',
+      ].includes(ruta.join('/'))
+        ? 4_100_000
+        : ruta[0] === 'productos' && ruta.at(-1) === 'imagen'
+          ? 7_100_000
+          : ruta[0] === 'productos' && ruta.at(-1) === 'revisar-archivo'
+            ? 1_400_000
+            : 1_000_000;
       const lectura = await leerCuerpo(request, limite);
       if (lectura.error)
         return Response.json({ detail: lectura.error }, { status: lectura.status });
@@ -137,7 +146,12 @@ async function comunicar(request, { params }) {
       cache: 'no-store',
       redirect: 'manual',
       signal: AbortSignal.timeout(
-        ['productos/menu-inteligente/preparar', 'productos/menu-inteligente/dictar'].includes(ruta.join('/')) ? 45000 : 20000,
+        [
+          'productos/menu-inteligente/preparar',
+          'productos/menu-inteligente/dictar',
+        ].includes(ruta.join('/'))
+          ? 45000
+          : 20000,
       ),
     });
 

@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { usarSesion } from './Sesion';
 import { useDatos } from './Datos';
-import { Campo, Mensaje, Vacio } from './Controles';
+import { Campo, Mensaje, Modal, Vacio } from './Controles';
+import VistaPreviaFinanzas from './VistaPreviaFinanzas';
 import { api, dinero } from '../../lib/api';
 import { etiquetaSucursal } from '../../lib/sucursales';
 import {
@@ -27,6 +28,7 @@ export default function Finanzas() {
   const [soloSucursal, setSoloSucursal] = useState(true);
   const [anio, setAnio] = useState(null);
   const [rango, setRango] = useState(null);
+  const [informe, setInforme] = useState(null);
   const parametros = new URLSearchParams({
     periodo,
     solo_sucursal: String(soloSucursal),
@@ -86,6 +88,17 @@ export default function Finanzas() {
         </button>
       </div>
       <div className="tg-finance-controls">
+        <button
+          type="button"
+          className="tg-button tg-primary"
+          onClick={() => {
+            const { desde, hasta } = datos.datos;
+            setInforme({ desde, hasta, soloSucursal });
+          }}
+          disabled={!datos.datos || datos.actualizando}
+        >
+          Vista previa del informe
+        </button>
         <nav className="tg-finance-segment" aria-label="Periodo de ventas">
           {periodos.map(([clave, titulo]) => (
             <button
@@ -131,6 +144,14 @@ export default function Finanzas() {
         </details>
       </div>
       <Mensaje error={datos.error} />
+      {informe && (
+        <Modal
+          titulo="Vista previa del informe financiero"
+          cerrar={() => setInforme(null)}
+        >
+          <VistaPreviaFinanzas informe={informe} />
+        </Modal>
+      )}
       {datos.cargando ? (
         <div className="tg-finance-skeleton" role="status">
           Preparando tu dashboard de ventas…

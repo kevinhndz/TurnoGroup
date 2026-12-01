@@ -19,6 +19,7 @@ RUTAS_CON_PERMISO = {
     ("POST", "/usuarios/{id}/correo/solicitar"),
     ("POST", "/usuarios/{id}/correo/confirmar"),
     ("GET", "/finanzas/dashboard"),
+    ("GET", "/finanzas/informe.pdf"),
     ("POST", "/productos/revisar-archivo"),
     ("POST", "/suscripciones/desactivar-cuenta"),
     ("POST", "/suscripciones/tarjetas"),

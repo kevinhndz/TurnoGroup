@@ -4,7 +4,6 @@ import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { dinero } from '../../lib/api';
 import { fotoProducto } from './productos';
-import PreparacionProducto from './PreparacionProducto';
 
 const SushiConveyorMenu = dynamic(() => import('./SushiConveyorMenu'), {
   ssr: false,
@@ -45,12 +44,6 @@ export default function CatalogoVisual({ productos, moneda, agregar }) {
         heading="Explora los productos"
         eyebrow="CATÁLOGO DE LA SUCURSAL"
         caption="Selecciona un producto para ver su precio y añadirlo al carrito."
-        detalleAdicional={(item) => {
-          const producto = grupo.find((fila) => String(fila.id) === item.id);
-          return producto ? (
-            <PreparacionProducto key={producto.id} producto={producto} moneda={moneda} />
-          ) : null;
-        }}
         legend={{}}
         speed={16}
         autoplay={false}

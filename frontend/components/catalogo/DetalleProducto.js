@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Modal } from '../sistema/Controles';
 import { dinero } from '../../lib/api';
 import { fotoProducto } from './productos';
-import PreparacionProducto from './PreparacionProducto';
 
 export default function DetalleProducto({ producto, moneda, agregar, cerrar }) {
   const [aviso, setAviso] = useState('');
@@ -20,7 +19,6 @@ export default function DetalleProducto({ producto, moneda, agregar, cerrar }) {
           height={400}
         />
         <p>{producto.descripcion || 'Sin descripción.'}</p>
-        <PreparacionProducto producto={producto} moneda={moneda} />
         <div className="tg-product-detail-caption">
           <strong>{dinero(producto.precioLocal / 100, moneda)}</strong>
           <button

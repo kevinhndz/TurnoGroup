@@ -1,0 +1,635 @@
+/* Glass color: superficies ahumadas para la operacion de restaurantes. */
+.tg-theme-switcher {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 1000;
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid #cbb39d66;
+  border-radius: 999px;
+  background: #332723d9;
+  box-shadow: 0 8px 28px #140b0a77;
+  backdrop-filter: blur(18px);
+}
+.tg-theme-switcher button {
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: transparent;
+  color: #fff6e9;
+  font: 600 11px/1.2 var(--sans);
+}
+.tg-theme-switcher button[aria-pressed='true'] {
+  background: #a43c27;
+  color: #fff;
+}
+.tg-theme-switcher button:focus-visible {
+  outline: 2px solid #f9bf9b;
+  outline-offset: 2px;
+}
+
+html[data-tema='glass'] {
+  color-scheme: dark;
+  --paper: #211a18;
+  --linen: #2d221f;
+  --white: #392d29;
+  --ink: #fff6e9;
+  --muted: #e5d5c7;
+  --clay: #f3ddca;
+  --clay-hover: #e5c5ac;
+  --line: #f3ddca30;
+  --tg-surface: #392d29b8;
+  --tg-panel: #302522d9;
+  --tg-canvas: #211a18;
+  --tg-ink: #fff6e9;
+  --tg-border: #f3ddca30;
+  --tg-primary: #f3ddca;
+  background: #332723;
+}
+html[data-tema='glass'] body {
+  color: #fff6e9;
+  background:
+    radial-gradient(2px 8px at 34px 52px, #f7d7cc20 25%, transparent 80%) 0 0 / 191px 241px,
+    radial-gradient(2px 6px at 118px 146px, #f7d7cc16 25%, transparent 80%) 0 0 / 257px 293px,
+    repeating-linear-gradient(104deg, transparent 0 174px, #f7d7cc08 175px 176px, transparent 177px 302px),
+    radial-gradient(ellipse at 14% 5%, #5d453e 0%, transparent 35%),
+    radial-gradient(ellipse at 86% 85%, #4b3935 0%, transparent 40%),
+    linear-gradient(145deg, #42282b, #24191d 62%, #352226);
+  background-attachment: fixed;
+  animation: tg-glass-rain 28s linear infinite;
+}
+@keyframes tg-glass-rain {
+  from {
+    background-position: 0 0, 0 0, 0 0, center, center, center;
+  }
+  to {
+    background-position: -54px 240px, 38px 290px, -30px 180px, center, center, center;
+  }
+}
+
+html[data-tema='glass']
+  :is(.tg-app, .tg-wizard, .tg-orders, .tg-auth, .tg-stitch, .acceso) {
+  background: transparent;
+  color: #fff6e9;
+}
+html[data-tema='glass'] :is(.tg-app, .tg-wizard, .tg-orders, .tg-stitch, .acceso) {
+  min-height: 100svh;
+}
+
+/* Marcos compartidos del panel, catalogo, pedidos y ventanas. */
+html[data-tema='glass']
+  :is(
+    .tg-sidebar,
+    .tg-app-header,
+    .tg-wizard-header,
+    .tg-order-header,
+    .tg-modal,
+    .tg-cart-peek,
+    .tg-auth-form,
+    .site-header
+  ) {
+  color: #fff6e9;
+  background: #302522c9;
+  border-color: #f3ddca4f;
+  box-shadow:
+    inset 1px 1px #fff4e73b,
+    0 18px 45px #140b0a55;
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+html[data-tema='glass']
+  :is(
+    .tg-card,
+    .tg-table-card,
+    .tg-finance-card,
+    .tg-finance-skeleton,
+    .tg-order-categories,
+    .tg-search,
+    .tg-auth-inner,
+    .tg-option-children,
+    .tg-document-preview,
+    .tg-overview-ledger,
+    .tg-sidebar-context,
+    .tg-cart,
+    .tg-checkout-summary,
+    .feature-card,
+    .feature-main,
+    .mini-orders,
+    .base-plan,
+    .finance-plan,
+    .ticket,
+    .product-preview-frame,
+    .closing-card,
+    .plan-calculator,
+    .number-stepper,
+    .access-dialog,
+    .catalogo-form,
+    .catalogo-lista li,
+    .panel-enlaces a,
+    .tg-orders .tg-product,
+    .tg-orders .tg-checkout-card
+  ) {
+  color: #fff6e9;
+  background: #302522b8;
+  border: 1px solid #f3ddca4f;
+  box-shadow:
+    inset 1px 1px #fff4e737,
+    0 12px 30px #140b0a55;
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+}
+html[data-tema='glass']
+  :is(
+    .tg-finance-segment,
+    .tg-finance-dates form,
+    .tg-change-card,
+    .tg-orders .tg-payment-option,
+    .tg-orders .tg-choice-grid button,
+    .tg-overview-shortcuts .tg-quick-links a,
+    .tg-sidebar-context select
+  ) {
+  background: #493a35ad;
+  color: #fff6e9;
+  border-color: #f3ddca42;
+  box-shadow: inset 1px 1px #fff4e72b;
+  backdrop-filter: blur(12px);
+}
+html[data-tema='glass']
+  :is(
+    .tg-field input,
+    .tg-field select,
+    .tg-field textarea,
+    .tg-search input,
+    .tg-orders input,
+    .tg-orders select,
+    .tg-orders textarea,
+    .acceso input,
+    .catalogo-form input,
+    .catalogo-form select
+  ) {
+  background: #493a35c7;
+  color: #fff6e9;
+  border-color: #f3ddca42;
+}
+html[data-tema='glass'] :is(input, textarea)::placeholder {
+  color: #c9b5a7;
+}
+html[data-tema='glass']
+  :is(
+    .tg-muted,
+    .tg-field small,
+    .tg-stat-label,
+    .tg-finance-caption,
+    .tg-finance-live,
+    .tg-finance-periods span,
+    .tg-finance-periods small,
+    .tg-finance-year-stats span,
+    .tg-finance-note,
+    .tg-auth-inner > p,
+    .tg-auth-switch,
+    .tg-auth-form > footer
+  ) {
+  color: #e5d5c7;
+}
+html[data-tema='glass']
+  :is(.tg-app, .tg-wizard, .tg-orders, .tg-auth, .tg-stitch, .acceso)
+  :is(h1, h2, h3, h4, p, label, dt, dd, th, td) {
+  color: #fff6e9;
+}
+html[data-tema='glass']
+  :is(.tg-app, .tg-wizard, .tg-orders, .tg-auth, .tg-stitch, .acceso)
+  :is(
+    small,
+    .tg-muted,
+    .tg-field > span:first-child,
+    .tg-finance-caption,
+    .tg-finance-live,
+    .tg-stat-label
+  ) {
+  color: #e5d5c7;
+}
+html[data-tema='glass'] :is(.tg-primary, .tg-button.tg-primary) {
+  color: #fff;
+  background: #a43c27;
+  border-color: #a43c27;
+}
+html[data-tema='glass']
+  :is(
+    .tg-secondary,
+    .tg-finance-segment button,
+    .tg-finance-periods button,
+    .tg-orders .tg-catalog-quantity button:first-child
+  ) {
+  color: #fff6e9;
+  background: #5a4842b8;
+  border-color: #f3ddca42;
+}
+html[data-tema='glass']
+  :is(
+    .tg-finance-segment button[aria-pressed='true'],
+    .tg-finance-periods button[aria-pressed='true'],
+    .tg-orders .tg-choice-grid button.is-selected,
+    .tg-orders .tg-payment-option.is-selected
+  ) {
+  background: #f3ddca;
+  color: #241b17;
+  border-color: #a43c27;
+}
+
+/* Finanzas mantiene sus graficos legibles sobre el vidrio. */
+html[data-tema='glass'] .tg-finance :is(.tg-finance-line, .tg-finance-radar) line,
+html[data-tema='glass'] .tg-finance .tg-finance-radar circle {
+  stroke: #b5a092;
+}
+html[data-tema='glass'] .tg-finance .tg-finance-line {
+  background: #493a35b8;
+  border-color: #f3ddca42;
+}
+html[data-tema='glass'] .tg-finance :is(.tg-finance-line, .tg-finance-radar) text {
+  fill: #e5d5c7;
+}
+html[data-tema='glass'] .tg-finance :is(.tg-finance-top p b, .tg-finance-periods strong) {
+  color: #fff6e9;
+}
+
+/* El acceso conserva la foto y deja el formulario sobre un unico panel. */
+html[data-tema='glass'] .tg-auth {
+  padding: 32px;
+}
+html[data-tema='glass'] .tg-auth-story {
+  color: #fff;
+}
+html[data-tema='glass'] .tg-auth-form {
+  background: #302522d9;
+}
+html[data-tema='glass'] .tg-auth .tg-auth-inner {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html[data-tema='glass']
+  .tg-auth
+  :is(.tg-back, .tg-forgot, .tg-auth-switch a, .tg-auth-recovery, .tg-password button) {
+  color: #ffb59d;
+}
+html[data-tema='glass'] .tg-auth .tg-auth-switch {
+  border-color: #f3ddca42;
+}
+html[data-tema='glass'] .tg-auth .tg-field > span:first-child {
+  color: #e5d5c7;
+}
+
+/* Pantallas antiguas de sucursales y catalogo. */
+html[data-tema='glass'] .acceso-historia {
+  background: #302522d9;
+}
+html[data-tema='glass'] .acceso-formulario {
+  color: #fff6e9;
+}
+html[data-tema='glass'] .catalogo-lista li small {
+  color: #e5d5c7;
+}
+html[data-tema='glass'] .catalogo-form button,
+html[data-tema='glass'] .acceso-formulario button {
+  background: #f3ddca;
+  color: #241b17;
+}
+html[data-tema='glass'] .acceso-formulario [role='alert'] {
+  color: #ffb59d;
+}
+html[data-tema='glass'] .catalogo-form label:has(input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+html[data-tema='glass'] .catalogo-form input[type='checkbox'] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* La pagina publica participa del mismo tema. */
+html[data-tema='glass']
+  :is(
+    .hero,
+    .features,
+    .pricing,
+    .product-preview,
+    .closing,
+    .site-footer,
+    .feature-section
+  ) {
+  background: transparent;
+}
+html[data-tema='glass'] :is(.site-header, .site-header a, .site-header button) {
+  color: #fff6e9;
+}
+html[data-tema='glass'] .site-header .desktop-nav a {
+  color: #fff6e9;
+}
+html[data-tema='glass'] .site-header .button-primary {
+  color: #fff;
+}
+html[data-tema='glass'] .hero-copy {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html[data-tema='glass'] .hero :is(h1, p, .hero-bottom, .hero-note),
+html[data-tema='glass'] .desktop-nav a {
+  color: #fff6e9;
+}
+html[data-tema='glass'] .hero h1 span {
+  color: #ffb59d;
+}
+html[data-tema='glass'] .hero .button-secondary {
+  background: #493a35b8;
+  color: #fff6e9;
+  border-color: #f3ddca42;
+}
+html[data-tema='glass'] .hero .pill,
+html[data-tema='glass'] :is(.base-plan, .finance-plan) .plan-tag {
+  background: #493a35;
+  color: #fff6e9;
+  border: 1px solid #f3ddca42;
+}
+html[data-tema='glass'] .hero .photo-caption {
+  color: #fff6e9;
+}
+html[data-tema='glass'] .ticket :is(.ticket-item, .ticket-total, .ticket-foot) {
+  color: #fff6e9;
+}
+html[data-tema='glass'] .button-primary {
+  background: #a43c27;
+  color: #fff;
+}
+html[data-tema='glass']
+  :is(
+    .feature-card,
+    .feature-main,
+    .base-plan,
+    .finance-plan,
+    .plan-calculator,
+    .product-preview-frame
+  )
+  :is(h2, h3, p, li, span, strong, small) {
+  color: #fff6e9;
+}
+html[data-tema='glass']
+  :is(.feature-card, .feature-main, .base-plan, .finance-plan, .plan-calculator)
+  :is(.eyebrow, .feature-label, .price-note) {
+  color: #e5d5c7;
+}
+html[data-tema='glass'] .finance-plan .plan-button {
+  background: #f3ddca;
+  color: #241b17;
+}
+html[data-tema='glass'] :is(.base-plan, .finance-plan) :is(.badge, .plan-badge) {
+  background: #493a35;
+  color: #fff6e9;
+}
+html[data-tema='glass'] .finance-note {
+  background: #493a35;
+}
+html[data-tema='glass'] .finance-note :is(p, span, small) {
+  color: #fff6e9;
+}
+
+/* El espacio de trabajo se acerca al marco y al carril del ejemplo. */
+html[data-tema='glass'] .tg-stitch .tg-sidebar {
+  background: #302522d9;
+  border: 1px solid #f3ddca4f;
+  box-shadow:
+    inset 1px 1px #fff4e737,
+    0 18px 45px #140b0a55;
+  backdrop-filter: blur(18px);
+}
+html[data-tema='glass'] .tg-stitch .tg-app-header {
+  background: #302522d9;
+  border: 1px solid #f3ddca4f;
+  box-shadow:
+    inset 1px 1px #fff4e737,
+    0 18px 45px #140b0a55;
+  backdrop-filter: blur(18px);
+}
+html[data-tema='glass']
+  .tg-stitch
+  :is(
+    .tg-breadcrumb,
+    .tg-breadcrumb [aria-current],
+    .tg-nav-group-button,
+    .tg-sidebar-caption,
+    .tg-sidebar-context,
+    .tg-sidebar nav a
+  ) {
+  color: #e5d5c7;
+}
+html[data-tema='glass']
+  .tg-stitch
+  :is(.tg-nav-group-button.is-active, .tg-sidebar nav a.is-current) {
+  background: #f3ddca;
+  color: #241b17;
+  border-radius: 10px;
+}
+html[data-tema='glass'] .tg-stitch :is(.tg-nav-group-button, .tg-sidebar nav a):hover {
+  background: #5a4842b8;
+  color: #fff6e9;
+}
+html[data-tema='glass'] .tg-stitch .tg-sidebar :is(a, button, small, label, span) {
+  color: #e5d5c7;
+}
+html[data-tema='glass'] .tg-stitch .tg-sidebar :is(nav a, .tg-nav-group-button,
+  .tg-sidebar-bottom > a, .tg-sidebar-bottom > button):hover {
+  background: #65463f;
+  color: #fff6e9;
+}
+html[data-tema='glass'] .tg-stitch .tg-sidebar :is(nav a, .tg-nav-group-button,
+  .tg-sidebar-bottom > a, .tg-sidebar-bottom > button):hover :is(span, small) {
+  color: #fff6e9;
+}
+html[data-tema='glass'] .tg-stitch .tg-sidebar :is(.tg-nav-group-button.is-active,
+  .tg-sidebar nav a.is-current) :is(span, small) {
+  color: #241b17;
+}
+html[data-tema='glass'] .tg-stitch .tg-sidebar :is(.tg-nav-group-button.is-active,
+  .tg-sidebar nav a.is-current) {
+  color: #241b17;
+}
+html[data-tema='glass'] .tg-stitch .tg-sidebar :is(.tg-nav-group-button.is-active,
+  .tg-sidebar nav a.is-current):hover,
+html[data-tema='glass'] .tg-stitch .tg-sidebar :is(.tg-nav-group-button.is-active,
+  .tg-sidebar nav a.is-current):hover :is(span, small) {
+  background: #f3ddca;
+  color: #241b17;
+}
+html[data-tema='glass'] .tg-stitch .tg-app-header :is(a, button, span, small, label) {
+  color: #e5d5c7;
+}
+html[data-tema='glass'] .tg-stitch .tg-app-header select,
+html[data-tema='glass'] .tg-stitch .tg-sidebar :is(select, .tg-sidebar-collapse,
+  .tg-sidebar-session > button) {
+  background: #493a35;
+  color: #fff6e9;
+  border-color: #f3ddca42;
+}
+html[data-tema='glass'] .tg-stitch .tg-app-header .tg-primary {
+  color: #fff;
+}
+html[data-tema='glass']
+  .tg-stitch
+  :is(.tg-overview-ledger, .tg-overview-primary > .tg-card, .tg-finance-card) {
+  border-radius: 22px;
+  background: #302522b8;
+  border: 1px solid #f3ddca4f;
+  box-shadow:
+    inset 1px 1px #fff4e737,
+    0 12px 30px #140b0a55;
+  backdrop-filter: blur(14px);
+}
+html[data-tema='glass'] :is(.tg-stitch, .tg-orders, .tg-wizard) :is(h1, h2, h3) {
+  font-family: var(--sans);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+/* El catalogo y el carrito comparten una escena compacta y legible. */
+html[data-tema='glass'] .tg-orders .tg-counter-scene {
+  background:
+    radial-gradient(ellipse at 26% 64%, #72544755, transparent 47%),
+    linear-gradient(155deg, #43332d, #2a211e 76%, #251c19);
+  border-color: #f3ddca42;
+}
+html[data-tema='glass'] .tg-orders .tg-counter {
+  background: #302522d9;
+  border-color: #f3ddca42;
+}
+html[data-tema='glass'] .tg-orders .tg-catalog-views {
+  background: #493a35;
+  border-color: #f3ddca42;
+}
+html[data-tema='glass'] .tg-orders .tg-catalog-views button {
+  color: #e5d5c7;
+}
+html[data-tema='glass'] .tg-orders .tg-catalog-views button[aria-pressed='true'] {
+  background: #f3ddca;
+  color: #241b17;
+}
+html[data-tema='glass'] .tg-orders .tg-order-categories button:not([aria-pressed='true']) {
+  color: #e5d5c7;
+}
+html[data-tema='glass'] .tg-orders :is(.tg-product-price, .tg-product-detail-link) {
+  color: #ffb59d;
+}
+html[data-tema='glass'] .tg-orders .tg-product-body footer strong {
+  color: #fff6e9;
+}
+/* Filas y encabezados mantienen el mismo contraste al pasar el cursor. */
+html[data-tema='glass'] .tg-table th {
+  background: #49342f;
+  color: #e5d5c7;
+  border-color: #f3ddca30;
+}
+html[data-tema='glass'] .tg-table td {
+  border-color: #f3ddca30;
+  color: #e5d5c7;
+}
+html[data-tema='glass'] .tg-table td:first-child {
+  color: #fff6e9;
+}
+html[data-tema='glass'] .tg-table tbody tr:hover {
+  background: #65463f;
+}
+html[data-tema='glass'] .tg-table tbody tr:hover :is(td, td:first-child, small, a, button) {
+  color: #fff6e9;
+}
+html[data-tema='glass'] .tg-overview-ledger .tg-stat strong {
+  color: #fff6e9;
+  font-family: var(--sans);
+  font-size: clamp(28px, 2.2vw, 36px);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  min-width: 2ch;
+  text-align: right;
+}
+html[data-tema='glass'] .tg-overview-ledger .tg-stat-label,
+html[data-tema='glass'] .tg-overview-ledger .tg-stat small {
+  color: #e5d5c7;
+}
+html[data-tema='glass'] .tg-overview-ledger .tg-stat {
+  padding-inline: 12px;
+  border-bottom-color: #f3ddca30;
+}
+html[data-tema='glass'] .tg-overview-ledger .tg-stat-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+html[data-tema='glass'] .tg-overview-ledger .tg-stat small {
+  font-size: 11px;
+}
+
+/* La importacion con IA aparece en un dialogo fuera del panel. */
+html[data-tema='glass'] .tg-modal .tg-menu-ia textarea {
+  background: #493a35;
+  color: #fff6e9;
+  caret-color: #fff6e9;
+  border: 1px solid #c9a992;
+  -webkit-text-fill-color: #fff6e9;
+}
+html[data-tema='glass'] .tg-modal .tg-menu-ia textarea::placeholder {
+  color: #d3bbaa;
+  -webkit-text-fill-color: #d3bbaa;
+}
+html[data-tema='glass'] .tg-modal .tg-menu-ia :is(label, small, p) {
+  color: #fff6e9;
+}
+
+/* El recibo conserva una superficie oscura y texto legible en Glass. */
+html[data-tema='glass'] .tg-order-receipt {
+  background: #302522;
+  color: #fff6e9;
+  border-color: #9d6b59;
+  border-top-color: #a43c27;
+  box-shadow: 0 18px 45px #140b0a55;
+}
+html[data-tema='glass'] .tg-order-receipt :is(h1, h2, p, strong, span, small, dt, dd) {
+  color: #fff6e9;
+}
+html[data-tema='glass'] .tg-order-receipt :is(.tg-receipt-items article, .tg-receipt-info section, .tg-receipt-totals) {
+  background: #43332e;
+  border-color: #9d6b59;
+}
+html[data-tema='glass'] .tg-order-receipt .tg-receipt-totals > div:last-child {
+  border-top-color: #9d6b59;
+}
+html[data-tema='glass'] .tg-order-receipt .tg-badge,
+html[data-tema='glass'] .tg-order-receipt .tg-badge :is(span, svg) {
+  color: #1e4628;
+}
+@media (min-width: 1025px) {
+  html[data-tema='glass'] .tg-stitch .tg-sidebar {
+    inset: 16px auto 16px 16px;
+    height: calc(100dvh - 32px);
+    border-radius: 22px;
+  }
+  html[data-tema='glass'] .tg-stitch .tg-app-header {
+    margin: 16px 16px 0;
+    border-radius: 999px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='glass'] body {
+    animation: none;
+  }
+  html[data-tema='glass'] *,
+  html[data-tema='glass'] *::before,
+  html[data-tema='glass'] *::after {
+    scroll-behavior: auto;
+  }
+}

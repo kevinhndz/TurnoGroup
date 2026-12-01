@@ -3698,6 +3698,28 @@
 .tg-menu-summary {
   font-weight: 600;
 }
+.tg-menu-ia .tg-field > label {
+  color: #70645b;
+  font-size: 10px;
+  font-weight: 600;
+}
+.tg-menu-voice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 4px;
+}
+.tg-menu-voice .tg-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+}
+.tg-menu-voice small {
+  flex: 1 1 210px;
+}
 
 /* Navegacion del espacio de trabajo, adaptada del diseno compartido de Stitch. */
 .tg-stitch {

@@ -11,6 +11,7 @@ ROLES_EMPRESA = ("Gerente", "Administrador", "Mesero")
 # Rutas conocidas por la capa de autorizacion.
 RUTAS_CON_PERMISO = {
     ("POST", "/productos/menu-inteligente/preparar"),
+    ("POST", "/productos/menu-inteligente/dictar"),
     ("POST", "/productos/menu-inteligente/revisar"),
     ("POST", "/productos/menu-inteligente/confirmar"),
     ("POST", "/usuarios/verificacion/solicitar"),

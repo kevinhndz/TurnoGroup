@@ -116,7 +116,7 @@ async function comunicar(request, { params }) {
     let body;
     if (escritura) {
       const limite =
-        ruta.join('/') === 'productos/menu-inteligente/preparar'
+        ['productos/menu-inteligente/preparar', 'productos/menu-inteligente/dictar'].includes(ruta.join('/'))
           ? 4_100_000
           : ruta[0] === 'productos' && ruta.at(-1) === 'imagen'
             ? 7_100_000
@@ -137,7 +137,7 @@ async function comunicar(request, { params }) {
       cache: 'no-store',
       redirect: 'manual',
       signal: AbortSignal.timeout(
-        ruta.join('/') === 'productos/menu-inteligente/preparar' ? 45000 : 20000,
+        ['productos/menu-inteligente/preparar', 'productos/menu-inteligente/dictar'].includes(ruta.join('/')) ? 45000 : 20000,
       ),
     });
 

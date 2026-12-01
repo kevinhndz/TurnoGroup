@@ -19,6 +19,11 @@ class SolicitudMenuIA(DatosMenu):
         return self
 
 
+class SolicitudDictadoMenu(DatosMenu):
+    audio: str = Field(min_length=1, max_length=3_000_000)
+    mime_type: Literal["audio/webm", "audio/ogg", "audio/mp4"]
+
+
 class ProductoExtraido(DatosMenu):
     # Todos los campos son obligatorios en el contrato del proveedor.
     nombre: str = Field(min_length=1, max_length=100)

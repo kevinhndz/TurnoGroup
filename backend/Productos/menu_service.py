@@ -26,6 +26,16 @@ def normalizar(nombre):
 
 class MenuService:
     @staticmethod
+    def dictar(solicitud, id_empresa):
+        limitar_identidad(
+            "menu_ia_audio", str(id_empresa), revision.LIMITE_MENU_IA, 60
+        )
+        limitar_identidad(
+            "menu_ia_diario", str(id_empresa), revision.LIMITE_MENU_IA_DIARIO, 86400
+        )
+        return {"texto": menu_ia.transcribir_audio(solicitud.audio, solicitud.mime_type)}
+
+    @staticmethod
     def preparar(solicitud, db, id_empresa):
         limitar_identidad(
             "menu_ia_empresa", str(id_empresa), revision.LIMITE_MENU_IA, 60

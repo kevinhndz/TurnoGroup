@@ -2,14 +2,14 @@
 
 import { useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { fotoProducto, preparacionCafe } from './productos';
+import { preparacionCafe } from './productos';
 
 const PreparacionesCafe = dynamic(() => import('./PreparacionesCafe'), { ssr: false });
 
 export default function RegistroPedido({ productos, moneda, terminar }) {
   const cafe = productos.find((producto) => preparacionCafe(producto));
   useEffect(() => {
-    // La taza informa cuando termina de llenarse. La bandeja dura dos segundos.
+    // La taza informa cuando termina de llenarse. El plato dura dos segundos.
     // El limite tambien permite continuar si el navegador pausa la animacion.
     const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const temporizador = setTimeout(terminar, reducido ? 0 : cafe ? 12000 : 2200);
@@ -31,16 +31,17 @@ export default function RegistroPedido({ productos, moneda, terminar }) {
           />
         </div>
       ) : (
-        <div className="tg-order-tray" aria-hidden="true">
-          {productos.slice(0, 5).map((producto, indice) => (
-            <img
-              className="tg-product-cutout"
-              key={producto.id}
-              src={fotoProducto(producto)}
-              alt=""
-              style={{ animationDelay: `${indice * 220}ms` }}
-            />
-          ))}
+        <div className="tg-dish-stage" aria-hidden="true">
+          <div className="tg-dish-steam">
+            <i />
+            <i />
+            <i />
+          </div>
+          <div className="tg-dish-cover">
+            <span className="tg-dish-handle" />
+            <span className="tg-dish-dome" />
+          </div>
+          <div className="tg-dish-plate" />
         </div>
       )}
     </section>

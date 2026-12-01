@@ -14,6 +14,7 @@ import Bitacora from './Bitacora';
 import Pedidos from './Pedidos';
 import Reservas from './Reservas';
 import Finanzas from './Finanzas';
+import Administracion from './Administracion';
 import { EmpresasPlataforma, UsuariosPlataforma, AsignarGerente } from './Plataforma';
 
 export default function Panel({ seccion }) {
@@ -62,6 +63,14 @@ function Contenido({ seccion }) {
         detalle="El gerente puede habilitarla en los servicios de esta sucursal."
       />
     );
+  if (seccion === 'sucursales')
+    return gerente ? (
+      <SeccionAdministrativa>
+        <Crud key={seccion} modulo={seccion} />
+      </SeccionAdministrativa>
+    ) : (
+      <SinPermiso />
+    );
   if (modulos[seccion]) return <Crud key={seccion} modulo={seccion} />;
   if (seccion === 'disponibilidad')
     return gerente || sesion.rol_empresa === 'Administrador' ? (
@@ -69,7 +78,13 @@ function Contenido({ seccion }) {
     ) : (
       <SinPermiso />
     );
-  if (seccion === 'equipo') return <Equipo />;
+  if (seccion === 'equipo')
+    return (
+      <SeccionAdministrativa>
+        <Equipo />
+      </SeccionAdministrativa>
+    );
+  if (seccion === 'administracion') return gerente ? <Administracion /> : <SinPermiso />;
   if (seccion === 'bitacora') return <Bitacora />;
   if (seccion === 'pedidos') return <Pedidos />;
   if (seccion === 'reservas')
@@ -78,8 +93,26 @@ function Contenido({ seccion }) {
     ) : (
       <Vacio titulo="Las reservas están deshabilitadas" />
     );
-  if (seccion === 'finanzas') return gerente ? <Finanzas /> : <SinPermiso />;
+  if (seccion === 'finanzas')
+    return gerente ? (
+      <SeccionAdministrativa>
+        <Finanzas />
+      </SeccionAdministrativa>
+    ) : (
+      <SinPermiso />
+    );
   return <SinPermiso />;
+}
+
+function SeccionAdministrativa({ children }) {
+  return (
+    <>
+      <Link href="/panel/administracion?abierto=1" className="tg-admin-back">
+        ← Volver a Administración
+      </Link>
+      {children}
+    </>
+  );
 }
 
 function SinPermiso() {

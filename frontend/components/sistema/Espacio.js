@@ -184,6 +184,7 @@ function Interior({ children }) {
         {
           nombre: 'Administración',
           icono: 'store',
+          destino: '/panel/administracion',
           enlaces: [
             ...(gerente
               ? [
@@ -197,8 +198,9 @@ function Interior({ children }) {
           ],
         },
       ];
-  const grupoActual = grupos.find((grupo) =>
-    grupo.enlaces.some(([, href]) => href === pathname),
+  const grupoActual = grupos.find(
+    (grupo) =>
+      grupo.destino === pathname || grupo.enlaces.some(([, href]) => href === pathname),
   )?.nombre;
   const [grupoElegido, setGrupoElegido] = useState(null);
   const grupoAbierto =
@@ -256,6 +258,19 @@ function Interior({ children }) {
             .map((grupo, indice) => {
               const abierto = grupoAbierto === grupo.nombre;
               const activo = grupoActual === grupo.nombre;
+              if (grupo.destino)
+                return (
+                  <Link
+                    key={grupo.nombre}
+                    href={grupo.destino}
+                    className={`tg-nav-group-button ${activo ? 'is-active' : ''}`}
+                    aria-current={pathname === grupo.destino ? 'page' : undefined}
+                    onClick={() => setMenu(false)}
+                  >
+                    <Icon name={grupo.icono} size={19} />
+                    <span>{grupo.nombre}</span>
+                  </Link>
+                );
               return (
                 <div className="tg-nav-group" key={grupo.nombre}>
                   <button

@@ -8,6 +8,8 @@ import { Campo, Mensaje, Modal, Vacio } from './Controles';
 import { api, dinero } from '../../lib/api';
 import Icon from '../Icon';
 import SelectorMesas from './SelectorMesas';
+import CatalogoVisual from '../catalogo/CatalogoVisual';
+import { preparacionCafe } from '../catalogo/productos';
 
 export default function PedidoNuevo({
   editar = null,
@@ -35,6 +37,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
   const { sesion, mesasHabilitadas } = usarSesion();
   const [paso, setPaso] = useState(incrustado ? 'revision' : 'catalogo');
   const [categoria, setCategoria] = useState('todas');
+  const [vistaCatalogo, setVistaCatalogo] = useState('cuadricula');
   const [busqueda, setBusqueda] = useState('');
   const [carrito, setCarrito] = useState([]);
   const [listo, setListo] = useState(false);
@@ -75,6 +78,27 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
       })),
     };
   }, [sesion.id_sucursal, mesasHabilitadas]);
+
+  // Una foto nueva se refleja al volver al catalogo, sin duplicarla en cada vista.
+  useEffect(() => {
+    function refrescar() {
+      if (document.visibilityState === 'visible') datos.recargar();
+    }
+    const canal =
+      typeof BroadcastChannel === 'function'
+        ? new BroadcastChannel('turno-catalogo')
+        : null;
+    if (canal) canal.onmessage = refrescar;
+    window.addEventListener('focus', refrescar);
+    window.addEventListener('turno-datos', refrescar);
+    document.addEventListener('visibilitychange', refrescar);
+    return () => {
+      canal?.close();
+      window.removeEventListener('focus', refrescar);
+      window.removeEventListener('turno-datos', refrescar);
+      document.removeEventListener('visibilitychange', refrescar);
+    };
+  }, [sesion.id_sucursal]);
 
   useEffect(() => {
     function sincronizar(event) {
@@ -443,10 +467,41 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                   <h2>Catálogo de productos</h2>
                   <small>{visibles.length} productos</small>
                 </div>
+                <div
+                  className="tg-catalog-views"
+                  role="group"
+                  aria-label="Vista del catálogo"
+                >
+                  {[
+                    ['cuadricula', 'Cuadrícula'],
+                    ['detalle', 'Lista con detalle'],
+                    ['explorar', 'Explorar'],
+                    ...(d.productos.some((producto) => preparacionCafe(producto))
+                      ? [['cafe', 'Preparar café']]
+                      : []),
+                  ].map(([valor, texto]) => (
+                    <button
+                      key={valor}
+                      type="button"
+                      aria-pressed={vistaCatalogo === valor}
+                      onClick={() => setVistaCatalogo(valor)}
+                    >
+                      {texto}
+                    </button>
+                  ))}
+                </div>
                 {!visibles.length ? (
                   <Vacio
                     titulo="No hay productos disponibles"
                     detalle="El gerente debe asignar productos activos a esta sucursal."
+                  />
+                ) : vistaCatalogo !== 'cuadricula' ? (
+                  <CatalogoVisual
+                    key={`${vistaCatalogo}:${categoria}:${busqueda}`}
+                    productos={visibles}
+                    vista={vistaCatalogo}
+                    moneda={moneda}
+                    agregar={agregar}
                   />
                 ) : (
                   <div className="tg-product-grid">

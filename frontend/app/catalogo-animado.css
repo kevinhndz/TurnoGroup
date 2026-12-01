@@ -269,3 +269,269 @@
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
 }
+
+/* Fotos sobre una superficie neutra: sin estirar ni mostrar esquinas cuadradas. */
+.tg-product-cutout {
+  object-fit: cover;
+  border-radius: 50%;
+  background: #e9e5df;
+  mix-blend-mode: multiply;
+  mask-image: radial-gradient(ellipse, #000 58%, transparent 73%);
+  -webkit-mask-image: radial-gradient(ellipse, #000 58%, transparent 73%);
+}
+.tg-counter {
+  min-width: 0;
+  align-self: start;
+  border: 1px solid #e6ddd3;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #f5eee4;
+}
+.tg-counter-scene {
+  padding: 26px 18px 0;
+  background: radial-gradient(ellipse at top, #fffaf2, #e9dfd0);
+}
+.tg-counter-top {
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 7px;
+  background: repeating-linear-gradient(90deg, #a77a53 0, #b68a62 4px, #9c704c 7px);
+  box-shadow:
+    0 5px 0 #735035,
+    0 12px 14px #5e3b2429;
+  transform: perspective(500px) rotateX(16deg);
+}
+.tg-counter-top img {
+  width: 25%;
+  max-width: 82px;
+  aspect-ratio: 1;
+  animation: tg-product-arrive 600ms both;
+}
+.tg-counter-front {
+  padding: 20px 14px;
+  margin: 5px 8px 0;
+  text-align: center;
+  background: repeating-linear-gradient(90deg, #eee3d4, #fffaf1 5px, #ddcfbd 10px);
+}
+.tg-counter-front span {
+  display: block;
+  padding: 12px;
+  background: #f5eee4;
+  border: 1px solid #cfbda5;
+  color: #62462e;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+.tg-counter-board {
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+  background: #fffdfa;
+}
+.tg-counter-board header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tg-counter-board h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.tg-counter-board small,
+.tg-counter-board header span {
+  color: #796b5e;
+}
+.tg-counter-lines {
+  max-height: 420px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tg-counter-lines article {
+  padding: 14px 0;
+  border-bottom: 1px solid #e6ddd3;
+}
+.tg-counter-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: start;
+}
+.tg-counter-row strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.tg-flap-value {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  animation: tg-value-flip 350ms ease-out;
+}
+.tg-counter-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 0;
+}
+.tg-counter-note {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.tg-register-stage {
+  max-width: 680px;
+  margin: 30px auto;
+  padding: 24px;
+  text-align: center;
+  border-radius: 24px;
+  background: #f5f0ea;
+}
+.tg-register-stage .tg-coffee-detail {
+  margin: 0;
+}
+.tg-register-stage .tg-coffee-stage {
+  background: transparent;
+  box-shadow: none;
+}
+.tg-order-tray {
+  min-height: 200px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  margin: 32px 0;
+  border: 10px double #d9d3cb;
+  border-radius: 50%;
+  background: #e9e5df;
+  box-shadow:
+    inset 0 5px 16px #8d817322,
+    0 16px 22px #8d817322;
+}
+.tg-order-tray img {
+  width: 28%;
+  max-width: 120px;
+  aspect-ratio: 1;
+  animation: tg-product-arrive 650ms both;
+}
+.tg-order-receipt {
+  max-width: 850px;
+  margin: 20px auto;
+  padding: clamp(18px, 4vw, 40px);
+  background: #fff;
+  border: 1px solid #e6ddd3;
+  border-top: 8px solid #a74529;
+  border-radius: 24px;
+}
+.tg-order-receipt > header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tg-order-receipt h1 {
+  font-size: clamp(26px, 4vw, 42px);
+  line-height: 1.15;
+  margin: 24px 0 12px;
+}
+.tg-order-receipt p,
+.tg-order-receipt strong {
+  overflow-wrap: anywhere;
+}
+.tg-receipt-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+.tg-receipt-items article {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid #e6ddd3;
+}
+.tg-receipt-items img {
+  width: 100%;
+  max-width: 150px;
+  aspect-ratio: 1;
+  justify-self: center;
+}
+.tg-receipt-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.tg-receipt-info section {
+  background: #faf7f2;
+  border-radius: 16px;
+  padding: 20px;
+}
+.tg-receipt-info h2 {
+  font-size: 18px;
+}
+.tg-receipt-totals {
+  padding: 20px;
+  border: 1px solid #e6ddd3;
+  border-radius: 16px;
+  margin: 24px 0;
+}
+.tg-receipt-totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+}
+.tg-receipt-totals dd {
+  margin: 0;
+  text-align: right;
+}
+.tg-receipt-totals > div:last-child {
+  border-top: 1px solid #e6ddd3;
+  font-size: 24px;
+  font-weight: 700;
+  margin-top: 10px;
+}
+@keyframes tg-product-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes tg-value-flip {
+  from {
+    opacity: 0.3;
+    transform: perspective(300px) rotateX(-65deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(300px) rotateX(0);
+  }
+}
+@media (max-width: 600px) {
+  .tg-receipt-info {
+    grid-template-columns: 1fr;
+  }
+  .tg-counter-board {
+    padding: 16px;
+  }
+  .tg-order-tray {
+    padding: 14px;
+    min-height: 160px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-counter *,
+  .tg-order-tray img {
+    animation: none;
+    transition: none;
+  }
+}

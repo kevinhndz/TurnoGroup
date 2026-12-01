@@ -1238,7 +1238,7 @@ export function SushiConveyorMenu({
                 <span
                   aria-hidden="true"
                   data-placeholder
-                  className={`absolute rounded-[50%] border border-border bg-card ${broken ? 'inset-[3%] shadow-sm' : 'inset-[6%]'}`}
+                  className={`absolute rounded-[50%] border border-border bg-[#e9e5df] ${broken ? 'inset-[3%] shadow-sm' : 'inset-[6%]'}`}
                 >
                   <span className="absolute inset-[30%] rounded-[50%] bg-muted-foreground/20" />
                 </span>
@@ -1252,7 +1252,7 @@ export function SushiConveyorMenu({
                         old[item.id] ? old : { ...old, [item.id]: true },
                       )
                     }
-                    className="pointer-events-none absolute inset-0 size-full select-none object-fill"
+                    className="tg-product-cutout pointer-events-none absolute inset-0 size-full select-none"
                   />
                 )}
                 {!broken && (
@@ -1261,7 +1261,7 @@ export function SushiConveyorMenu({
                       shades.current[i] = node;
                     }}
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-black"
+                    className="pointer-events-none absolute inset-0 rounded-[50%] bg-black"
                     style={{ opacity: 0, WebkitMask: mask, mask }}
                   />
                 )}

@@ -26,6 +26,7 @@ class GuardiaSeguridad(BaseSettings):
     LIMITE_INVITACION: int = Field(default=10, ge=1, le=100)
     LIMITE_IMPORTACION: int = Field(default=10, ge=1, le=100)
     GEMINI_API_KEY: SecretStr = SecretStr("")
+    GOOGLE_CLIENT_ID: str = ""
     GEMINI_MODELO_CATALOGO: str = Field(
         default="gemini-3.5-flash-lite", pattern=r"^gemini-[a-z0-9.-]+$"
     )

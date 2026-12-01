@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy.exc import SQLAlchemyError
+import jwt
+from jwt import PyJWKClient
 
 from backend.Sesiones.repository import SesionRepository as repo
 from backend.Sesiones.tabla import Sesiones
@@ -14,9 +16,65 @@ from utils.rate_limiting import limitar_por_cuenta
 from utils.token import crear_token_sesion, proteger_token_sesion
 
 _hash_sin_usuario = encriptar_contrasena(crear_token_sesion())
+_claves_google = PyJWKClient("https://www.googleapis.com/oauth2/v3/certs", timeout=5)
 
 
 class SesionService:
+    @staticmethod
+    def iniciar_google_service(credential, db):
+        if not revision.GOOGLE_CLIENT_ID:
+            raise SolicitudError(503, "El acceso con Google aun no esta configurado")
+        try:
+            clave = _claves_google.get_signing_key_from_jwt(credential)
+            identidad = jwt.decode(
+                credential,
+                clave.key,
+                algorithms=["RS256"],
+                audience=revision.GOOGLE_CLIENT_ID,
+                issuer=["https://accounts.google.com", "accounts.google.com"],
+                options={"require": ["exp", "iat", "sub", "email", "email_verified"]},
+            )
+        except (jwt.PyJWTError, ValueError, OSError):
+            raise SolicitudError(401, "No se pudo verificar la cuenta de Google") from None
+        if identidad.get("email_verified") is not True:
+            raise SolicitudError(401, "Google no verifico este correo")
+        correo = str(identidad["email"]).strip().lower()
+        if not correo or len(correo) > 254:
+            raise SolicitudError(401, "No se pudo verificar el correo de Google")
+        try:
+            limitar_por_cuenta(correo)
+            usuario = repo.buscar_usuario_para_sesion(db, correo)
+            if not usuario or not usuario.estado:
+                raise SolicitudError(401, "No existe una cuenta activa con ese correo. Crea tu cuenta primero")
+            if usuario.mfa_secreto_cifrado:
+                raise SolicitudError(403, "Esta cuenta usa autenticador. Ingresa con correo y contrasena")
+            return SesionService._crear_sesion(db, usuario)
+        except Exception:
+            db.rollback()
+            raise
+
+    @staticmethod
+    def _crear_sesion(db, usuario):
+        token = crear_token_sesion()
+        ahora = datetime.now(timezone.utc).replace(tzinfo=None)
+        nueva_sesion = Sesiones(
+            id_usuario=usuario.id,
+            token_protegido=proteger_token_sesion(token),
+            fecha_inicio=ahora,
+            vencimiento=ahora + timedelta(hours=revision.SESION_HORAS),
+        )
+        if usuario.rol_plataforma != "Superadministrador":
+            vinculo = repo.buscar_vinculo_autorizado(db, usuario.id)
+            if vinculo:
+                nueva_sesion.id_vinculo_laboral = vinculo.id
+                sucursal = repo.buscar_sucursal_autorizada(db, vinculo)
+                nueva_sesion.id_sucursal = sucursal.id if sucursal else None
+        sesion = repo.guardar_nueva_sesion(db, nueva_sesion)
+        repo.guardar_cambios(db)
+        db.commit()
+        repo.actualizar(db, sesion)
+        return sesion, usuario, token
+
     @staticmethod
     def iniciar_sesion_service(json, db):
         try:
@@ -57,28 +115,7 @@ class SesionService:
                 look_up.estado = True
                 look_up.fecha_desactivacion_voluntaria = None
 
-            token = crear_token_sesion()
-            ahora = datetime.now(timezone.utc).replace(tzinfo=None)
-            nueva_sesion = Sesiones(
-                id_usuario=look_up.id,
-                token_protegido=proteger_token_sesion(token),
-                fecha_inicio=ahora,
-                vencimiento=ahora + timedelta(hours=revision.SESION_HORAS),
-            )
-
-            if look_up.rol_plataforma != "Superadministrador":
-                vinculo = repo.buscar_vinculo_autorizado(db, look_up.id)
-
-                if vinculo:
-                    nueva_sesion.id_vinculo_laboral = vinculo.id
-                    sucursal = repo.buscar_sucursal_autorizada(db, vinculo)
-                    nueva_sesion.id_sucursal = sucursal.id if sucursal else None
-            sesion = repo.guardar_nueva_sesion(db, nueva_sesion)
-            repo.guardar_cambios(db)
-            db.commit()
-            repo.actualizar(db, sesion)
-
-            return sesion, look_up, token
+            return SesionService._crear_sesion(db, look_up)
         except SQLAlchemyError:
             db.rollback()
             raise

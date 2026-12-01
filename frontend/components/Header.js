@@ -10,7 +10,7 @@ const links = [
   ['Precios', '#precios'],
   ['Contacto', '#contacto'],
 ];
-export default function Header() {
+export default function Header({ onLogin }) {
   const { sesion } = usarSesion();
   const [open, setOpen] = useState(false);
   return (
@@ -38,9 +38,9 @@ export default function Header() {
           ))}
         </nav>
         <div className="header-actions">
-          <ActionButton className="login-button" intent="acceso">
+          <button className="login-button" type="button" onClick={onLogin}>
             Iniciar sesión
-          </ActionButton>
+          </button>
           <ActionButton className="button button-primary button-small">
             Iniciar prueba gratis
           </ActionButton>
@@ -62,9 +62,9 @@ export default function Header() {
               {label}
             </a>
           ))}
-          <ActionButton intent="acceso" className="login-button">
+          <button className="login-button" type="button" onClick={() => { setOpen(false); onLogin(); }}>
             Iniciar sesión
-          </ActionButton>
+          </button>
           <ActionButton className="button button-primary">
             Iniciar prueba gratis
           </ActionButton>

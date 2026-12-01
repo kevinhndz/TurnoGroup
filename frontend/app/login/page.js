@@ -1,5 +1,5 @@
-import Acceso from '../../components/sistema/Acceso';
+import Home from '../page';
 export const metadata = { title: 'Iniciar sesión | Turno Group' };
 export default function Page() {
-  return <Acceso />;
+  return <Home initialLogin />;
 }

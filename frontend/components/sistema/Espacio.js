@@ -305,9 +305,6 @@ function Interior({ children }) {
           >
             <Icon name="settings" size={18} /> Configuración
           </Link>
-          <Link href="/">
-            <Icon name="arrow" size={18} /> Volver al inicio
-          </Link>
         </div>
         <div className="tg-sidebar-session">
           <Link href="/panel/configuracion" className="tg-user">

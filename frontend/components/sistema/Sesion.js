@@ -104,6 +104,23 @@ export function ProveedorSesion({ children }) {
     }
   };
 
+  const iniciarGoogle = async (credential) => {
+    solicitud.current += 1;
+    try {
+      const respuesta = await api('/sesiones/google', {
+        method: 'POST',
+        body: { credential },
+        avisarSesion: false,
+      });
+      setSesion(respuesta);
+      setRegistro(null);
+      setFallo('');
+      return respuesta;
+    } finally {
+      setCargando(false);
+    }
+  };
+
   const cambiarContexto = async (idVinculo, idSucursal) => {
     solicitud.current += 1;
     const respuesta = await api('/sesiones/contexto', {
@@ -149,6 +166,7 @@ export function ProveedorSesion({ children }) {
         cargando,
         fallo,
         iniciar,
+        iniciarGoogle,
         actualizar,
         cerrar,
         olvidar,

@@ -992,6 +992,107 @@
   text-align: center;
   font-size: 10px;
 }
+.tg-landing-login {
+  width: min(940px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #d8c5b6;
+  border-radius: 20px;
+  background: #fffcf8;
+  color: #292823;
+  box-shadow: 0 30px 100px #150d0bcc;
+}
+.tg-landing-login::backdrop {
+  background: #120e0dcc;
+  backdrop-filter: blur(5px);
+}
+.tg-auth.tg-auth-modal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+.tg-auth-modal .tg-auth-form {
+  position: relative;
+  display: block;
+  padding: clamp(24px, 4vw, 42px);
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+}
+.tg-auth-modal .tg-auth-inner {
+  padding-block: 12px 24px;
+}
+.tg-auth-preview {
+  min-height: 620px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 36px;
+  background: linear-gradient(180deg, #1a100c66, #1a100c22 38%, #1a100cdd), url('/images/cafe-turno.webp') center / cover;
+  color: #fffaf2;
+}
+.tg-auth-preview-brand { font: 500 24px/1.2 var(--serif); }
+.tg-auth-preview-copy span {
+  font: 700 10px/1.4 var(--sans);
+  letter-spacing: .16em;
+}
+.tg-auth-preview-copy h2 {
+  max-width: 330px;
+  margin: 12px 0;
+  font-size: clamp(30px, 3vw, 42px);
+  line-height: 1.05;
+}
+.tg-auth-preview-copy p { max-width: 330px; font-size: 12px; }
+.tg-auth-modal .tg-auth-inner h1 {
+  font-size: clamp(30px, 4vw, 38px);
+}
+.tg-auth-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f1e9e1;
+  color: #382b26;
+}
+.tg-auth-close:hover { background: #e6d6c8; }
+.tg-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 14px;
+  color: #827366;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.tg-auth-divider::before,
+.tg-auth-divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid #d8c5b6;
+}
+.tg-google-access {
+  min-height: 44px;
+  display: flex;
+  justify-content: center;
+}
+.tg-google-access > div { width: min(100%, 360px); }
+html[data-tema='glass'] .tg-landing-login {
+  background: #302522;
+  color: #fff6e9;
+  border-color: #a08172;
+}
+html[data-tema='glass'] .tg-auth-modal .tg-auth-form { background: transparent; }
+@media (max-width: 720px) {
+  .tg-auth.tg-auth-modal { display: block; }
+  .tg-auth-preview { display: none; }
+}
 /* Navegación y panel. */
 .tg-sidebar {
   position: fixed;

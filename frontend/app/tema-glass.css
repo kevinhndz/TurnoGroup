@@ -258,6 +258,10 @@ html[data-tema='glass'] .tg-finance :is(.tg-finance-top p b, .tg-finance-periods
 html[data-tema='glass'] .tg-auth {
   padding: 32px;
 }
+html[data-tema='glass'] .tg-auth.tg-auth-modal {
+  min-height: 0;
+  padding: 0;
+}
 html[data-tema='glass'] .tg-auth-story {
   color: #fff;
 }

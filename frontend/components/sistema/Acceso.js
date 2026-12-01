@@ -7,6 +7,7 @@ import { usarSesion } from './Sesion';
 import { Campo, Mensaje, Modal } from './Controles';
 import { api } from '../../lib/api';
 import Icon from '../Icon';
+import GoogleAcceso from './GoogleAcceso';
 
 const textos = {
   login: [
@@ -35,9 +36,9 @@ const textos = {
   ],
 };
 
-export default function Acceso({ modo = 'login' }) {
+export default function Acceso({ modo = 'login', modal = false, cerrar }) {
   const router = useRouter();
-  const { iniciar, setRegistro } = usarSesion();
+  const { iniciar, iniciarGoogle, setRegistro } = usarSesion();
   const [visible, setVisible] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
@@ -54,6 +55,32 @@ export default function Acceso({ modo = 'login' }) {
     setCodigo(new URLSearchParams(window.location.search).get('codigo') || '');
   }, []);
   const [ceja, titulo, detalle, boton] = textos[modo];
+
+  function entrar(sesion) {
+    const volver = new URLSearchParams(window.location.search).get('volver');
+    const destino =
+      volver && /^\/(panel|configuracion-inicial|nuevo-pedido|invitacion)(\/|\?|$)/.test(volver)
+        ? volver
+        : null;
+    router.replace(
+      destino ||
+        (sesion.id_empresa || sesion.usuario.rol_plataforma === 'Superadministrador'
+          ? '/panel'
+          : '/configuracion-inicial'),
+    );
+  }
+
+  async function entrarConGoogle(credential) {
+    setError('');
+    setEnviando(true);
+    try {
+      entrar(await iniciarGoogle(credential));
+    } catch (fallo) {
+      setError(fallo.message);
+    } finally {
+      setEnviando(false);
+    }
+  }
 
   async function enviar(event) {
     event.preventDefault();
@@ -123,18 +150,7 @@ export default function Acceso({ modo = 'login' }) {
           codigo_mfa: datos.get('codigo_mfa') || null,
           codigo_recuperacion_mfa: datos.get('codigo_recuperacion_mfa') || null,
         });
-        const volver = new URLSearchParams(window.location.search).get('volver');
-        const destino =
-          volver &&
-          /^\/(panel|configuracion-inicial|nuevo-pedido|invitacion)(\/|\?|$)/.test(volver)
-            ? volver
-            : null;
-        router.replace(
-          destino ||
-            (sesion.id_empresa || sesion.usuario.rol_plataforma === 'Superadministrador'
-              ? '/panel'
-              : '/configuracion-inicial'),
-        );
+        entrar(sesion);
       }
     } catch (fallo) {
       if (modo === 'login' && fallo.message === 'Codigo de autenticador incorrecto') {
@@ -151,7 +167,7 @@ export default function Acceso({ modo = 'login' }) {
   }
 
   return (
-    <main id="contenido" className="tg-auth">
+    <main id={modal ? undefined : 'contenido'} className={`tg-auth${modal ? ' tg-auth-modal' : ''}`}>
       {reactivacion && (
         <Modal
           titulo="¿Quieres reactivar tu cuenta?"
@@ -183,7 +199,7 @@ export default function Acceso({ modo = 'login' }) {
           </div>
         </Modal>
       )}
-      <aside className="tg-auth-story">
+      {!modal && <aside className="tg-auth-story">
         <Link href="/" className="tg-brand">
           Turno Group
           <span />
@@ -204,11 +220,9 @@ export default function Acceso({ modo = 'login' }) {
           </p>
         </div>
         <small>El orden detrás de un buen servicio.</small>
-      </aside>
+      </aside>}
       <section className="tg-auth-form">
-        <Link href="/" className="tg-back">
-          ← Volver al inicio
-        </Link>
+        {modal && <button type="button" className="tg-auth-close" onClick={cerrar} aria-label="Cerrar acceso"><Icon name="close" /></button>}
         <div className="tg-auth-inner">
           <span className="tg-badge">{ceja}</span>
           <h1>{titulo}</h1>
@@ -359,6 +373,12 @@ export default function Acceso({ modo = 'login' }) {
               </button>
             </form>
           )}
+          {modo === 'login' && (
+            <>
+              <div className="tg-auth-divider"><span>o continúa con</span></div>
+              <GoogleAcceso alRecibir={entrarConGoogle} alFallar={setError} />
+            </>
+          )}
           {modo === 'recuperar' && (
             <Link href="/restablecer-clave" className="tg-forgot">
               Ya tengo un código de recuperación
@@ -376,6 +396,16 @@ export default function Acceso({ modo = 'login' }) {
         </div>
         <footer>Turno Group · Tu negocio, en orden.</footer>
       </section>
+      {modal && (
+        <aside className="tg-auth-preview" aria-hidden="true">
+          <span className="tg-auth-preview-brand">Turno Group</span>
+          <div className="tg-auth-preview-copy">
+            <span>UN TURNO MÁS ORDENADO</span>
+            <h2>Todo listo para recibir a tus clientes.</h2>
+            <p>Pedidos, equipo y sucursales en un mismo lugar.</p>
+          </div>
+        </aside>
+      )}
     </main>
   );
 }

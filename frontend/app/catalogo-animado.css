@@ -18,3 +18,211 @@
   --color-chart-4: #957691;
   --color-chart-5: #b46c72;
 }
+
+/* Adaptacion del catalogo a la interfaz clara de Turno Group. */
+.tg-catalog-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 20px;
+  border: 1px solid #e6ddd3;
+  border-radius: 10px;
+  background: #f5f0ea;
+}
+.tg-catalog-views button {
+  padding: 10px 12px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #6b625b;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+.tg-catalog-views button[aria-pressed='true'] {
+  color: #9a3412;
+  background: #fff;
+  box-shadow: 0 1px 4px #30251f12;
+}
+.tg-visual-catalog {
+  min-width: 0;
+}
+.tg-visual-catalog *,
+[data-dish-dialog] * {
+  box-sizing: border-box;
+}
+.tg-visual-catalog section {
+  min-width: 0;
+}
+.tg-visual-catalog img {
+  max-width: 100%;
+}
+.tg-product-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 20px;
+  align-items: start;
+}
+.tg-product-detail-list {
+  max-height: 430px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tg-product-detail-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 1px solid #e6ddd3;
+  border-radius: 10px;
+  background: #fff;
+  padding: 10px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+.tg-product-detail-list button[aria-pressed='true'] {
+  border-color: #9a3412;
+  background: #fbece6;
+}
+.tg-product-detail-list button span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tg-product-detail-list img {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.tg-product-detail-list small {
+  display: block;
+  margin-top: 5px;
+  color: #8b5a3e;
+}
+.tg-product-detail-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border: 1px solid #e6ddd3;
+  border-radius: 16px;
+  background: #f5f0ea;
+}
+.tg-product-detail-caption,
+.tg-coffee-photo-switch,
+.tg-visual-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 20px;
+}
+.tg-coffee-photo-switch small {
+  color: #7a6a5e;
+  font-size: 11px;
+}
+.tg-product-detail-caption p {
+  font-size: 13px;
+  color: #7a6a5e;
+  margin-block: 8px;
+}
+.tg-product-detail-caption h3 {
+  font-size: 22px;
+}
+.tg-visual-feedback {
+  min-height: 22px;
+  color: #166534;
+  font-size: 12px;
+  margin-top: 14px;
+}
+/* Las fotos de cualquier producto se presentan sobre soportes neutros. */
+.tg-visual-catalog [data-dish] img {
+  border-radius: 16%;
+}
+.tg-coffee-stage [role='radiogroup'] {
+  max-height: 440px;
+  overflow-y: auto;
+}
+.tg-coffee-stage [role='radio'] {
+  flex-shrink: 0;
+}
+.tg-coffee-stage {
+  container-type: inline-size;
+}
+[data-dish-dialog] {
+  isolation: isolate;
+}
+@media (max-width: 650px) {
+  .tg-product-detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tg-product-detail-list {
+    max-height: 220px;
+  }
+  .tg-product-detail-photo {
+    max-height: 320px;
+  }
+  .tg-visual-catalog .tg-coffee-stage {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+    gap: 16px;
+  }
+  .tg-coffee-stage [role='radiogroup'] {
+    max-height: 200px;
+  }
+  .tg-visual-catalog .tg-coffee-stage [role='radio'] {
+    padding: 12px;
+  }
+  .tg-visual-catalog .tg-coffee-stage [role='radio'] span {
+    white-space: normal;
+  }
+  [data-dish-dialog] > div:last-child {
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-visual-catalog *,
+  [data-dish-dialog] * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Ajuste por ancho del catalogo, incluso con el carrito al lado. */
+.tg-visual-catalog {
+  container-type: inline-size;
+}
+.tg-coffee-stage [role='radio'] {
+  background: transparent;
+}
+@container (max-width: 600px) {
+  .tg-coffee-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+  }
+  .tg-coffee-stage [role='radiogroup'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 210px;
+  }
+  .tg-coffee-stage [role='radio'] {
+    padding: 12px;
+  }
+  .tg-coffee-stage [role='radio'] span {
+    white-space: normal;
+  }
+  .tg-coffee-stage [role='radio'] > span > span > span:first-child {
+    font-size: 18px;
+    line-height: 1.3;
+  }
+}

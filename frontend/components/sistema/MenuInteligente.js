@@ -80,7 +80,8 @@ export default function MenuInteligente({
       flujoAudio.current = flujo;
       const formatos = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg', 'audio/mp4'];
       const formato = formatos.find((tipo) => MediaRecorder.isTypeSupported(tipo));
-      if (!formato) throw new Error('Este navegador no ofrece un formato de grabación compatible.');
+      if (!formato)
+        throw new Error('Este navegador no ofrece un formato de grabación compatible.');
       const partes = [];
       const grabacion = new MediaRecorder(flujo, { mimeType: formato });
       grabadora.current = grabacion;
@@ -109,7 +110,12 @@ export default function MenuInteligente({
             body: { audio, mime_type: formato.split(';')[0] },
           });
           if (montado.current)
-            setTexto((anterior) => [anterior.trim(), resultado.texto.trim()].filter(Boolean).join(' ').slice(0, 12000));
+            setTexto((anterior) =>
+              [anterior.trim(), resultado.texto.trim()]
+                .filter(Boolean)
+                .join(' ')
+                .slice(0, 12000),
+            );
         } catch (fallo) {
           if (montado.current) setError(fallo.message);
         } finally {
@@ -130,9 +136,11 @@ export default function MenuInteligente({
       flujoAudio.current?.getTracks().forEach((pista) => pista.stop());
       flujoAudio.current = null;
       ocupar('');
-      setError(fallo.name === 'NotAllowedError'
-        ? 'Permite el micrófono en el navegador para dictar.'
-        : fallo.message || 'No se pudo iniciar el micrófono.');
+      setError(
+        fallo.name === 'NotAllowedError'
+          ? 'Permite el micrófono en el navegador para dictar.'
+          : fallo.message || 'No se pudo iniciar el micrófono.',
+      );
     }
   }
 
@@ -293,9 +301,9 @@ export default function MenuInteligente({
                       ? 'Esperando permiso para usar el micrófono…'
                       : ocupado === 'dictando'
                         ? 'Transcribiendo tu grabación…'
-                    : vozDisponible
-                      ? 'Al detener la grabación, el dictado aparecerá en la lista para revisarlo.'
-                      : 'El dictado no está disponible en este navegador. Puedes escribir aquí.'}
+                        : vozDisponible
+                          ? 'Al detener la grabación, el dictado aparecerá en la lista para revisarlo.'
+                          : 'El dictado no está disponible en este navegador. Puedes escribir aquí.'}
                 </small>
               </div>
             </div>
@@ -356,13 +364,13 @@ export default function MenuInteligente({
               ? 'Solicitando acceso al micrófono…'
               : ocupado === 'grabando'
                 ? 'Grabando audio…'
-              : ocupado === 'dictando'
-                ? 'Transcribiendo la grabación…'
-            : ocupado === 'guardando'
-              ? 'Guardando catálogo…'
-              : ocupado === 'archivo'
-                ? 'Preparando foto…'
-                : 'Revisando cambios…'}
+                : ocupado === 'dictando'
+                  ? 'Transcribiendo la grabación…'
+                  : ocupado === 'guardando'
+                    ? 'Guardando catálogo…'
+                    : ocupado === 'archivo'
+                      ? 'Preparando foto…'
+                      : 'Revisando cambios…'}
         </p>
       )}
       <Mensaje error={error} />

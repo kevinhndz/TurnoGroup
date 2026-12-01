@@ -5,7 +5,10 @@ from starlette.responses import JSONResponse
 
 
 def limite_cuerpo(ruta):
-    if ruta in ("/productos/menu-inteligente/preparar", "/productos/menu-inteligente/dictar"):
+    if ruta in (
+        "/productos/menu-inteligente/preparar",
+        "/productos/menu-inteligente/dictar",
+    ):
         return 4_100_000
     if ruta.startswith("/productos/") and ruta.endswith("/imagen"):
         return 7_100_000

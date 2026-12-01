@@ -62,7 +62,14 @@ export default function Header({ onLogin }) {
               {label}
             </a>
           ))}
-          <button className="login-button" type="button" onClick={() => { setOpen(false); onLogin(); }}>
+          <button
+            className="login-button"
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              onLogin();
+            }}
+          >
             Iniciar sesión
           </button>
           <ActionButton className="button button-primary">

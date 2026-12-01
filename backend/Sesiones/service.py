@@ -35,7 +35,9 @@ class SesionService:
                 options={"require": ["exp", "iat", "sub", "email", "email_verified"]},
             )
         except (jwt.PyJWTError, ValueError, OSError):
-            raise SolicitudError(401, "No se pudo verificar la cuenta de Google") from None
+            raise SolicitudError(
+                401, "No se pudo verificar la cuenta de Google"
+            ) from None
         if identidad.get("email_verified") is not True:
             raise SolicitudError(401, "Google no verifico este correo")
         correo = str(identidad["email"]).strip().lower()
@@ -45,9 +47,14 @@ class SesionService:
             limitar_por_cuenta(correo)
             usuario = repo.buscar_usuario_para_sesion(db, correo)
             if not usuario or not usuario.estado:
-                raise SolicitudError(401, "No existe una cuenta activa con ese correo. Crea tu cuenta primero")
+                raise SolicitudError(
+                    401,
+                    "No existe una cuenta activa con ese correo. Crea tu cuenta primero",
+                )
             if usuario.mfa_secreto_cifrado:
-                raise SolicitudError(403, "Esta cuenta usa autenticador. Ingresa con correo y contrasena")
+                raise SolicitudError(
+                    403, "Esta cuenta usa autenticador. Ingresa con correo y contrasena"
+                )
             return SesionService._crear_sesion(db, usuario)
         except Exception:
             db.rollback()

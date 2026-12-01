@@ -59,7 +59,8 @@ export default function Acceso({ modo = 'login', modal = false, cerrar }) {
   function entrar(sesion) {
     const volver = new URLSearchParams(window.location.search).get('volver');
     const destino =
-      volver && /^\/(panel|configuracion-inicial|nuevo-pedido|invitacion)(\/|\?|$)/.test(volver)
+      volver &&
+      /^\/(panel|configuracion-inicial|nuevo-pedido|invitacion)(\/|\?|$)/.test(volver)
         ? volver
         : null;
     router.replace(
@@ -167,7 +168,10 @@ export default function Acceso({ modo = 'login', modal = false, cerrar }) {
   }
 
   return (
-    <main id={modal ? undefined : 'contenido'} className={`tg-auth${modal ? ' tg-auth-modal' : ''}`}>
+    <main
+      id={modal ? undefined : 'contenido'}
+      className={`tg-auth${modal ? ' tg-auth-modal' : ''}`}
+    >
       {reactivacion && (
         <Modal
           titulo="¿Quieres reactivar tu cuenta?"
@@ -199,30 +203,41 @@ export default function Acceso({ modo = 'login', modal = false, cerrar }) {
           </div>
         </Modal>
       )}
-      {!modal && <aside className="tg-auth-story">
-        <Link href="/" className="tg-brand">
-          Turno Group
-          <span />
-        </Link>
-        <span className="tg-auth-eyebrow">
-          GESTIÓN PRESENCIAL · RESTAURANTES Y CAFETERÍAS
-        </span>
-        <div className="tg-auth-quote">
-          <span className="tg-tag">CADA DETALLE CUENTA</span>
-          <h2>
-            Más tiempo para
-            <br />
-            quienes se sientan
-            <br />a tu mesa.
-          </h2>
-          <p>
-            Un espacio para preparar tu negocio y acompañar la operación de cada local.
-          </p>
-        </div>
-        <small>El orden detrás de un buen servicio.</small>
-      </aside>}
+      {!modal && (
+        <aside className="tg-auth-story">
+          <Link href="/" className="tg-brand">
+            Turno Group
+            <span />
+          </Link>
+          <span className="tg-auth-eyebrow">
+            GESTIÓN PRESENCIAL · RESTAURANTES Y CAFETERÍAS
+          </span>
+          <div className="tg-auth-quote">
+            <span className="tg-tag">CADA DETALLE CUENTA</span>
+            <h2>
+              Más tiempo para
+              <br />
+              quienes se sientan
+              <br />a tu mesa.
+            </h2>
+            <p>
+              Un espacio para preparar tu negocio y acompañar la operación de cada local.
+            </p>
+          </div>
+          <small>El orden detrás de un buen servicio.</small>
+        </aside>
+      )}
       <section className="tg-auth-form">
-        {modal && <button type="button" className="tg-auth-close" onClick={cerrar} aria-label="Cerrar acceso"><Icon name="close" /></button>}
+        {modal && (
+          <button
+            type="button"
+            className="tg-auth-close"
+            onClick={cerrar}
+            aria-label="Cerrar acceso"
+          >
+            <Icon name="close" />
+          </button>
+        )}
         <div className="tg-auth-inner">
           <span className="tg-badge">{ceja}</span>
           <h1>{titulo}</h1>
@@ -375,7 +390,9 @@ export default function Acceso({ modo = 'login', modal = false, cerrar }) {
           )}
           {modo === 'login' && (
             <>
-              <div className="tg-auth-divider"><span>o continúa con</span></div>
+              <div className="tg-auth-divider">
+                <span>o continúa con</span>
+              </div>
               <GoogleAcceso alRecibir={entrarConGoogle} alFallar={setError} />
             </>
           )}

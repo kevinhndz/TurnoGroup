@@ -40,8 +40,13 @@ export default function Home({ initialLogin = false }) {
           ref={dialogo}
           className="tg-landing-login"
           aria-label="Iniciar sesión"
-          onCancel={(event) => { event.preventDefault(); cerrarLogin(); }}
-          onClick={(event) => { if (event.target === dialogo.current) cerrarLogin(); }}
+          onCancel={(event) => {
+            event.preventDefault();
+            cerrarLogin();
+          }}
+          onClick={(event) => {
+            if (event.target === dialogo.current) cerrarLogin();
+          }}
         >
           <Acceso modal cerrar={cerrarLogin} />
         </dialog>

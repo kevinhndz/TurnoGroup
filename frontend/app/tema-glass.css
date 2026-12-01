@@ -51,9 +51,16 @@ html[data-tema='glass'] {
 html[data-tema='glass'] body {
   color: #fff6e9;
   background:
-    radial-gradient(2px 8px at 34px 52px, #f7d7cc20 25%, transparent 80%) 0 0 / 191px 241px,
-    radial-gradient(2px 6px at 118px 146px, #f7d7cc16 25%, transparent 80%) 0 0 / 257px 293px,
-    repeating-linear-gradient(104deg, transparent 0 174px, #f7d7cc08 175px 176px, transparent 177px 302px),
+    radial-gradient(2px 8px at 34px 52px, #f7d7cc20 25%, transparent 80%) 0 0 / 191px
+      241px,
+    radial-gradient(2px 6px at 118px 146px, #f7d7cc16 25%, transparent 80%) 0 0 / 257px
+      293px,
+    repeating-linear-gradient(
+      104deg,
+      transparent 0 174px,
+      #f7d7cc08 175px 176px,
+      transparent 177px 302px
+    ),
     radial-gradient(ellipse at 14% 5%, #5d453e 0%, transparent 35%),
     radial-gradient(ellipse at 86% 85%, #4b3935 0%, transparent 40%),
     linear-gradient(145deg, #42282b, #24191d 62%, #352226);
@@ -62,10 +69,22 @@ html[data-tema='glass'] body {
 }
 @keyframes tg-glass-rain {
   from {
-    background-position: 0 0, 0 0, 0 0, center, center, center;
+    background-position:
+      0 0,
+      0 0,
+      0 0,
+      center,
+      center,
+      center;
   }
   to {
-    background-position: -54px 240px, 38px 290px, -30px 180px, center, center, center;
+    background-position:
+      -54px 240px,
+      38px 290px,
+      -30px 180px,
+      center,
+      center,
+      center;
   }
 }
 
@@ -448,27 +467,52 @@ html[data-tema='glass'] .tg-stitch :is(.tg-nav-group-button, .tg-sidebar nav a):
 html[data-tema='glass'] .tg-stitch .tg-sidebar :is(a, button, small, label, span) {
   color: #e5d5c7;
 }
-html[data-tema='glass'] .tg-stitch .tg-sidebar :is(nav a, .tg-nav-group-button,
-  .tg-sidebar-bottom > a, .tg-sidebar-bottom > button):hover {
+html[data-tema='glass']
+  .tg-stitch
+  .tg-sidebar
+  :is(
+    nav a,
+    .tg-nav-group-button,
+    .tg-sidebar-bottom > a,
+    .tg-sidebar-bottom > button
+  ):hover {
   background: #65463f;
   color: #fff6e9;
 }
-html[data-tema='glass'] .tg-stitch .tg-sidebar :is(nav a, .tg-nav-group-button,
-  .tg-sidebar-bottom > a, .tg-sidebar-bottom > button):hover :is(span, small) {
+html[data-tema='glass']
+  .tg-stitch
+  .tg-sidebar
+  :is(
+    nav a,
+    .tg-nav-group-button,
+    .tg-sidebar-bottom > a,
+    .tg-sidebar-bottom > button
+  ):hover
+  :is(span, small) {
   color: #fff6e9;
 }
-html[data-tema='glass'] .tg-stitch .tg-sidebar :is(.tg-nav-group-button.is-active,
-  .tg-sidebar nav a.is-current) :is(span, small) {
+html[data-tema='glass']
+  .tg-stitch
+  .tg-sidebar
+  :is(.tg-nav-group-button.is-active, .tg-sidebar nav a.is-current)
+  :is(span, small) {
   color: #241b17;
 }
-html[data-tema='glass'] .tg-stitch .tg-sidebar :is(.tg-nav-group-button.is-active,
-  .tg-sidebar nav a.is-current) {
+html[data-tema='glass']
+  .tg-stitch
+  .tg-sidebar
+  :is(.tg-nav-group-button.is-active, .tg-sidebar nav a.is-current) {
   color: #241b17;
 }
-html[data-tema='glass'] .tg-stitch .tg-sidebar :is(.tg-nav-group-button.is-active,
-  .tg-sidebar nav a.is-current):hover,
-html[data-tema='glass'] .tg-stitch .tg-sidebar :is(.tg-nav-group-button.is-active,
-  .tg-sidebar nav a.is-current):hover :is(span, small) {
+html[data-tema='glass']
+  .tg-stitch
+  .tg-sidebar
+  :is(.tg-nav-group-button.is-active, .tg-sidebar nav a.is-current):hover,
+html[data-tema='glass']
+  .tg-stitch
+  .tg-sidebar
+  :is(.tg-nav-group-button.is-active, .tg-sidebar nav a.is-current):hover
+  :is(span, small) {
   background: #f3ddca;
   color: #241b17;
 }
@@ -476,8 +520,10 @@ html[data-tema='glass'] .tg-stitch .tg-app-header :is(a, button, span, small, la
   color: #e5d5c7;
 }
 html[data-tema='glass'] .tg-stitch .tg-app-header select,
-html[data-tema='glass'] .tg-stitch .tg-sidebar :is(select, .tg-sidebar-collapse,
-  .tg-sidebar-session > button) {
+html[data-tema='glass']
+  .tg-stitch
+  .tg-sidebar
+  :is(select, .tg-sidebar-collapse, .tg-sidebar-session > button) {
   background: #493a35;
   color: #fff6e9;
   border-color: #f3ddca42;
@@ -523,7 +569,10 @@ html[data-tema='glass'] .tg-orders .tg-catalog-views button[aria-pressed='true']
   background: #f3ddca;
   color: #241b17;
 }
-html[data-tema='glass'] .tg-orders .tg-order-categories button:not([aria-pressed='true']) {
+html[data-tema='glass']
+  .tg-orders
+  .tg-order-categories
+  button:not([aria-pressed='true']) {
   color: #e5d5c7;
 }
 html[data-tema='glass'] .tg-orders :is(.tg-product-price, .tg-product-detail-link) {
@@ -548,7 +597,11 @@ html[data-tema='glass'] .tg-table td:first-child {
 html[data-tema='glass'] .tg-table tbody tr:hover {
   background: #65463f;
 }
-html[data-tema='glass'] .tg-table tbody tr:hover :is(td, td:first-child, small, a, button) {
+html[data-tema='glass']
+  .tg-table
+  tbody
+  tr:hover
+  :is(td, td:first-child, small, a, button) {
   color: #fff6e9;
 }
 html[data-tema='glass'] .tg-overview-ledger .tg-stat strong {
@@ -604,7 +657,9 @@ html[data-tema='glass'] .tg-order-receipt {
 html[data-tema='glass'] .tg-order-receipt :is(h1, h2, p, strong, span, small, dt, dd) {
   color: #fff6e9;
 }
-html[data-tema='glass'] .tg-order-receipt :is(.tg-receipt-items article, .tg-receipt-info section, .tg-receipt-totals) {
+html[data-tema='glass']
+  .tg-order-receipt
+  :is(.tg-receipt-items article, .tg-receipt-info section, .tg-receipt-totals) {
   background: #43332e;
   border-color: #9d6b59;
 }

@@ -4764,3 +4764,34 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+.tg-survey-list {
+  padding: 22px;
+}
+.tg-survey-filters {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.4fr) repeat(3, minmax(130px, 1fr)) auto;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.tg-survey-filters .tg-link-button {
+  min-height: 40px;
+}
+.tg-survey-list .tg-table td small {
+  display: block;
+  margin-top: 4px;
+  color: #8a7c70;
+}
+.tg-survey-list .tg-table td {
+  vertical-align: top;
+}
+@media (max-width: 1050px) {
+  .tg-survey-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .tg-survey-filters {
+    grid-template-columns: 1fr;
+  }
+}

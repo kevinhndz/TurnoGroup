@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import ActionButton from './ActionButton';
 import Icon from './Icon';
 
@@ -21,10 +22,10 @@ export default function Hero() {
           </p>
           <div className="hero-actions">
             <ActionButton arrow />
-            <a href="#funciones" className="button button-secondary">
+            <Link href="/funciones" className="button button-secondary">
               <Icon name="book" size={17} />
               Conocer funciones
-            </a>
+            </Link>
           </div>
           <div className="hero-note">
             <span className="note-check">
@@ -37,6 +38,7 @@ export default function Hero() {
           <div className="hero-photo">
             <Image
               src="/images/cafe-turno.webp"
+              unoptimized
               alt="Tablet sobre una mesa de madera junto a una taza de café en un restaurante"
               width={1024}
               height={576}

@@ -13,6 +13,14 @@ import DetalleProducto from '../catalogo/DetalleProducto';
 import MostradorPedido from '../catalogo/MostradorPedido';
 import RegistroPedido from '../catalogo/RegistroPedido';
 import ReciboPedido from '../catalogo/ReciboPedido';
+import { fotoNoDisponible, fotoProducto } from '../catalogo/productos';
+
+function mensajeErrorPedido(fallo) {
+  const primerError = fallo.errores?.[0];
+  if (!primerError) return fallo.message;
+  const campo = primerError.campo?.replace(/^body\./, '').replaceAll('_', ' ');
+  return `${campo ? `${campo}: ` : ''}${primerError.mensaje || fallo.message}`;
+}
 
 export default function PedidoNuevo({
   editar = null,
@@ -74,6 +82,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
     id_descuento: '',
     cliente: '',
     telefono: '',
+    correo_cliente: '',
     direccion: '',
     nota: '',
     cobrado: false,
@@ -236,6 +245,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
           id_descuento: pedido.id_descuento || '',
           cliente: pedido.cliente || '',
           telefono: pedido.telefono || '',
+          correo_cliente: pedido.correo_cliente || '',
           direccion: pedido.direccion || '',
           nota: pedido.nota || '',
           cobrado: false,
@@ -257,6 +267,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
     id_descuento: seleccion.id_descuento ? Number(seleccion.id_descuento) : null,
     cliente: seleccion.cliente || null,
     telefono: seleccion.telefono || null,
+    correo_cliente: seleccion.correo_cliente || null,
     direccion: seleccion.direccion || null,
     nota: seleccion.nota || null,
     detalles: carrito,
@@ -278,7 +289,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
           setError('');
         })
         .catch((fallo) => {
-          if (fallo.name !== 'AbortError') setError(fallo.message);
+          if (fallo.name !== 'AbortError') setError(mensajeErrorPedido(fallo));
         })
         .finally(() => {
           if (!cancelar.signal.aborted) setCalculando(false);
@@ -430,7 +441,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
       setCreado(pedido);
       setCarrito([]);
     } catch (fallo) {
-      setError(fallo.message);
+      setError(mensajeErrorPedido(fallo));
       setPaso('revision');
       setEnviando(false);
     }
@@ -552,11 +563,12 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                         <div className="tg-product-visual">
                           {producto.ruta_imagen ? (
                             <img
-                              src={`/api/backend/productos/${producto.id}/imagen?v=${encodeURIComponent(producto.ruta_imagen)}`}
+                              src={fotoProducto(producto)}
                               alt={producto.nombre}
                               width={400}
                               height={260}
                               loading="lazy"
+                              onError={fotoNoDisponible}
                             />
                           ) : (
                             <Icon name="product" size={46} />
@@ -696,6 +708,19 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                     />
                   </Campo>
                 </div>
+                <Campo label="Correo para encuesta (opcional)">
+                  <input
+                    type="email"
+                    maxLength={255}
+                    autoComplete="email"
+                    value={seleccion.correo_cliente}
+                    onChange={(event) => cambiar('correo_cliente', event.target.value)}
+                  />
+                </Campo>
+                <p className="tg-muted">
+                  Si lo indicas, enviaremos una encuesta de experiencia después de
+                  registrar el pago.
+                </p>
                 {servicio?.clave_concepto === 'domicilio' && (
                   <Campo label="Dirección o referencia">
                     <textarea
@@ -759,7 +784,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                       <strong>Cálculo rápido de cambio</strong>
                       <div>
                         {[
-                          Number(cotizacion?.total || 0),
+                          ...(cotizacion ? [Number(cotizacion.total)] : []),
                           ...(moneda === 'HNL' ? [150, 200, 500] : [20, 50, 100]),
                         ].map((valor, indice) => (
                           <button
@@ -786,14 +811,16 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                       <output>
                         Cambio a entregar{' '}
                         <strong>
-                          {dinero(
-                            Math.max(
-                              0,
-                              Number(efectivoRecibido || 0) -
-                                Number(cotizacion?.total || 0),
-                            ),
-                            moneda,
-                          )}
+                          {cotizacion
+                            ? dinero(
+                                Math.max(
+                                  0,
+                                  Number(efectivoRecibido || 0) -
+                                    Number(cotizacion.total),
+                                ),
+                                moneda,
+                              )
+                            : '—'}
                         </strong>
                       </output>
                     </div>
@@ -948,7 +975,9 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                   >
                     {enviando
                       ? 'Guardando…'
-                      : `Cobrar ${dinero(cotizacion?.total || 0, moneda)}`}
+                      : cotizacion
+                        ? `Cobrar ${dinero(cotizacion.total, moneda)}`
+                        : 'Cobrar'}
                   </button>
                 </div>
               )}

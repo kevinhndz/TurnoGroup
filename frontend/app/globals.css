@@ -1767,3 +1767,407 @@ main:focus {
     transform: none;
   }
 }
+
+/* Páginas públicas y encuesta posterior a la compra. */
+.tg-functions-hero {
+  padding-block: clamp(80px, 10vw, 150px);
+}
+.tg-functions-hero .eyebrow {
+  color: var(--clay);
+}
+.tg-functions-hero h1 {
+  max-width: 880px;
+  margin: 18px 0 22px;
+}
+.tg-functions-hero p {
+  max-width: 650px;
+  color: var(--muted);
+  font-size: 17px;
+  margin-bottom: 26px;
+}
+.tg-public-document,
+.tg-faq {
+  padding-block: clamp(72px, 9vw, 132px);
+}
+.tg-public-document > .eyebrow,
+.tg-faq .eyebrow {
+  color: var(--clay);
+}
+.tg-public-document h1,
+.tg-faq h1 {
+  margin: 15px 0 18px;
+}
+.tg-document-lead,
+.tg-faq-intro > p {
+  max-width: 680px;
+  color: var(--muted);
+  font-size: 17px;
+}
+.tg-document-grid {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 760px);
+  gap: clamp(32px, 7vw, 110px);
+  margin-top: 58px;
+}
+.tg-document-grid nav {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  gap: 13px;
+  position: sticky;
+  top: 112px;
+  font-size: 13px;
+}
+.tg-document-grid nav strong {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 10px;
+  color: var(--clay);
+}
+.tg-document-grid nav a {
+  color: var(--muted);
+}
+.tg-document-grid nav a:hover {
+  color: var(--clay);
+}
+.tg-document-grid article section {
+  padding: 0 0 32px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 110px;
+}
+.tg-document-grid article h2 {
+  font-size: clamp(29px, 3vw, 38px);
+  margin-bottom: 12px;
+}
+.tg-document-grid article p {
+  color: var(--muted);
+  line-height: 1.85;
+}
+.tg-document-note {
+  border-left: 3px solid var(--clay);
+  padding-left: 16px;
+}
+.tg-faq-intro {
+  text-align: center;
+  margin-inline: auto;
+  max-width: 720px;
+}
+.tg-faq-intro > p {
+  margin-inline: auto;
+}
+.tg-faq-grid {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.75fr) minmax(0, 1.25fr);
+  gap: clamp(24px, 4vw, 64px);
+  margin-top: 52px;
+}
+.tg-faq-card {
+  background: #332924;
+  color: #f9eee4;
+  padding: clamp(26px, 4vw, 48px);
+  border-radius: 20px;
+  align-self: start;
+}
+.tg-faq-card h2 {
+  font-size: clamp(28px, 3vw, 42px);
+  margin: 16px 0;
+}
+.tg-faq-card p {
+  color: #dfd0c4;
+  margin-bottom: 26px;
+}
+.tg-faq-list > h2 {
+  font-size: 27px;
+  margin-bottom: 18px;
+}
+.tg-faq-item {
+  border-top: 1px solid var(--line);
+}
+.tg-faq-item:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.tg-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 21px 0;
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+}
+.tg-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.tg-faq-item p {
+  color: var(--muted);
+  padding: 0 30px 22px 0;
+}
+.tg-faq-plus {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  flex: none;
+  position: relative;
+}
+.tg-faq-plus::before,
+.tg-faq-plus::after {
+  content: '';
+  position: absolute;
+  background: var(--clay);
+  left: 6px;
+  right: 6px;
+  top: 11px;
+  height: 1px;
+}
+.tg-faq-plus::after {
+  transform: rotate(90deg);
+}
+.tg-faq-item[open] .tg-faq-plus::after {
+  transform: rotate(0);
+}
+.tg-survey-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 48px 20px;
+  background:
+    radial-gradient(circle at 20% 10%, #76524c, transparent 45%),
+    linear-gradient(135deg, #3c2627, #1e171a);
+}
+.tg-survey-card {
+  width: min(100%, 660px);
+  background: var(--paper);
+  border-radius: 24px;
+  padding: clamp(28px, 5vw, 54px);
+  box-shadow: 0 30px 100px #160d0d70;
+}
+.tg-survey-brand {
+  font-family: var(--serif);
+  font-size: 24px;
+}
+.tg-survey-brand span {
+  color: var(--clay);
+}
+.tg-survey-card .eyebrow {
+  display: block;
+  color: var(--clay);
+  margin-top: 42px;
+}
+.tg-survey-card h1 {
+  font-size: clamp(35px, 5vw, 54px);
+  margin: 12px 0 15px;
+}
+.tg-survey-card form > p {
+  color: var(--muted);
+}
+.tg-survey-ratings {
+  border: 0;
+  margin: 36px 0 28px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 9px;
+}
+.tg-survey-ratings legend {
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.tg-survey-ratings label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 14px;
+  padding: 13px 3px;
+  cursor: pointer;
+  text-align: center;
+}
+.tg-survey-ratings label.is-selected {
+  border-color: var(--clay);
+  background: #f8e8dd;
+  box-shadow: 0 0 0 2px #9a402320;
+}
+.tg-survey-ratings label:focus-within {
+  outline: 2px solid var(--clay);
+}
+.tg-survey-ratings input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.tg-survey-ratings label span {
+  font-size: clamp(25px, 4vw, 34px);
+  line-height: 1.2;
+}
+.tg-survey-ratings label small {
+  font-size: 10px;
+  font-weight: 700;
+}
+.tg-survey-details > strong {
+  display: block;
+  margin-bottom: 12px;
+}
+.tg-survey-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tg-survey-reasons button {
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 8px 13px;
+}
+.tg-survey-reasons button[aria-pressed='true'] {
+  background: #382b28;
+  color: white;
+  border-color: #382b28;
+}
+.tg-survey-comment {
+  display: block;
+  margin-top: 24px;
+  font-weight: 700;
+}
+.tg-survey-comment textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  margin-top: 8px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+}
+.tg-survey-comment small {
+  display: block;
+  text-align: right;
+  color: var(--muted);
+  font-weight: 400;
+}
+.tg-survey-submit {
+  width: 100%;
+  margin-top: 26px;
+}
+.tg-survey-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.tg-survey-note {
+  margin-top: 13px;
+  text-align: center;
+  font-size: 11px;
+}
+.tg-survey-error {
+  color: #9a3412 !important;
+  margin-top: 16px;
+}
+.tg-survey-done {
+  text-align: center;
+  padding: 70px 0 35px;
+}
+.tg-survey-check {
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: #e8eddf;
+  color: var(--sage);
+  font-size: 36px;
+}
+.tg-survey-done p {
+  color: var(--muted);
+}
+.tg-information-dialog {
+  position: fixed;
+  width: min(940px, calc(100vw - 28px));
+  height: min(780px, calc(100dvh - 40px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 30px 100px #1a101080;
+  overflow: hidden;
+}
+.tg-information-dialog::backdrop {
+  background: #160e0cb8;
+  backdrop-filter: blur(7px);
+}
+.tg-information-dialog-inner {
+  height: 100%;
+  position: relative;
+}
+.tg-information-dialog iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--paper);
+}
+.tg-information-close {
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  top: 14px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #3d2b27;
+  color: white;
+  font-size: 27px;
+  line-height: 1;
+}
+.tg-embedded-document .site-header,
+.tg-embedded-document .site-footer {
+  display: none;
+}
+.tg-embedded-document .tg-public-document,
+.tg-embedded-document .tg-faq {
+  padding-block: 54px;
+}
+.tg-embedded-document .tg-public-document {
+  padding-inline: clamp(24px, 5vw, 62px);
+}
+.tg-embedded-document .tg-document-grid {
+  margin-top: 36px;
+  gap: 38px;
+}
+.tg-embedded-document .tg-faq {
+  padding-inline: clamp(24px, 5vw, 62px);
+}
+.tg-embedded-document .tg-faq-grid {
+  margin-top: 34px;
+  gap: 24px;
+}
+html:has(.tg-embedded-document) .tg-theme-switcher {
+  display: none;
+}
+@media (max-width: 720px) {
+  .tg-document-grid,
+  .tg-faq-grid {
+    grid-template-columns: 1fr;
+  }
+  .tg-document-grid nav {
+    position: static;
+  }
+  .tg-survey-ratings {
+    gap: 4px;
+  }
+  .tg-survey-ratings label small {
+    font-size: 8px;
+  }
+}

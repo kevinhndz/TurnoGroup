@@ -15,6 +15,7 @@ from core.config import revision
 from utils.correo import (
     enviar_aviso_correo,
     enviar_cambio_correo,
+    enviar_encuesta,
     enviar_invitacion,
     enviar_recuperacion,
     enviar_verificacion,
@@ -81,6 +82,7 @@ def procesar_correo(db, id, enviar=None):
                     "invitacion": enviar_invitacion,
                     "cambio_correo": enviar_cambio_correo,
                     "aviso_correo": enviar_aviso_correo,
+                    "encuesta": enviar_encuesta,
                 }[mensaje.tipo]
             correcto = enviar(datos["correo"], datos["codigo"]) is not False
         except (InvalidToken, ValueError, KeyError):

@@ -23,6 +23,7 @@ class PedidoService:
             "id_descuento",
             "cliente",
             "telefono",
+            "correo_cliente",
             "direccion",
             "nota",
             "estado",
@@ -187,7 +188,7 @@ class PedidoService:
         }
 
     @staticmethod
-    def crear_service(json, db, contexto):
+    def crear_service(json, db, contexto, tareas=None):
         try:
             empresa, sucursal = alcance(contexto)
             clave = str(json.clave_operacion)
@@ -247,8 +248,18 @@ class PedidoService:
             repo.agregar_varios(db, elementos_10)
             repo.guardar_cambios(db)
             respuesta = PedidoService.respuesta(db, nuevo_pedido)
+            id_correo = None
+            if nuevo_pedido.fecha_pago and nuevo_pedido.correo_cliente:
+                from backend.Encuestas.service import EncuestaService
+
+                id_correo = EncuestaService.preparar_invitacion(db, nuevo_pedido)
             repo.guardar_cambios(db)
             db.commit()
+
+            if id_correo and tareas:
+                from backend.Correos.service import procesar_correo
+
+                tareas.add_task(procesar_correo, db, id_correo)
 
             return respuesta
         except SQLAlchemyError:
@@ -271,7 +282,7 @@ class PedidoService:
         pedido.estado = "Cerrado"
 
     @staticmethod
-    def accion_service(id, accion, json, db, contexto):
+    def accion_service(id, accion, json, db, contexto, tareas=None):
         try:
             empresa, sucursal = alcance(contexto)
             look_up = repo.buscar(db, id, empresa, sucursal, True)
@@ -292,9 +303,19 @@ class PedidoService:
                 look_up.fecha_cancelacion = ahora()
                 look_up.motivo_cancelacion = json.motivo
                 look_up.id_usuario_cancelacion = contexto["usuario"].id
+            id_correo = None
+            if accion == "cobrar" and look_up.correo_cliente:
+                from backend.Encuestas.service import EncuestaService
+
+                id_correo = EncuestaService.preparar_invitacion(db, look_up)
             respuesta = PedidoService.respuesta(db, look_up)
             repo.guardar_cambios(db)
             db.commit()
+
+            if id_correo and tareas:
+                from backend.Correos.service import procesar_correo
+
+                tareas.add_task(procesar_correo, db, id_correo)
 
             return respuesta
         except SQLAlchemyError:

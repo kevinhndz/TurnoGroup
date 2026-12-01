@@ -1,7 +1,7 @@
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class Revisar_Json_Detalle_Pedido(BaseModel):
@@ -18,6 +18,7 @@ class Revisar_Json_Pedido(BaseModel):
     id_descuento: int | None = Field(default=None, gt=0)
     cliente: str = Field(min_length=1, max_length=100)
     telefono: str = Field(min_length=1, max_length=30)
+    correo_cliente: EmailStr | None = None
     direccion: str | None = Field(default=None, max_length=500)
     nota: str | None = Field(default=None, max_length=1000)
     detalles: list[Revisar_Json_Detalle_Pedido] = Field(min_length=1, max_length=100)

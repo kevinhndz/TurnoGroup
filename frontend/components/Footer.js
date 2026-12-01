@@ -1,4 +1,6 @@
 import ActionButton from './ActionButton';
+import Link from 'next/link';
+import FooterDialogs from './FooterDialogs';
 
 export default function Footer() {
   return (
@@ -6,7 +8,7 @@ export default function Footer() {
       <div className="container">
         <div className="footer-top">
           <div className="footer-brand">
-            <a className="brand" href="#inicio">
+            <a className="brand" href="/#inicio">
               Turno Group
               <span className="brand-dot" />
             </a>
@@ -18,20 +20,15 @@ export default function Footer() {
           <div className="footer-links">
             <div>
               <p className="eyebrow">Conoce Turno Group</p>
-              <a href="#funciones">Funciones</a>
-              <a href="#precios">Precios</a>
+              <Link href="/funciones">Funciones</Link>
+              <a href="/#precios">Precios</a>
               <ActionButton intent="contacto" className="footer-link">
                 Contacto
               </ActionButton>
             </div>
             <div>
               <p className="eyebrow">Lo que debes saber</p>
-              <ActionButton intent="terminos" className="footer-link">
-                Términos de servicio
-              </ActionButton>
-              <ActionButton intent="privacidad" className="footer-link">
-                Política de privacidad
-              </ActionButton>
+              <FooterDialogs />
             </div>
           </div>
         </div>

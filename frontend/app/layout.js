@@ -3,6 +3,7 @@ import './globals.css';
 import './sistema.css';
 import './responsive.css';
 import './catalogo-animado.css';
+import './catalogo-mesa.css';
 import './tema-glass.css';
 import { ProveedorSesion } from '../components/sistema/Sesion';
 import TemaSistema from '../components/sistema/TemaSistema';

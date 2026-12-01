@@ -27,6 +27,7 @@ from core.schema import RespuestaError
 from utils.autorizacion import autorizar_ruta, obtener_sesion
 
 from backend.Pedidos.router import router as routerpedidos
+from backend.Encuestas.router import router as routerencuestas
 from backend.Cajas.router import router as routercajas
 from backend.Reservas.router import router as routerreservas
 from backend.Finanzas.router import router as routerfinanzas
@@ -60,6 +61,7 @@ app.add_middleware(AuditoriaSeguridad)
 
 app.include_router(routerbitacora)
 app.include_router(routerpedidos)
+app.include_router(routerencuestas)
 app.include_router(routercajas)
 app.include_router(routerreservas)
 app.include_router(routerfinanzas)
@@ -88,7 +90,13 @@ app.include_router(routerdisponibilidadproductos.router)
 @app.get("/salud")
 def salud(db: Session = Depends(abrir_puerta_bd)):
     db.execute(text("SELECT 1"))
-    return {"servicio": "disponible", "base_datos": "conectada"}
+    db.execute(text("SELECT correo_cliente FROM pedidos LIMIT 0"))
+    db.execute(text("SELECT id FROM encuestas LIMIT 0"))
+    return {
+        "servicio": "disponible",
+        "base_datos": "conectada",
+        "contrato_pedidos": "correo-cliente-encuestas-v1",
+    }
 
 
 eg.directorio(app)

@@ -1,0 +1,382 @@
+.tg-catalog-entry {
+  min-height: calc(100dvh - 190px);
+}
+
+.tg-catalog-table {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(100%, 1100px);
+  min-height: 580px;
+  margin: 22px auto 0;
+  padding: 74px 48px 54px;
+  border: 11px solid #614238;
+  border-radius: 42% / 5%;
+  background:
+    radial-gradient(ellipse at 50% 32%, #b99076a6, transparent 60%),
+    repeating-linear-gradient(
+      98deg,
+      transparent 0 72px,
+      #44271e24 73px 75px,
+      transparent 76px 153px
+    ),
+    linear-gradient(115deg, #8f614e, #ae8167 45%, #825543);
+  box-shadow:
+    inset 0 0 0 2px #d3ab8c70,
+    inset 0 25px 45px #4b2b2555,
+    0 32px 55px #3b211e30;
+}
+
+.tg-catalog-table::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 25%, #3c201c36 100%);
+  pointer-events: none;
+}
+
+.tg-catalog-table-mark,
+.tg-catalog-table-note {
+  position: absolute;
+  color: #fff0d6;
+  font: 700 10px/1.2 var(--sans);
+  letter-spacing: 0.22em;
+  text-shadow: 0 1px 2px #32170f;
+}
+.tg-catalog-table-mark {
+  top: 27px;
+  left: 48px;
+}
+.tg-catalog-table-note {
+  bottom: 23px;
+  right: 50px;
+  opacity: 0.8;
+}
+
+.tg-catalog-saucer {
+  position: absolute;
+  top: -102px;
+  right: 7%;
+  width: 175px;
+  aspect-ratio: 1;
+  border: 14px solid #f3e4d2;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 45%, #654135, #30201e 68%);
+  box-shadow:
+    0 7px 0 #ddc9b2,
+    0 17px 20px #2e171850;
+  pointer-events: none;
+}
+
+.tg-catalog-objects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: clamp(16px, 3vw, 42px);
+  min-height: 430px;
+}
+.tg-catalog-objects.is-single {
+  grid-template-columns: minmax(240px, 320px);
+  justify-content: center;
+}
+
+.tg-catalog-object {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  color: #fff8ed;
+  text-decoration: none;
+  text-align: center;
+  animation: tg-catalog-place 600ms both cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tg-catalog-object:nth-child(2) {
+  animation-delay: 110ms;
+}
+.tg-catalog-object:nth-child(3) {
+  animation-delay: 220ms;
+}
+@keyframes tg-catalog-place {
+  from {
+    opacity: 0;
+    transform: translateY(34px) rotate(-3deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+}
+
+.tg-catalog-object:focus-visible {
+  outline: 3px solid #fff4df;
+  outline-offset: 8px;
+  border-radius: 12px;
+}
+.tg-catalog-prop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 294px;
+  transform-origin: 50% 80%;
+  transition:
+    transform 320ms ease,
+    filter 320ms ease;
+  filter: drop-shadow(10px 18px 11px #351b1a70);
+}
+.tg-catalog-object:is(:hover, :focus-visible) .tg-catalog-prop {
+  transform: translateY(-13px) rotate(-2deg);
+  filter: drop-shadow(13px 24px 13px #351b1a80);
+}
+.tg-catalog-object.is-opening .tg-catalog-prop {
+  transform: translateY(-23px) scale(1.04);
+}
+
+.tg-catalog-object-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 108px;
+  padding: 17px 12px 8px;
+  text-shadow: 0 1px 3px #351b1a;
+}
+.tg-catalog-object-caption strong {
+  font: 600 clamp(19px, 2vw, 25px)/1.2 var(--serif, Georgia, serif);
+}
+.tg-catalog-object-caption small {
+  font: 500 11px/1.4 var(--sans);
+  color: #fff5e5;
+}
+.tg-catalog-object-caption > span {
+  margin-top: 4px;
+  color: #ffe1bf;
+  font: 700 10px/1.3 var(--sans);
+  letter-spacing: 0.06em;
+}
+
+.tg-catalog-menu-art,
+.tg-catalog-index-art,
+.tg-catalog-ticket-art {
+  position: relative;
+  display: block;
+  width: min(88%, 216px);
+  height: 260px;
+}
+.tg-catalog-menu-art {
+  perspective: 700px;
+  transform: rotate(-8deg);
+}
+.tg-catalog-menu-page,
+.tg-catalog-menu-cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px 15px 15px 5px;
+}
+.tg-catalog-menu-page {
+  left: 7%;
+  background: repeating-linear-gradient(#f5eadb 0 32px, #d7b89d 33px 34px);
+  border: 5px solid #f5eadb;
+  box-shadow: 5px 5px 0 #5c2c29;
+}
+.tg-catalog-menu-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 34px 12px 28px;
+  color: #ffe9d2;
+  border: 1px solid #b97968;
+  border-left: 11px solid #6b3131;
+  background: linear-gradient(145deg, #a44d46, #6b3137 58%, #45242b);
+  box-shadow: inset 3px 0 8px #d4877870;
+  transform-origin: left center;
+  transition: transform 400ms ease;
+}
+.tg-catalog-menu-cover small,
+.tg-catalog-index-art small,
+.tg-catalog-ticket-art small {
+  font: 700 9px/1.2 var(--sans);
+  letter-spacing: 0.17em;
+}
+.tg-catalog-menu-cover > span {
+  font: 600 29px/1.1 var(--serif, Georgia, serif);
+  letter-spacing: 0.12em;
+}
+.tg-catalog-menu-cover i {
+  width: 55px;
+  height: 2px;
+  background: #e8bda4;
+}
+.tg-catalog-object--productos.is-opening .tg-catalog-menu-cover {
+  transform: rotateY(-72deg);
+}
+
+.tg-catalog-index-art {
+  transform: rotate(5deg);
+}
+.tg-catalog-index-art > i,
+.tg-catalog-index-art > span {
+  position: absolute;
+  inset: 17px 3px 3px;
+  border-radius: 5px;
+  border: 1px solid #d4b793;
+}
+.tg-catalog-index-art > i {
+  background: #ead7bb;
+  transition: transform 350ms ease;
+}
+.tg-catalog-index-art > i:first-child {
+  transform: translate(-17px, -14px) rotate(-9deg);
+}
+.tg-catalog-index-art > i:nth-child(2) {
+  transform: translate(12px, -11px) rotate(7deg);
+}
+.tg-catalog-index-art > span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 30px 19px;
+  color: #4a2a29;
+  background:
+    linear-gradient(90deg, #d78b69 0 8px, transparent 8px),
+    repeating-linear-gradient(#f7ead6 0 34px, #e2ccb1 35px 36px);
+}
+.tg-catalog-index-art b {
+  font: 600 24px/1.1 var(--serif, Georgia, serif);
+}
+.tg-catalog-index-art em {
+  font: 700 8px/1.3 var(--sans);
+  font-style: normal;
+  letter-spacing: 0.08em;
+}
+.tg-catalog-object--categorias.is-opening .tg-catalog-index-art > i:first-child {
+  transform: translate(-47px, -28px) rotate(-18deg);
+}
+.tg-catalog-object--categorias.is-opening .tg-catalog-index-art > i:nth-child(2) {
+  transform: translate(39px, -18px) rotate(15deg);
+}
+
+.tg-catalog-ticket-art {
+  height: 245px;
+  border: 11px solid #5c3930;
+  border-radius: 12px;
+  background: #6a4538;
+  transform: rotate(-5deg);
+}
+.tg-catalog-ticket-art > i {
+  position: absolute;
+  z-index: 2;
+  top: -18px;
+  left: 50%;
+  width: 62px;
+  height: 27px;
+  border: 5px solid #b9b1a4;
+  border-radius: 10px;
+  background: #363536;
+  transform: translateX(-50%);
+}
+.tg-catalog-ticket-art > span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  height: 100%;
+  padding: 35px 17px 20px;
+  color: #45302b;
+  background: #f4eadb;
+  transition: transform 350ms ease;
+}
+.tg-catalog-ticket-art b {
+  margin-bottom: 3px;
+  font: 600 23px/1.1 var(--serif, Georgia, serif);
+}
+.tg-catalog-ticket-art em {
+  width: 100%;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #d2bca7;
+  font: 600 11px/1.1 var(--sans);
+  font-style: normal;
+  text-align: left;
+}
+.tg-catalog-object--disponibilidad.is-opening .tg-catalog-ticket-art > span {
+  transform: translateY(-16px);
+}
+
+html[data-tema='glass'] .tg-catalog-table {
+  border-color: #3d2927;
+  background:
+    radial-gradient(ellipse at 50% 30%, #8b5c4c98, transparent 65%),
+    repeating-linear-gradient(
+      98deg,
+      transparent 0 72px,
+      #26181742 73px 75px,
+      transparent 76px 153px
+    ),
+    linear-gradient(115deg, #65413b, #795348 45%, #503334);
+}
+html[data-tema='glass'] .tg-catalog-entry .tg-section-heading p {
+  color: #e5d5c7;
+}
+
+@media (max-width: 900px) {
+  .tg-catalog-table {
+    padding-inline: 24px;
+  }
+  .tg-catalog-objects {
+    gap: 12px;
+  }
+  .tg-catalog-table-mark {
+    left: 26px;
+  }
+}
+@media (max-width: 700px) {
+  .tg-catalog-table {
+    min-height: 0;
+    padding: 60px 20px 35px;
+    border-width: 7px;
+    border-radius: 26px;
+  }
+  .tg-catalog-objects,
+  .tg-catalog-objects.is-single {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .tg-catalog-object {
+    max-width: 330px;
+    margin-inline: auto;
+  }
+  .tg-catalog-prop {
+    height: 225px;
+  }
+  .tg-catalog-menu-art,
+  .tg-catalog-index-art {
+    height: 205px;
+    width: 165px;
+  }
+  .tg-catalog-ticket-art {
+    height: 195px;
+    width: 165px;
+  }
+  .tg-catalog-object-caption {
+    min-height: 0;
+  }
+  .tg-catalog-table-note,
+  .tg-catalog-saucer {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-catalog-object {
+    animation: none;
+  }
+  .tg-catalog-prop,
+  .tg-catalog-menu-cover,
+  .tg-catalog-index-art > i,
+  .tg-catalog-ticket-art > span {
+    transition: none;
+  }
+}

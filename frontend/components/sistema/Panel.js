@@ -15,6 +15,8 @@ import Pedidos from './Pedidos';
 import Reservas from './Reservas';
 import Finanzas from './Finanzas';
 import Administracion from './Administracion';
+import Catalogo from './Catalogo';
+import Encuestas from './Encuestas';
 import { EmpresasPlataforma, UsuariosPlataforma, AsignarGerente } from './Plataforma';
 
 export default function Panel({ seccion }) {
@@ -71,10 +73,25 @@ function Contenido({ seccion }) {
     ) : (
       <SinPermiso />
     );
-  if (modulos[seccion]) return <Crud key={seccion} modulo={seccion} />;
+  if (seccion === 'catalogo')
+    return gerente || sesion.rol_empresa === 'Administrador' ? (
+      <Catalogo />
+    ) : (
+      <SinPermiso />
+    );
+  if (modulos[seccion])
+    return ['productos', 'categorias'].includes(seccion) ? (
+      <SeccionCatalogo>
+        <Crud key={seccion} modulo={seccion} />
+      </SeccionCatalogo>
+    ) : (
+      <Crud key={seccion} modulo={seccion} />
+    );
   if (seccion === 'disponibilidad')
     return gerente || sesion.rol_empresa === 'Administrador' ? (
-      <Disponibilidad />
+      <SeccionCatalogo>
+        <Disponibilidad />
+      </SeccionCatalogo>
     ) : (
       <SinPermiso />
     );
@@ -83,6 +100,14 @@ function Contenido({ seccion }) {
       <SeccionAdministrativa>
         <Equipo />
       </SeccionAdministrativa>
+    );
+  if (seccion === 'encuestas')
+    return gerente ? (
+      <SeccionAdministrativa>
+        <Encuestas />
+      </SeccionAdministrativa>
+    ) : (
+      <SinPermiso />
     );
   if (seccion === 'administracion') return gerente ? <Administracion /> : <SinPermiso />;
   if (seccion === 'bitacora') return <Bitacora />;
@@ -109,6 +134,17 @@ function SeccionAdministrativa({ children }) {
     <>
       <Link href="/panel/administracion?abierto=1" className="tg-admin-back">
         ← Volver a Administración
+      </Link>
+      {children}
+    </>
+  );
+}
+
+function SeccionCatalogo({ children }) {
+  return (
+    <>
+      <Link href="/panel/catalogo" className="tg-admin-back">
+        ← Volver a Catálogo
       </Link>
       {children}
     </>

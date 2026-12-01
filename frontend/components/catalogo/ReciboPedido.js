@@ -1,5 +1,5 @@
 import { dinero } from '../../lib/api';
-import { fotoProducto } from './productos';
+import { fotoNoDisponible, fotoProducto } from './productos';
 import Icon from '../Icon';
 
 // Distribucion de receipt-01 (details.md), con importes y estados del backend.
@@ -34,6 +34,7 @@ export default function ReciboPedido({
                 className="tg-product-cutout"
                 src={fotoProducto(producto || {})}
                 alt={item.nombre}
+                onError={fotoNoDisponible}
               />
               <strong>{item.nombre}</strong>
               <span>

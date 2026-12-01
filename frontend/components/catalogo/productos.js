@@ -5,6 +5,12 @@ export function fotoProducto(producto) {
   return `/api/backend/productos/${producto.id}/imagen?v=${encodeURIComponent(producto.ruta_imagen)}`;
 }
 
+export function fotoNoDisponible(event) {
+  const imagen = event.currentTarget;
+  if (!imagen.src.endsWith('/images/producto-sin-foto.svg'))
+    imagen.src = '/images/producto-sin-foto.svg';
+}
+
 function textoNormalizado(texto) {
   return texto
     .normalize('NFD')

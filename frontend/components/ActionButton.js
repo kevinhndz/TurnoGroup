@@ -18,15 +18,17 @@ export default function ActionButton({
       description:
         'El canal de contacto estará disponible próximamente. Mientras tanto, puedes explorar las funciones y los precios de Turno Group.',
     },
-    terminos: {
-      title: 'Términos de servicio.',
-      description: 'Los términos de servicio están pendientes de publicación.',
-    },
-    privacidad: {
-      title: 'Política de privacidad.',
-      description: 'La política de privacidad está pendiente de publicación.',
-    },
   }[intent];
+  if (intent === 'terminos' || intent === 'privacidad') {
+    return (
+      <Link
+        className={className}
+        href={intent === 'terminos' ? '/terminos' : '/privacidad'}
+      >
+        {children}
+      </Link>
+    );
+  }
   if (intent === 'acceso' || intent === 'registro') {
     return (
       <Link className={className} href={intent === 'acceso' ? '/login' : '/registro'}>
@@ -64,7 +66,7 @@ export default function ActionButton({
         <p className="muted">{content.description}</p>
         <a
           className="button button-primary"
-          href="#funciones"
+          href="/funciones"
           onClick={() => dialog.current.close()}
         >
           Conocer las funciones <Icon name="arrow" size={17} />

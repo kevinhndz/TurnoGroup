@@ -32,8 +32,8 @@ def extraido(nombre="Cafe", precio="15.00", categoria="Bebidas"):
 def lector(monkeypatch):
     llamadas = []
 
-    def leer(solicitud, moneda):
-        llamadas.append((solicitud, moneda))
+    def leer(solicitud, moneda, categorias_existentes):
+        llamadas.append((solicitud, moneda, categorias_existentes))
         return ExtraccionMenu(productos=[extraido()], advertencias=[]), {
             "tokens_in": 20,
             "tokens_out": 30,

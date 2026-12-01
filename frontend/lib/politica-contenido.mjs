@@ -1,5 +1,9 @@
 // Los scripts solo se ejecutan si Next les asigna el nonce de esta respuesta.
-export function politicaContenido(nonce, desarrollo = false) {
+export function politicaContenido(
+  nonce,
+  desarrollo = false,
+  permitirMarcoPropio = false,
+) {
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${desarrollo ? " 'unsafe-eval'" : ''}`,
@@ -10,9 +14,11 @@ export function politicaContenido(nonce, desarrollo = false) {
     "font-src 'self'",
     `connect-src 'self'${desarrollo ? ' ws: wss:' : ''}`,
     "worker-src 'self' blob:",
+    // La vista previa financiera usa un PDF blob: dentro de un iframe propio.
+    "frame-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    "frame-ancestors 'none'",
+    permitirMarcoPropio ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
   ].join('; ');
 }

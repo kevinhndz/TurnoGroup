@@ -5,6 +5,12 @@ export function fotoProducto(producto) {
   return `/api/backend/productos/${producto.id}/imagen?v=${encodeURIComponent(producto.ruta_imagen)}`;
 }
 
+export function fotoNoDisponible(event) {
+  const imagen = event.currentTarget;
+  if (!imagen.src.endsWith('/images/producto-sin-foto.svg'))
+    imagen.src = '/images/producto-sin-foto.svg';
+}
+
 function textoNormalizado(texto) {
   return texto
     .normalize('NFD')
@@ -12,12 +18,11 @@ function textoNormalizado(texto) {
     .toLowerCase();
 }
 
-// La ilustracion representa un estilo de bebida, no una receta del negocio.
-// Se excluyen alimentos con sabor a cafe y granos empacados.
+// La ilustracion representa bebidas de cafe, no alimentos con sabor a cafe.
 export function preparacionCafe(producto) {
-  const nombre = textoNormalizado(producto.nombre);
+  const nombre = textoNormalizado(producto.nombre || '').trim();
   if (
-    /\b(galleta|galletas|pastel|torta|pie|pan|helado de|grano|granos|molido|bolsa|capsula|capsulas)\b/.test(
+    /\b(brownie|galleta|galletas|pastel|torta|pie|pan|panqueque|muffin|croissant|helado|grano|granos|molido|bolsa|capsula|capsulas)\b/.test(
       nombre,
     )
   ) {
@@ -31,7 +36,7 @@ export function preparacionCafe(producto) {
   else if (/\bamericano\b|\bcafe (negro|caliente|de olla|americano)\b/.test(nombre))
     estilo = 'americano';
   else if (/\bcafe con leche\b/.test(nombre)) estilo = 'latte';
-  else if (/\b(cafe|coffee|cold brew)\b/.test(nombre)) estilo = 'americano';
+  else if (/^(cafe|coffee|cold brew)\b/.test(nombre)) estilo = 'americano';
 
   return estilo;
 }

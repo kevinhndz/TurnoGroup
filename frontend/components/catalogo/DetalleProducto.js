@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Modal } from '../sistema/Controles';
 import { dinero } from '../../lib/api';
-import { fotoProducto } from './productos';
+import { fotoNoDisponible, fotoProducto } from './productos';
 
 export default function DetalleProducto({ producto, moneda, agregar, cerrar }) {
   const [aviso, setAviso] = useState('');
@@ -17,6 +17,7 @@ export default function DetalleProducto({ producto, moneda, agregar, cerrar }) {
           alt={producto.nombre}
           width={500}
           height={400}
+          onError={fotoNoDisponible}
         />
         <p>{producto.descripcion || 'Sin descripción.'}</p>
         <div className="tg-product-detail-caption">

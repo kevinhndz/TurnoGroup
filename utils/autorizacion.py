@@ -10,6 +10,9 @@ ROLES_EMPRESA = ("Gerente", "Administrador", "Mesero")
 
 # Rutas conocidas por la capa de autorizacion.
 RUTAS_CON_PERMISO = {
+    ("GET", "/encuestas/invitacion/{token}"),
+    ("POST", "/encuestas/invitacion/{token}"),
+    ("GET", "/encuestas/"),
     ("POST", "/productos/menu-inteligente/preparar"),
     ("POST", "/productos/menu-inteligente/dictar"),
     ("POST", "/productos/menu-inteligente/revisar"),
@@ -40,6 +43,7 @@ RUTAS_CON_PERMISO = {
     ("GET", "/pedidos/catalogo"),
     ("POST", "/invitaciones-laborales/registrar"),
     ("POST", "/productos/importar"),
+    ("POST", "/disponibilidad-productos/copiar"),
     ("POST", "/productos/{id}/imagen"),
     ("GET", "/productos/{id}/imagen"),
     ("GET", "/pedidos/"),
@@ -259,6 +263,9 @@ def autorizar_ruta(request: Request, db: Session = Depends(abrir_puerta_bd)):
         raise HTTPException(403, "Esta ruta no tiene permisos definidos")
     if ruta == "/salud" and metodo == "GET":
         return
+    if ruta == "/encuestas/invitacion/{token}" and metodo in ("GET", "POST"):
+        revisar_solicitud_sesion(request)
+        return
     if ruta.startswith("/usuarios/verificacion/") and metodo == "POST":
         if not revision.ALTA_PUBLICA_HABILITADA:
             raise HTTPException(403, "El registro publico esta desactivado")
@@ -345,6 +352,8 @@ def autorizar_ruta(request: Request, db: Session = Depends(abrir_puerta_bd)):
 
     if modulo == "bitacora" and rol in ROLES_EMPRESA:
         return
+    if modulo == "encuestas" and rol == "Gerente":
+        return
     if modulo in ("pedidos", "reservas"):
         obtener_sucursal(contexto)
         if rol in ROLES_EMPRESA:
@@ -420,6 +429,10 @@ def autorizar_ruta(request: Request, db: Session = Depends(abrir_puerta_bd)):
 def aplicar_rate_limit(request: Request, ruta: str, metodo: str) -> None:
     """Aplica limites a las operaciones que un atacante puede repetir."""
     if metodo != "POST":
+        return
+
+    if ruta == "/encuestas/invitacion/{token}":
+        limitar_por_ip(request, "encuesta_respuesta", 20, 60)
         return
 
     ventana = revision.VENTANA_RATE_LIMIT_SEGUNDOS

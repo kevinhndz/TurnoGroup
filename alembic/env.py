@@ -40,6 +40,7 @@ from backend.RecuperacionesClave.tabla import RecuperacionesClave
 
 from backend.Bitacora.tabla import Bitacora
 from backend.Pedidos.tabla import Pedidos, DetallesPedidos
+from backend.Encuestas.tabla import Encuesta
 from backend.Cajas.tabla import Cajas
 from backend.Reservas.tabla import Reservas
 from backend.Suscripciones.tabla import (

@@ -2,7 +2,7 @@ from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Path, Query
 from sqlalchemy.orm import Session
 
 from backend.Pedidos.schema import (
@@ -63,10 +63,11 @@ def cotizar(
 @router.post("/", status_code=201)
 def crear(
     json: Revisar_Json_Crear_Pedido,
+    tareas: BackgroundTasks,
     contexto=Depends(obtener_contexto),
     db: Session = Depends(abrir_puerta_bd),
 ):
-    return service.crear_service(json, db, contexto)
+    return service.crear_service(json, db, contexto, tareas)
 
 
 @router.get("/")
@@ -109,10 +110,11 @@ def editar(
 def cobrar(
     id: Annotated[int, Path(gt=0)],
     json: Revisar_Json_Cobrar_Pedido,
+    tareas: BackgroundTasks,
     contexto=Depends(obtener_contexto),
     db: Session = Depends(abrir_puerta_bd),
 ):
-    return service.accion_service(id, "cobrar", json, db, contexto)
+    return service.accion_service(id, "cobrar", json, db, contexto, tareas)
 
 
 @router.post("/{id}/entregar")

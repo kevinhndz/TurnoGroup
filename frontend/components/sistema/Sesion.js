@@ -219,7 +219,7 @@ export function AccesoPrivado({ children }) {
           onClick={async () => {
             try {
               await cerrar();
-              router.replace('/login');
+              router.replace('/');
             } catch (error) {
               setErrorSalida(error.message);
             }

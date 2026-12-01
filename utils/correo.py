@@ -97,6 +97,22 @@ def enviar_aviso_correo(correo: str, texto: str) -> bool:
     return enviar_mensaje(correo, "Cambio de correo en Turno Group", texto)
 
 
+def enviar_encuesta(correo: str, token: str) -> bool:
+    from urllib.parse import quote
+
+    enlace = (
+        revision.URL_FRONTEND.rstrip("/") + "/encuesta?token=" + quote(token, safe="")
+    )
+    return enviar_mensaje(
+        correo,
+        "¿Cómo fue tu visita? Cuéntanos tu experiencia",
+        "Gracias por tu compra. Si quieres, comparte tu experiencia en esta encuesta: "
+        + enlace
+        + "\nEl enlace vence en 30 días y solo se puede responder una vez. "
+        "Si no reconoces esta compra, ignora el mensaje.",
+    )
+
+
 def enviar_verificacion(correo: str, codigo: str) -> bool:
     return enviar_mensaje(
         correo,

@@ -1,16 +1,19 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import ActionButton from './ActionButton';
 import Icon from './Icon';
 import { usarSesion } from './sistema/Sesion';
 
 const links = [
-  ['Funciones', '#funciones'],
-  ['Precios', '#precios'],
-  ['Contacto', '#contacto'],
+  ['Funciones', '/funciones'],
+  ['Precios', '/#precios'],
+  ['Contacto', '/#contacto'],
 ];
 export default function Header({ onLogin }) {
+  const router = useRouter();
+  const abrirLogin = () => (onLogin ? onLogin() : router.push('/login'));
   const { sesion } = usarSesion();
   const [open, setOpen] = useState(false);
   return (
@@ -23,7 +26,7 @@ export default function Header({ onLogin }) {
       <div className="container header-inner">
         <a
           className="brand"
-          href={sesion ? '/panel' : '#inicio'}
+          href={sesion ? '/panel' : '/#inicio'}
           aria-label={sesion ? 'Turno Group, resumen' : 'Turno Group, inicio'}
         >
           Turno Group
@@ -38,7 +41,7 @@ export default function Header({ onLogin }) {
           ))}
         </nav>
         <div className="header-actions">
-          <button className="login-button" type="button" onClick={onLogin}>
+          <button className="login-button" type="button" onClick={abrirLogin}>
             Iniciar sesión
           </button>
           <ActionButton className="button button-primary button-small">
@@ -67,7 +70,7 @@ export default function Header({ onLogin }) {
             type="button"
             onClick={() => {
               setOpen(false);
-              onLogin();
+              abrirLogin();
             }}
           >
             Iniciar sesión

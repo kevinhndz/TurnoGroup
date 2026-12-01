@@ -44,6 +44,7 @@ class Pedidos(miclaseBase):
     estado = Column(String(15), nullable=False, default="Abierto")
     cliente = Column(String(100))
     telefono = Column(String(30))
+    correo_cliente = Column(String(255))
     direccion = Column(String(500))
     nota = Column(String(1000))
     motivo_cancelacion = Column(String(500))

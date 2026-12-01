@@ -169,6 +169,7 @@ function Interior({ children }) {
         {
           nombre: 'Catálogo',
           icono: 'coffee',
+          destino: '/panel/catalogo',
           enlaces: [
             ...(gerente
               ? [
@@ -190,6 +191,7 @@ function Interior({ children }) {
               ? [
                   ['Sucursales', '/panel/sucursales'],
                   ['Empleados', '/panel/equipo'],
+                  ['Encuestas', '/panel/encuestas'],
                   ...(sesion.finanzas_habilitadas
                     ? [['Finanzas', '/panel/finanzas']]
                     : []),
@@ -209,7 +211,7 @@ function Interior({ children }) {
     setSaliendo(true);
     try {
       await cerrar();
-      router.replace('/login');
+      router.replace('/');
     } catch (fallo) {
       setError(fallo.message);
       setSaliendo(false);
@@ -369,7 +371,8 @@ function Interior({ children }) {
                 .find(([, href]) => href === pathname)?.[0] ||
                 (pathname.startsWith('/panel/configuracion')
                   ? 'Configuración'
-                  : 'Tu espacio')}
+                  : grupos.find((grupo) => grupo.destino === pathname)?.nombre ||
+                    'Tu espacio')}
             </span>
           </nav>
           <div className="tg-header-actions">

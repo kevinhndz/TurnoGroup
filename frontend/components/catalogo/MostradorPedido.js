@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { dinero } from '../../lib/api';
-import { fotoProducto } from './productos';
+import { fotoNoDisponible, fotoProducto } from './productos';
 
 // Mostrador inspirado en Flipboard Checkout Counter de checkout.md.
 // El carrito permanece controlado por PedidoNuevo: no guarda otra copia.
@@ -89,6 +89,7 @@ export default function MostradorPedido({
                 key={`${item.id_producto}-${item.cantidad}`}
                 src={fotoProducto(item.producto || {})}
                 alt=""
+                onError={fotoNoDisponible}
                 style={{ animationDelay: `${indice * 110}ms` }}
               />
             ))}

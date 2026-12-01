@@ -101,81 +101,93 @@ export default function Pedidos() {
       </div>
       <Mensaje error={error || datos.error} aviso={aviso} />
       <div className="tg-card tg-table-card">
-        <nav className="tg-tabs tg-orders-tabs" aria-label="Estado de pedidos">
-          {[
-            ['', 'Todos'],
-            ['estado=Abierto', 'En curso'],
-            ['entrega=pendiente', 'Por servir'],
-            ['entrega=servido', 'Servidos'],
-            ['pago=pendiente', 'Pendientes de pago'],
-            ['estado=Cerrado', 'Cerrados / cobrados'],
-            ['estado=Cancelado', 'Cancelados'],
-          ].map(([valor, label]) => (
-            <button
-              key={valor}
-              aria-current={estado === valor ? 'page' : undefined}
-              onClick={() => {
-                setEstado(valor);
-                setPagina(1);
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-        <div className="tg-order-period">
-          <span className="tg-order-average">
-            Promedio de registro a entrega:{' '}
-            <strong>
-              {d?.lista.promedio_entrega_minutos == null
-                ? 'Sin entregas registradas'
-                : `${d.lista.promedio_entrega_minutos} min`}
-            </strong>
-          </span>
-          <label className="tg-field tg-order-date">
-            <span>Fecha del pedido (Honduras)</span>
-            <input
-              type="date"
-              value={fecha}
-              onChange={(event) => {
-                setFecha(event.target.value);
-                setPagina(1);
-              }}
+        <div className="tg-orders-filter-panel">
+          <div className="tg-orders-filter-heading">
+            <strong>Filtrar pedidos</strong>
+            <span className="tg-order-average">
+              Promedio de registro a entrega:{' '}
+              <strong>
+                {d?.lista.promedio_entrega_minutos == null
+                  ? 'Sin entregas registradas'
+                  : `${d.lista.promedio_entrega_minutos} min`}
+              </strong>
+            </span>
+          </div>
+          <nav className="tg-tabs tg-orders-tabs" aria-label="Estado de pedidos">
+            {[
+              ['', 'Todos'],
+              ['estado=Abierto', 'En curso'],
+              ['entrega=pendiente', 'Por servir'],
+              ['entrega=servido', 'Servidos'],
+              ['pago=pendiente', 'Pendientes de pago'],
+              ['estado=Cerrado', 'Cerrados / cobrados'],
+              ['estado=Cancelado', 'Cancelados'],
+            ].map(([valor, label]) => (
+              <button
+                key={valor}
+                aria-current={estado === valor ? 'page' : undefined}
+                onClick={() => {
+                  setEstado(valor);
+                  setPagina(1);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+          <div className="tg-orders-filter-controls">
+            <FiltrosListado
+              filtros={filtros}
+              cambiar={() => setPagina(1)}
+              nombre="Buscar número, cliente o teléfono"
             />
-          </label>
-          <button
-            className="tg-button tg-secondary"
-            onClick={() => {
-              setFecha(
-                new Intl.DateTimeFormat('en-CA', {
-                  timeZone: 'America/Tegucigalpa',
-                }).format(new Date()),
-              );
-              setPagina(1);
-            }}
-          >
-            Hoy
-          </button>
-          <button
-            className="tg-link-button"
-            onClick={() => {
-              setFecha('');
-              setPagina(1);
-            }}
-          >
-            Todas las fechas
-          </button>
+            <div className="tg-order-period">
+              <label className="tg-field tg-order-date">
+                <span>Fecha del pedido (Honduras)</span>
+                <input
+                  type="date"
+                  value={fecha}
+                  onChange={(event) => {
+                    setFecha(event.target.value);
+                    setPagina(1);
+                  }}
+                />
+              </label>
+              <button
+                className="tg-button tg-secondary"
+                onClick={() => {
+                  setFecha(
+                    new Intl.DateTimeFormat('en-CA', {
+                      timeZone: 'America/Tegucigalpa',
+                    }).format(new Date()),
+                  );
+                  setPagina(1);
+                }}
+              >
+                Hoy
+              </button>
+              <button
+                className="tg-link-button"
+                onClick={() => {
+                  setFecha('');
+                  setPagina(1);
+                }}
+              >
+                Todas las fechas
+              </button>
+            </div>
+            <div className="tg-orders-filter-actions">
+              {hayFiltros && (
+                <button className="tg-link-button" onClick={limpiarFiltros}>
+                  Limpiar filtros
+                </button>
+              )}
+              <button className="tg-link-button" onClick={datos.recargar}>
+                Actualizar
+              </button>
+            </div>
+          </div>
           {datos.actualizando && <span role="status">Actualizando pedidos…</span>}
-        </div>
-        <div className="tg-toolbar">
-          <FiltrosListado
-            filtros={filtros}
-            cambiar={() => setPagina(1)}
-            nombre="Buscar número, cliente o teléfono"
-          />
-          <button className="tg-link-button" onClick={datos.recargar}>
-            Actualizar
-          </button>
         </div>
         {datos.cargando ? (
           <p className="tg-loading-inline" role="status">

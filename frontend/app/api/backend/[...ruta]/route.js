@@ -24,6 +24,7 @@ const colecciones = new Set([
   'servicios-sucursales',
   'pagos-sucursales',
   'disponibilidad-productos',
+  'encuestas',
 ]);
 
 async function comunicar(request, { params }) {
@@ -78,9 +79,12 @@ async function comunicar(request, { params }) {
         .trim()
         .endsWith('/pruebas-frontend');
     } catch {}
-    const base =
-      process.env.BACKEND_URL ||
-      (pruebas ? 'http://127.0.0.1:8010' : 'http://127.0.0.1:8000');
+    const base = process.env.BACKEND_URL;
+    if (!base)
+      return Response.json(
+        { detail: 'Falta configurar BACKEND_URL para conectar con la API.' },
+        { status: 503 },
+      );
     const url = new URL(base);
     if (
       pruebas &&
@@ -90,6 +94,33 @@ async function comunicar(request, { params }) {
         { detail: 'La rama de pruebas requiere el backend local del puerto 8010' },
         { status: 503 },
       );
+    }
+    if (ruta[0] === 'pedidos' && escritura) {
+      const salud = new URL('/salud', url);
+      let respuestaSalud;
+      try {
+        respuestaSalud = await fetch(salud, {
+          cache: 'no-store',
+          signal: AbortSignal.timeout(3000),
+        });
+      } catch {
+        return Response.json(
+          { detail: 'La API de pedidos no está disponible. Intenta nuevamente.' },
+          { status: 503 },
+        );
+      }
+      const datosSalud = await respuestaSalud.json().catch(() => null);
+      if (
+        !respuestaSalud.ok ||
+        datosSalud?.contrato_pedidos !== 'correo-cliente-encuestas-v1'
+      )
+        return Response.json(
+          {
+            detail:
+              'La API de pedidos no corresponde a esta versión del sitio. Actualiza el backend y sus migraciones antes de continuar.',
+          },
+          { status: 503 },
+        );
     }
     const barra = ruta.length === 1 && colecciones.has(ruta[0]) ? '/' : '';
     url.pathname = `/${ruta.join('/')}${barra}`;

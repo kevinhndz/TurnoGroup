@@ -8,6 +8,7 @@ import ProductPreview from '../components/ProductPreview';
 import Features from '../components/Features';
 import Pricing from '../components/Pricing';
 import CallToAction from '../components/CallToAction';
+import PreguntasFrecuentes from '../components/PreguntasFrecuentes';
 import Footer from '../components/Footer';
 import Acceso from '../components/sistema/Acceso';
 
@@ -32,6 +33,7 @@ export default function Home({ initialLogin = false }) {
         <ProductPreview />
         <Features />
         <Pricing />
+        <PreguntasFrecuentes embedded />
         <CallToAction />
       </main>
       <Footer />

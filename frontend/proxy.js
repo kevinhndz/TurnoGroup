@@ -10,13 +10,26 @@ export function proxy(request) {
     return NextResponse.redirect(destino);
   }
   const nonce = randomBytes(32).toString('base64');
-  const politica = politicaContenido(nonce, process.env.NODE_ENV === 'development');
+  const documentosIntegrados = new Set([
+    '/terminos',
+    '/privacidad',
+    '/preguntas-frecuentes',
+  ]);
+  const permitirMarcoPropio =
+    documentosIntegrados.has(destino.pathname) &&
+    destino.searchParams.get('embed') === '1';
+  const politica = politicaContenido(
+    nonce,
+    process.env.NODE_ENV === 'development',
+    permitirMarcoPropio,
+  );
   const headers = new Headers(request.headers);
   // Sustituyo valores recibidos: el navegador no elige su propio nonce.
   headers.set('x-nonce', nonce);
   headers.set('content-security-policy', politica);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set('content-security-policy', politica);
+  if (permitirMarcoPropio) response.headers.set('X-Frame-Options', 'SAMEORIGIN');
   // Un documento con nonce no se reutiliza entre solicitudes ni cuentas.
   response.headers.set('Cache-Control', 'private, no-store');
   return response;

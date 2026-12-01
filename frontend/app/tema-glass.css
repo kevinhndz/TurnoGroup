@@ -692,3 +692,18 @@ html[data-tema='glass'] .tg-order-receipt .tg-badge :is(span, svg) {
     scroll-behavior: auto;
   }
 }
+
+html[data-tema='glass'] .tg-survey-card {
+  --paper: #fcf9f4;
+  --ink: #292924;
+  --muted: #70665e;
+  --clay: #9a4023;
+  --line: #e6ded4;
+  background: #fcf9f4;
+  color: #292924;
+  color-scheme: light;
+}
+html[data-tema='glass'] .tg-survey-card .button-primary {
+  background: #9a4023;
+  color: #fff;
+}

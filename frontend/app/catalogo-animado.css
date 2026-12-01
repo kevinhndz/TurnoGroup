@@ -1,0 +1,20 @@
+/* Utilidades de las dos referencias, sin reiniciar los estilos del sistema. */
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source '../components/catalogo';
+
+@theme inline {
+  --color-background: #faf7f2;
+  --color-foreground: #30251f;
+  --color-card: #ffffff;
+  --color-border: #e6ddd3;
+  --color-muted: #f5f0ea;
+  --color-muted-foreground: #7a6a5e;
+  --color-ring: #9a3412;
+  --color-chart-1: #b86837;
+  --color-chart-2: #62876b;
+  --color-chart-3: #c99b43;
+  --color-chart-4: #957691;
+  --color-chart-5: #b46c72;
+}

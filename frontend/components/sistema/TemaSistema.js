@@ -34,7 +34,7 @@ export default function TemaSistema() {
         aria-pressed={tema === 'glass'}
         onClick={() => cambiarTema('glass')}
       >
-        Glass color
+        Color vino
       </button>
     </div>
   );

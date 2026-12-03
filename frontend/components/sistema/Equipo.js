@@ -10,6 +10,8 @@ import Formulario from './Formulario';
 import { usarSesion } from './Sesion';
 import GafeteEmpleado from './GafeteEmpleado';
 
+import Responsabilidades from './Responsabilidades';
+
 const roles = ['Gerente', 'Administrador', 'Mesero'];
 
 export default function Equipo() {
@@ -301,6 +303,16 @@ export default function Equipo() {
             }}
           />
           <hr />
+          <Responsabilidades
+            key={seleccionado.id}
+            persona={seleccionado}
+            alGuardar={() => {
+              setSeleccionado(null);
+              datos.recargar();
+              setAviso('Responsabilidades guardadas.');
+              window.dispatchEvent(new Event('turno-datos'));
+            }}
+          />
           <h3>Sucursales asignadas</h3>
           <p className="tg-muted">
             Administrador y mesero tienen una sola sucursal. Para trasladarlos, retira la

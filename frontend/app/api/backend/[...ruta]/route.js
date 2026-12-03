@@ -27,6 +27,32 @@ const colecciones = new Set([
   'encuestas',
 ]);
 
+let contratoPedidos = { base: '', hasta: 0, pendiente: null };
+
+async function verificarContratoPedidos(url) {
+  const base = url.origin;
+  if (contratoPedidos.base === base && contratoPedidos.hasta > Date.now()) return true;
+  if (contratoPedidos.base === base && contratoPedidos.pendiente)
+    return contratoPedidos.pendiente;
+
+  const pendiente = (async () => {
+    const respuesta = await fetch(new URL('/salud', url), {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(3000),
+    });
+    const datos = await respuesta.json().catch(() => null);
+    return respuesta.ok && datos?.contrato_pedidos === 'correo-cliente-encuestas-v1';
+  })();
+  contratoPedidos = { base, hasta: 0, pendiente };
+  try {
+    const valido = await pendiente;
+    if (valido) contratoPedidos.hasta = Date.now() + 30000;
+    return valido;
+  } finally {
+    if (contratoPedidos.pendiente === pendiente) contratoPedidos.pendiente = null;
+  }
+}
+
 async function comunicar(request, { params }) {
   const { ruta } = await params;
 
@@ -96,24 +122,16 @@ async function comunicar(request, { params }) {
       );
     }
     if (ruta[0] === 'pedidos' && escritura) {
-      const salud = new URL('/salud', url);
-      let respuestaSalud;
+      let contratoValido;
       try {
-        respuestaSalud = await fetch(salud, {
-          cache: 'no-store',
-          signal: AbortSignal.timeout(3000),
-        });
+        contratoValido = await verificarContratoPedidos(url);
       } catch {
         return Response.json(
           { detail: 'La API de pedidos no está disponible. Intenta nuevamente.' },
           { status: 503 },
         );
       }
-      const datosSalud = await respuestaSalud.json().catch(() => null);
-      if (
-        !respuestaSalud.ok ||
-        datosSalud?.contrato_pedidos !== 'correo-cliente-encuestas-v1'
-      )
+      if (!contratoValido)
         return Response.json(
           {
             detail:

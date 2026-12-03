@@ -1,9 +1,12 @@
+from sqlalchemy import and_
+
 from backend.Empresas.tabla import Empresas
 from backend.ServiciosSucursales.tabla import ServiciosSucursales
 from backend.Sesiones.tabla import Sesiones
 from backend.Sucursales.tabla import Sucursales
 from backend.Usuarios.tabla import Usuarios
 from backend.VinculosLaborales.tabla import AsignacionesSucursales, VinculosLaborales
+from backend.Suscripciones.tabla import Suscripciones
 
 
 class SesionRepository:
@@ -27,8 +30,41 @@ class SesionRepository:
     @staticmethod
     def buscar_sesion_con_usuario(db, token_protegido):
         return (
-            db.query(Sesiones, Usuarios)
+            db.query(
+                Sesiones,
+                Usuarios,
+                VinculosLaborales,
+                Empresas,
+                Sucursales,
+                AsignacionesSucursales,
+                Suscripciones,
+            )
             .join(Usuarios, Usuarios.id == Sesiones.id_usuario)
+            .outerjoin(
+                VinculosLaborales,
+                and_(
+                    VinculosLaborales.id == Sesiones.id_vinculo_laboral,
+                    VinculosLaborales.id_usuario == Usuarios.id,
+                    VinculosLaborales.activo.is_(True),
+                ),
+            )
+            .outerjoin(Empresas, Empresas.id == VinculosLaborales.id_empresa)
+            .outerjoin(
+                Sucursales,
+                and_(
+                    Sucursales.id == Sesiones.id_sucursal,
+                    Sucursales.id_empresa == VinculosLaborales.id_empresa,
+                    Sucursales.activo.is_(True),
+                ),
+            )
+            .outerjoin(
+                AsignacionesSucursales,
+                and_(
+                    AsignacionesSucursales.id_vinculo_laboral == VinculosLaborales.id,
+                    AsignacionesSucursales.id_sucursal == Sucursales.id,
+                ),
+            )
+            .outerjoin(Suscripciones, Suscripciones.id_empresa == Empresas.id)
             .filter(Sesiones.token_protegido == token_protegido)
             .first()
         )

@@ -51,8 +51,8 @@ export default function ReciboPedido({
       <div className="tg-receipt-info">
         <section>
           <h2>Cliente</h2>
-          <p>{pedido.cliente}</p>
-          <p>Teléfono: {pedido.telefono}</p>
+          <p>{pedido.cliente || 'Venta de mostrador'}</p>
+          {pedido.telefono && <p>Teléfono: {pedido.telefono}</p>}
           {pedido.direccion && <p>{pedido.direccion}</p>}
         </section>
         <section>

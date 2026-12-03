@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { accesoRuta, puede } from '../../lib/capacidades';
+import Conexion from './Conexion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccesoPrivado, usarSesion } from './Sesion';
 import { useDatos } from './Datos';
@@ -31,14 +33,18 @@ export default function PedidoNuevo({
   const { sesion } = usarSesion();
   return (
     <AccesoPrivado>
-      {sesion && (
-        <Contenido
-          key={`${sesion.id_empresa}:${sesion.id_sucursal}:${editar}`}
-          editar={editar}
-          incrustado={incrustado}
-          alCerrar={alCerrar}
-          alOcupado={alOcupado}
-        />
+      {sesion && !accesoRuta(sesion, '/nuevo-pedido') ? (
+        <Vacio titulo="No tienes permiso para registrar ventas en este local" />
+      ) : (
+        sesion && (
+          <Contenido
+            key={`${sesion.id_empresa}:${sesion.id_sucursal}:${editar}`}
+            editar={editar}
+            incrustado={incrustado}
+            alCerrar={alCerrar}
+            alOcupado={alOcupado}
+          />
+        )
       )}
     </AccesoPrivado>
   );
@@ -46,6 +52,7 @@ export default function PedidoNuevo({
 
 function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
   const { sesion, mesasHabilitadas } = usarSesion();
+  const [modoRapido, setModoRapido] = useState(!!sesion.venta_rapida && !editar);
   const [paso, setPaso] = useState(incrustado ? 'revision' : 'catalogo');
   const [categoria, setCategoria] = useState('todas');
   const [vistaCatalogo, setVistaCatalogo] = useState('cuadricula');
@@ -183,6 +190,8 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
           }
 
           if (guardado.seleccion) setSeleccion(guardado.seleccion);
+          if (!editar && typeof guardado.ventaRapida === 'boolean' && sesion.venta_rapida)
+            setModoRapido(guardado.ventaRapida);
           if (guardado.paso === 'revision') setPaso('revision');
         }
       }
@@ -199,6 +208,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
               claveOperacion: claveOperacion.current,
               lineas: carrito,
               seleccion,
+              ventaRapida: modoRapido,
               paso: paso === 'revision' ? 'revision' : 'catalogo',
               actualizado: Date.now(),
             }),
@@ -209,13 +219,17 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
         }
         window.dispatchEvent(new Event('turno-carrito'));
       } catch {}
-  }, [carrito, seleccion, paso, listo, claveCarrito]);
+  }, [carrito, seleccion, paso, listo, claveCarrito, modoRapido]);
   useEffect(() => {
     if (datos.datos)
       setSeleccion((anterior) => ({
         ...anterior,
         id_tipo_servicio:
-          anterior.id_tipo_servicio || datos.datos.servicios[0]?.id_tipo_servicio || '',
+          anterior.id_tipo_servicio ||
+          datos.datos.servicios.find(
+            (item) => !modoRapido || item.clave_concepto !== 'domicilio',
+          )?.id_tipo_servicio ||
+          '',
         id_metodo_pago:
           anterior.id_metodo_pago || datos.datos.pagos[0]?.id_metodo_pago || '',
       }));
@@ -231,6 +245,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
           setError('Este pedido ya no se puede editar.');
           return;
         }
+        setModoRapido(!!pedido.venta_rapida);
         setCarrito(
           pedido.detalles.map(({ id_producto, cantidad, nota }) => ({
             id_producto,
@@ -258,6 +273,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
   }, [editar]);
 
   const cuerpo = {
+    venta_rapida: modoRapido,
     id_tipo_servicio: Number(seleccion.id_tipo_servicio),
     id_metodo_pago: Number(seleccion.id_metodo_pago),
     id_mesa:
@@ -398,6 +414,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
     if (
       servicio?.clave_concepto === 'comer_aqui' &&
       servicio.mesas_habilitadas &&
+      !modoRapido &&
       !seleccion.id_mesa
     ) {
       setError('Selecciona una mesa o atención en mostrador.');
@@ -405,11 +422,23 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
     }
     setEnviando(true);
     setCreado(null);
-    setAnimacionLista(false);
+    setAnimacionLista(modoRapido);
     setProductosRegistro(lineas.map((item) => item.producto).filter(Boolean));
     setPaso('registrando');
     setError('');
     try {
+      if (!editar && claveOperacion.current) {
+        try {
+          const recuperado = await api(`/pedidos/operaciones/${claveOperacion.current}`);
+          setCreado(recuperado);
+          setCarrito([]);
+          setPaso('confirmado');
+          setEnviando(false);
+          return;
+        } catch (fallo) {
+          if (fallo.estado !== 404) throw fallo;
+        }
+      }
       claveOperacion.current ||= crypto.randomUUID();
       try {
         sessionStorage.setItem(
@@ -417,6 +446,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
           JSON.stringify({
             lineas: carrito,
             seleccion: { ...seleccion, cobrado },
+            ventaRapida: modoRapido,
             paso,
             claveOperacion: claveOperacion.current,
             actualizado: Date.now(),
@@ -462,6 +492,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
           cerrar={() => setDetalleProductoId(null)}
         />
       )}
+      <Conexion />
       <header className="tg-order-header">
         {incrustado ? (
           <button
@@ -487,6 +518,35 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
         <span className="tg-badge">{d.sucursal.nombre}</span>
         <span className="tg-order-attendant">Atendido por: {sesion.usuario.nombre}</span>
       </header>
+      {sesion.venta_rapida && !editar && paso !== 'confirmado' && (
+        <div className="tg-card tg-choice-grid" role="group" aria-label="Tipo de venta">
+          <button
+            className="tg-button tg-secondary"
+            type="button"
+            aria-pressed={modoRapido}
+            disabled={enviando}
+            onClick={() => {
+              setModoRapido(true);
+              cambiar('id_mesa', 'mostrador');
+              const servicio = d.servicios.find(
+                (item) => item.clave_concepto !== 'domicilio',
+              );
+              cambiar('id_tipo_servicio', servicio?.id_tipo_servicio || '');
+            }}
+          >
+            Venta rápida
+          </button>
+          <button
+            className="tg-button tg-secondary"
+            type="button"
+            aria-pressed={!modoRapido}
+            disabled={enviando}
+            onClick={() => setModoRapido(false)}
+          >
+            Pedido con atención
+          </button>
+        </div>
+      )}
       <Contenedor id={incrustado ? undefined : 'contenido'} className="tg-order-main">
         <Mensaje error={error} />
         {paso === 'catalogo' && (
@@ -657,29 +717,32 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
             <div className="tg-step-stack">
               <section className="tg-card">
                 <div className="tg-checkout-section-title">
-                  <h2>1. Tipo de servicio</h2>
+                  <h2>{modoRapido ? 'Venta de mostrador' : '1. Tipo de servicio'}</h2>
                   <span>Paso 1 de 2</span>
                 </div>
                 <div className="tg-choice-grid">
-                  {d.servicios.map((item) => (
-                    <button
-                      type="button"
-                      className={
-                        Number(seleccion.id_tipo_servicio) === item.id_tipo_servicio
-                          ? 'is-selected'
-                          : ''
-                      }
-                      key={item.id_tipo_servicio}
-                      onClick={() => cambiar('id_tipo_servicio', item.id_tipo_servicio)}
-                    >
-                      {item.nombre_visible}
-                    </button>
-                  ))}
+                  {d.servicios
+                    .filter((item) => !modoRapido || item.clave_concepto !== 'domicilio')
+                    .map((item) => (
+                      <button
+                        type="button"
+                        className={
+                          Number(seleccion.id_tipo_servicio) === item.id_tipo_servicio
+                            ? 'is-selected'
+                            : ''
+                        }
+                        key={item.id_tipo_servicio}
+                        onClick={() => cambiar('id_tipo_servicio', item.id_tipo_servicio)}
+                      >
+                        {item.nombre_visible}
+                      </button>
+                    ))}
                 </div>
                 {!d.servicios.length && (
                   <p>El gerente debe habilitar un servicio en esta sucursal.</p>
                 )}
-                {servicio?.clave_concepto === 'comer_aqui' &&
+                {!modoRapido &&
+                  servicio?.clave_concepto === 'comer_aqui' &&
                   servicio.mesas_habilitadas && (
                     <SelectorMesas
                       valor={seleccion.id_mesa}
@@ -687,61 +750,80 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                       editar={editar}
                     />
                   )}
-                <div className="tg-form-grid">
-                  <Campo label="Nombre del cliente (requerido)">
+                <details open={!modoRapido}>
+                  <summary>
+                    {modoRapido
+                      ? 'Datos opcionales del cliente y notas'
+                      : 'Datos del cliente'}
+                  </summary>
+                  <div className="tg-form-grid">
+                    <Campo
+                      label={
+                        modoRapido
+                          ? 'Nombre del cliente (opcional)'
+                          : 'Nombre del cliente (requerido)'
+                      }
+                    >
+                      <input
+                        maxLength={100}
+                        value={seleccion.cliente}
+                        required={!modoRapido}
+                        pattern=".*\S.*"
+                        onChange={(event) => cambiar('cliente', event.target.value)}
+                      />
+                    </Campo>
+                    <Campo
+                      label={
+                        modoRapido
+                          ? 'Teléfono de contacto (opcional)'
+                          : 'Teléfono de contacto (requerido)'
+                      }
+                    >
+                      <input
+                        maxLength={30}
+                        type="tel"
+                        required={!modoRapido}
+                        pattern=".*\S.*"
+                        value={seleccion.telefono}
+                        onChange={(event) => cambiar('telefono', event.target.value)}
+                      />
+                    </Campo>
+                  </div>
+                  <Campo label="Correo para encuesta (opcional)">
                     <input
-                      maxLength={100}
-                      value={seleccion.cliente}
-                      required
-                      pattern=".*\S.*"
-                      onChange={(event) => cambiar('cliente', event.target.value)}
+                      type="email"
+                      maxLength={255}
+                      autoComplete="email"
+                      value={seleccion.correo_cliente}
+                      onChange={(event) => cambiar('correo_cliente', event.target.value)}
                     />
                   </Campo>
-                  <Campo label="Teléfono de contacto (requerido)">
-                    <input
-                      maxLength={30}
-                      type="tel"
-                      required
-                      pattern=".*\S.*"
-                      value={seleccion.telefono}
-                      onChange={(event) => cambiar('telefono', event.target.value)}
-                    />
-                  </Campo>
-                </div>
-                <Campo label="Correo para encuesta (opcional)">
-                  <input
-                    type="email"
-                    maxLength={255}
-                    autoComplete="email"
-                    value={seleccion.correo_cliente}
-                    onChange={(event) => cambiar('correo_cliente', event.target.value)}
-                  />
-                </Campo>
-                <p className="tg-muted">
-                  Si lo indicas, enviaremos una encuesta de experiencia después de
-                  registrar el pago.
-                </p>
-                {servicio?.clave_concepto === 'domicilio' && (
-                  <Campo label="Dirección o referencia">
+                  <p className="tg-muted">
+                    Si lo indicas, enviaremos una encuesta de experiencia después de
+                    registrar el pago.
+                  </p>
+                  {servicio?.clave_concepto === 'domicilio' && (
+                    <Campo label="Dirección o referencia">
+                      <textarea
+                        maxLength={500}
+                        required
+                        value={seleccion.direccion}
+                        onChange={(event) => cambiar('direccion', event.target.value)}
+                      />
+                    </Campo>
+                  )}
+                  <Campo label="Nota de preparación (opcional)">
                     <textarea
-                      maxLength={500}
-                      required
-                      value={seleccion.direccion}
-                      onChange={(event) => cambiar('direccion', event.target.value)}
+                      maxLength={1000}
+                      value={seleccion.nota}
+                      onChange={(event) => cambiar('nota', event.target.value)}
                     />
                   </Campo>
-                )}
-                <Campo label="Nota de preparación (opcional)">
-                  <textarea
-                    maxLength={1000}
-                    value={seleccion.nota}
-                    onChange={(event) => cambiar('nota', event.target.value)}
-                  />
-                </Campo>
+                </details>
               </section>
               <section className="tg-card">
                 <div className="tg-checkout-section-title">
-                  <h2>2. Método de pago</h2>
+                  <h2>Método de pago</h2>
                   <span>Paso 2 de 2</span>
                 </div>
                 <div className="tg-choice-grid tg-payment-options">
@@ -833,7 +915,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                     Procesa el cobro en la terminal POS y luego confirma el pedido.
                   </p>
                 )}
-                {editar && (
+                {editar && puede(sesion, 'cobrar') && (
                   <label className="tg-check">
                     <input
                       type="checkbox"
@@ -965,6 +1047,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                     className="tg-button tg-primary tg-wide"
                     type="submit"
                     value="cobrar"
+                    hidden={!puede(sesion, 'cobrar')}
                     disabled={
                       enviando ||
                       calculando ||
@@ -984,13 +1067,14 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
             </aside>
           </form>
         )}
-        {paso === 'registrando' && (
+        {paso === 'registrando' && !modoRapido && (
           <RegistroPedido
             productos={productosRegistro}
             moneda={moneda}
             terminar={terminarAnimacion}
           />
         )}
+        {paso === 'registrando' && modoRapido && <p role="status">Registrando venta…</p>}
         {paso === 'confirmado' && creado && (
           <ReciboPedido
             pedido={creado}

@@ -1,3 +1,4 @@
+from sqlalchemy import JSON
 from datetime import datetime
 
 from sqlalchemy import Column, DateTime, Integer, String
@@ -10,6 +11,7 @@ class Empresas(miclaseBase, PoderAuditor):
     __tablename__ = "empresas"
 
     id = Column(Integer, primary_key=True)
+    modulos = Column(JSON, nullable=True)
     nombre = Column(String, unique=True)
     tipo_negocio = Column(String)
     codigo_pais = Column(String)

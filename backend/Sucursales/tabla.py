@@ -1,3 +1,4 @@
+from sqlalchemy import JSON
 from sqlalchemy import Boolean, Column, ForeignKey, Integer, String, UniqueConstraint
 
 from database.almacen import miclaseBase
@@ -16,6 +17,10 @@ class Sucursales(miclaseBase, PoderAuditor):
     )
 
     id = Column(Integer, primary_key=True)
+    venta_rapida = Column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    modulos = Column(JSON, nullable=True)
     id_empresa = Column(Integer, ForeignKey("empresas.id"), nullable=False)
     nombre = Column(String(100), nullable=False)
     direccion = Column(String(255), nullable=False)

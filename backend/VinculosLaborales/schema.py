@@ -1,3 +1,4 @@
+from core.capacidades import Permiso
 from typing import List, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -33,6 +34,7 @@ class RespuestaVinculoLaboral(BaseModel):
     id_usuario: int
     id_empresa: int
     rol: str
+    permisos: list[str] | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -46,5 +48,6 @@ class RespuestaVinculoLaboralDetalle(RespuestaVinculoLaboral):
 class Revisar_Json_Editar_Vinculo_Laboral(BaseModel):
     rol: Literal["Gerente", "Administrador", "Mesero"] | None = None
     activo: bool | None = None
+    permisos: list[Permiso] | None = Field(default=None, max_length=8)
 
     model_config = ConfigDict(extra="forbid")

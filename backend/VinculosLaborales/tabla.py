@@ -1,3 +1,4 @@
+from sqlalchemy import JSON
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -22,6 +23,7 @@ class VinculosLaborales(miclaseBase, PoderAuditor):
     )
 
     id = Column(Integer, primary_key=True)
+    permisos = Column(JSON, nullable=True)
     id_usuario = Column(Integer, ForeignKey("usuarios.id"), nullable=False)
     id_empresa = Column(Integer, ForeignKey("empresas.id"), nullable=False)
     rol = Column(String(40), nullable=False)

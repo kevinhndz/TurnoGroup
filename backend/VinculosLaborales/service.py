@@ -97,7 +97,14 @@ class VinculoLaboralService:
         for item_actual_2 in lista_vinculos:
             campos = {}
 
-            for campo_actual in ["id", "id_usuario", "id_empresa", "rol", "activo"]:
+            for campo_actual in [
+                "id",
+                "id_usuario",
+                "id_empresa",
+                "rol",
+                "activo",
+                "permisos",
+            ]:
                 campos[campo_actual] = getattr(item_actual_2, campo_actual)
             respuesta.append(
                 {
@@ -137,6 +144,7 @@ class VinculoLaboralService:
             "id_usuario": look_up.id_usuario,
             "id_empresa": look_up.id_empresa,
             "rol": look_up.rol,
+            "permisos": look_up.permisos,
             "activo": look_up.activo,
             "asignaciones_sucursales": asignaciones,
         }

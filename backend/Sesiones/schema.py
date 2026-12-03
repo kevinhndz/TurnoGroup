@@ -29,6 +29,9 @@ class RespuestaSesion(BaseModel):
     id_empresa: int | None = None
     id_sucursal: int | None = None
     rol_empresa: str | None = None
+    permisos: list[str] = Field(default_factory=list)
+    modulos: dict[str, bool] = Field(default_factory=dict)
+    venta_rapida: bool = False
     mesas_habilitadas: bool = False
     reservas_habilitadas: bool = False
     finanzas_habilitadas: bool = False

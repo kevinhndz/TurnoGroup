@@ -1,3 +1,4 @@
+from core.capacidades import permisos_efectivos, modulos_efectivos
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy.exc import SQLAlchemyError
@@ -259,6 +260,15 @@ class SesionService:
                 raise SolicitudError(403, "La sucursal no esta autorizada")
             contexto["id_sucursal"] = sucursal.id
 
+        contexto["permisos"] = permisos_efectivos(vinculo)
+        if not (anticipado and anticipado[0] == sesion.id):
+            from backend.Empresas.tabla import Empresas
+
+            empresa = db.get(Empresas, vinculo.id_empresa)
+        contexto["modulos"] = modulos_efectivos(
+            empresa, sucursal if sesion.id_sucursal else None
+        )
+        contexto["venta_rapida"] = bool(sesion.id_sucursal and sucursal.venta_rapida)
         return contexto
 
     @staticmethod
@@ -321,10 +331,21 @@ class SesionService:
             "id_empresa": contexto["id_empresa"],
             "id_sucursal": contexto["id_sucursal"],
             "rol_empresa": contexto["rol"],
-            "mesas_habilitadas": bool(servicio),
-            "reservas_habilitadas": bool(servicio and servicio.reservas_habilitadas),
+            "permisos": contexto.get("permisos", []),
+            "modulos": contexto.get("modulos", {}),
+            "venta_rapida": contexto.get("venta_rapida", False),
+            "mesas_habilitadas": bool(
+                servicio and contexto.get("modulos", {}).get("mesas", True)
+            ),
+            "reservas_habilitadas": bool(
+                servicio
+                and servicio.reservas_habilitadas
+                and contexto.get("modulos", {}).get("reservas", True)
+                and contexto.get("modulos", {}).get("mesas", True)
+            ),
             "finanzas_habilitadas": bool(
-                suscripcion
+                contexto.get("modulos", {}).get("finanzas", True)
+                and suscripcion
                 and suscripcion.finanzas_habilitadas
                 and SuscripcionService.vigente(suscripcion)
             ),

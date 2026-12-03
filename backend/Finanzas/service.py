@@ -1,3 +1,4 @@
+from core.capacidades import puede
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import ROUND_DOWN, Decimal
@@ -12,6 +13,11 @@ class FinanzasService:
     @staticmethod
     def resumen_service(db, contexto, desde, hasta, periodo, solo_sucursal, filas=None):
         empresa = contexto["id_empresa"]
+        exigir(
+            contexto["rol"] == "Gerente" or solo_sucursal,
+            "Solo el gerente consulta todas las sucursales",
+            403,
+        )
         SuscripcionService.exigir_finanzas(db, empresa)
         exigir(
             hasta >= desde and (hasta - desde).days <= 366,
@@ -120,7 +126,12 @@ class FinanzasService:
         db, contexto, periodo, anio, solo_sucursal, desde=None, hasta=None
     ):
         empresa = contexto["id_empresa"]
-        exigir(contexto["rol"] == "Gerente" and empresa, "No estas autorizado", 403)
+        exigir(
+            contexto["rol"] == "Gerente" or solo_sucursal,
+            "Solo el gerente consulta todas las sucursales",
+            403,
+        )
+        exigir(puede(contexto, "finanzas") and empresa, "No estas autorizado", 403)
         SuscripcionService.exigir_finanzas(db, empresa)
         negocio = repo.empresa(db, empresa)
 

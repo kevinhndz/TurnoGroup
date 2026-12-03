@@ -42,6 +42,9 @@ class Pedidos(miclaseBase):
     fecha_pago = Column(DateTime)
     fecha_cancelacion = Column(DateTime)
     estado = Column(String(15), nullable=False, default="Abierto")
+    venta_rapida = Column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
     cliente = Column(String(100))
     telefono = Column(String(30))
     correo_cliente = Column(String(255))

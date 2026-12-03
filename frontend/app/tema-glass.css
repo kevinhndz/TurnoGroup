@@ -693,3 +693,11 @@ html[data-tema='glass'] .tg-survey-card .button-primary {
   background: #9a4023;
   color: #fff;
 }
+
+@media (max-width: 600px) {
+  .tg-theme-switcher {
+    position: static;
+    width: max-content;
+    margin: 16px auto;
+  }
+}

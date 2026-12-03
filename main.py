@@ -59,6 +59,9 @@ from utils.registro_seguridad import configurar_auditoria
 configurar_auditoria()
 app.add_middleware(AuditoriaSeguridad)
 
+from backend.Operacion.router import router as routeroperacion
+
+app.include_router(routeroperacion)
 app.include_router(routerbitacora)
 app.include_router(routerpedidos)
 app.include_router(routerencuestas)

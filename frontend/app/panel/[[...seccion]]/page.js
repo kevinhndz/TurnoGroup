@@ -4,6 +4,7 @@ import Panel from '../../../components/sistema/Panel';
 const secciones = new Set([
   '',
   'cuenta',
+  'operacion',
   'empresas',
   'usuarios',
   'asignar-gerente',

@@ -12,6 +12,7 @@ import Icon from '../Icon';
 import PrepararMesas from './PrepararMesas';
 import DesactivarCuenta from './DesactivarCuenta';
 import Cuenta from './Cuenta';
+import Operacion from './Operacion';
 import Suscripcion from './Suscripcion';
 
 export function Negocio({ crear = false, despues }) {
@@ -354,6 +355,7 @@ export default function Configuracion({ pestañaInicial = 'cuenta' }) {
     ...(gerente
       ? [
           ['negocio', 'Negocio'],
+          ['operacion', 'Operación y módulos'],
           ['servicios', 'Servicios'],
           ['pagos', 'Métodos de pago'],
           ['impuestos', 'Impuestos'],
@@ -367,7 +369,7 @@ export default function Configuracion({ pestañaInicial = 'cuenta' }) {
     ['Mi cuenta', ['cuenta']],
     ...(gerente
       ? [
-          ['Negocio y catálogo', ['negocio', 'impuestos', 'descuentos']],
+          ['Negocio y catálogo', ['negocio', 'operacion', 'impuestos', 'descuentos']],
           ['Atención por sucursal', ['servicios', 'pagos']],
           ['Plan y facturación', ['suscripcion', 'cancelacion']],
         ]
@@ -416,6 +418,8 @@ export default function Configuracion({ pestañaInicial = 'cuenta' }) {
           <Suscripcion />
         ) : pestaña === 'cancelacion' ? (
           <DesactivarCuenta />
+        ) : pestaña === 'operacion' ? (
+          <Operacion />
         ) : pestaña === 'negocio' ? (
           <>
             <Negocio />

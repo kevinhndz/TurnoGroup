@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { accesoRuta, puede } from '../../lib/capacidades';
+import Conexion from './Conexion';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Icon from '../Icon';
@@ -127,7 +129,7 @@ function Interior({ children }) {
     setMenu(false);
   }, [pathname]);
 
-  const grupos = superadmin
+  const gruposIniciales = superadmin
     ? [
         {
           nombre: 'Inicio',
@@ -171,13 +173,13 @@ function Interior({ children }) {
           icono: 'coffee',
           destino: '/panel/catalogo',
           enlaces: [
-            ...(gerente
+            ...(puede(sesion, 'catalogo')
               ? [
                   ['Productos', '/panel/productos'],
                   ['Categorías', '/panel/categorias'],
                 ]
               : []),
-            ...(gerente || sesion.rol_empresa === 'Administrador'
+            ...(puede(sesion, 'catalogo')
               ? [['Disponibilidad por local', '/panel/disponibilidad']]
               : []),
           ],
@@ -187,8 +189,12 @@ function Interior({ children }) {
           icono: 'store',
           destino: '/panel/administracion',
           enlaces: [
+            ...(!gerente && accesoRuta(sesion, '/panel/finanzas')
+              ? [['Finanzas', '/panel/finanzas']]
+              : []),
             ...(gerente
               ? [
+                  ['Operación y módulos', '/panel/operacion'],
                   ['Sucursales', '/panel/sucursales'],
                   ['Empleados', '/panel/equipo'],
                   ['Encuestas', '/panel/encuestas'],
@@ -200,6 +206,12 @@ function Interior({ children }) {
           ],
         },
       ];
+  const grupos = gruposIniciales
+    .map((grupo) => ({
+      ...grupo,
+      enlaces: grupo.enlaces.filter(([, ruta]) => accesoRuta(sesion, ruta)),
+    }))
+    .filter((grupo) => grupo.enlaces.length);
   const grupoActual = grupos.find(
     (grupo) =>
       grupo.destino === pathname || grupo.enlaces.some(([, href]) => href === pathname),
@@ -232,6 +244,7 @@ function Interior({ children }) {
           onClick={() => setMenu(false)}
         />
       )}
+      <Conexion />
       <aside className={`tg-sidebar ${menu ? 'is-open' : ''}`}>
         <div className="tg-sidebar-brand">
           <div>
@@ -387,8 +400,8 @@ function Interior({ children }) {
               </div>
               <SelectorContexto />
             </section>
-            {!superadmin && <CarritoPendiente />}
-            {!superadmin && (
+            {!superadmin && accesoRuta(sesion, '/nuevo-pedido') && <CarritoPendiente />}
+            {!superadmin && accesoRuta(sesion, '/nuevo-pedido') && (
               <Link href="/nuevo-pedido" className="tg-button tg-primary">
                 + Nuevo pedido
               </Link>

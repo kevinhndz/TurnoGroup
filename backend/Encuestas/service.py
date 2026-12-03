@@ -31,6 +31,12 @@ class EncuestaService:
     def preparar_invitacion(db, pedido):
         if not pedido.correo_cliente or not pedido.fecha_pago:
             return None
+        from core.capacidades import modulos_efectivos
+
+        if not modulos_efectivos(
+            db.get(Empresas, pedido.id_empresa), db.get(Sucursales, pedido.id_sucursal)
+        )["encuestas"]:
+            return None
         db.flush()
         if db.query(Encuesta.id).filter_by(id_pedido=pedido.id).first():
             return None

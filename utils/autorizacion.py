@@ -1,3 +1,4 @@
+from core.capacidades import puede
 from fastapi import Depends, Request, HTTPException
 from hmac import compare_digest
 from sqlalchemy.orm import Session
@@ -10,6 +11,9 @@ ROLES_EMPRESA = ("Gerente", "Administrador", "Mesero")
 
 # Rutas conocidas por la capa de autorizacion.
 RUTAS_CON_PERMISO = {
+    ("GET", "/operacion/actual"),
+    ("PATCH", "/operacion/empresa"),
+    ("PATCH", "/operacion/sucursal"),
     ("GET", "/encuestas/invitacion/{token}"),
     ("POST", "/encuestas/invitacion/{token}"),
     ("GET", "/encuestas/"),
@@ -355,6 +359,69 @@ def autorizar_ruta(request: Request, db: Session = Depends(abrir_puerta_bd)):
                 "La suscripcion no esta vigente. El gerente debe revisar la facturacion",
             )
 
+    if modulo == "operacion":
+        if rol == "Gerente":
+            return
+        raise HTTPException(403, "Solo el gerente configura la operacion")
+
+    modulos = contexto.get("modulos", {})
+    modulo_requerido = {
+        "pedidos": "ventas",
+        "reservas": "reservas",
+        "mesas": "mesas",
+        "cajas": "caja",
+        "finanzas": "finanzas",
+        "encuestas": "encuestas",
+    }.get(modulo)
+    if modulo_requerido and not modulos.get(modulo_requerido, True):
+        raise HTTPException(
+            403, "Esta funcion esta deshabilitada en el negocio o sucursal"
+        )
+    if modulo == "reservas" and not modulos.get("mesas", True):
+        raise HTTPException(403, "Las reservas requieren mesas habilitadas")
+    if ruta == "/pedidos/mesas" and not modulos.get("mesas", True):
+        raise HTTPException(403, "Las mesas estan deshabilitadas")
+    if modulo in ("pedidos", "reservas", "cajas", "finanzas"):
+        if modulo != "finanzas":
+            obtener_sucursal(contexto)
+        if modulo == "pedidos":
+            permiso = (
+                "cobrar"
+                if ruta.endswith("/cobrar")
+                else (
+                    "entregar"
+                    if ruta.endswith("/entregar")
+                    else "cancelar" if ruta.endswith("/cancelar") else "vender"
+                )
+            )
+            # Cobrar o entregar requiere poder consultar los pedidos del local.
+            autorizado = (
+                any(
+                    puede(contexto, p)
+                    for p in ("vender", "cobrar", "entregar", "cancelar")
+                )
+                if metodo == "GET"
+                else puede(contexto, permiso)
+            )
+        else:
+            autorizado = puede(
+                contexto,
+                {"reservas": "reservas", "cajas": "caja", "finanzas": "finanzas"}[
+                    modulo
+                ],
+            )
+        if not autorizado:
+            raise HTTPException(
+                403, "No tienes la responsabilidad necesaria para esta operacion"
+            )
+        if (
+            modulo == "finanzas"
+            and rol != "Gerente"
+            and request.query_params.get("solo_sucursal", "true").lower()
+            not in ("true", "1")
+        ):
+            raise HTTPException(403, "Solo el gerente consulta todas las sucursales")
+        return
     if modulo == "bitacora" and rol in ROLES_EMPRESA:
         return
     if modulo == "encuestas" and rol == "Gerente":
@@ -416,7 +483,10 @@ def autorizar_ruta(request: Request, db: Session = Depends(abrir_puerta_bd)):
             and rol != "Gerente"
             and not (
                 modulo == "disponibilidad-productos"
-                and rol == "Administrador"
+                and (
+                    puede(contexto, "catalogo")
+                    or (rol == "Administrador" and contexto["vinculo"].permisos is None)
+                )
                 and metodo == "PATCH"
             )
         ):

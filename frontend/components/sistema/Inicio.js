@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { accesoRuta, puede } from '../../lib/capacidades';
 import { usarSesion } from './Sesion';
 import { useDatos } from './Datos';
 import { api } from '../../lib/api';
@@ -34,19 +35,33 @@ export default function Inicio() {
   );
   const pedidos = useDatos(
     () =>
-      !superadmin && sesion.id_sucursal
+      !superadmin && sesion.id_sucursal && accesoRuta(sesion, '/panel/pedidos')
         ? api('/pedidos/?estado=Abierto&limite=5')
         : Promise.resolve(null),
     [sesion.id_empresa, sesion.id_sucursal],
   );
-  const accesos = superadmin
+  const accesosIniciales = superadmin
     ? [
         ['Empresas', '/panel/empresas', 'store'],
         ['Usuarios', '/panel/usuarios', 'team'],
         ['Asignar primer gerente', '/panel/asignar-gerente', 'team'],
       ]
     : [
+        [
+          sesion.venta_rapida ? 'Venta rápida' : 'Nuevo pedido',
+          '/nuevo-pedido',
+          'receipt',
+        ],
         ['Pedidos', '/panel/pedidos', 'receipt'],
+        ...(puede(sesion, 'catalogo')
+          ? [['Disponibilidad', '/panel/disponibilidad', 'coffee']]
+          : []),
+        ...(puede(sesion, 'reservas') && sesion.reservas_habilitadas
+          ? [['Reservas', '/panel/reservas', 'table']]
+          : []),
+        ...(accesoRuta(sesion, '/panel/finanzas')
+          ? [['Finanzas del local', '/panel/finanzas', 'chart']]
+          : []),
         ...(gerente
           ? [
               ['Productos y categorías', '/panel/productos', 'coffee'],
@@ -57,6 +72,9 @@ export default function Inicio() {
         ...(mesasHabilitadas ? [['Mesas del local', '/panel/mesas', 'table']] : []),
       ];
 
+  const accesos = accesosIniciales.filter(
+    ([, ruta]) => superadmin || accesoRuta(sesion, ruta),
+  );
   return (
     <>
       <div className="tg-section-heading tg-overview-heading">
@@ -70,7 +88,17 @@ export default function Inicio() {
           <p>
             {superadmin
               ? 'Empresas y cuentas registradas en Turno Group.'
-              : 'Resumen de tu empresa y de la sucursal seleccionada.'}
+              : `Tu sucursal y tus tareas: ${
+                  [
+                    ['vender', 'pedidos'],
+                    ['cobrar', 'cobros'],
+                    ['entregar', 'entregas'],
+                    ['reservas', 'reservas'],
+                  ]
+                    .filter(([permiso]) => puede(sesion, permiso))
+                    .map(([, nombre]) => nombre)
+                    .join(', ') || 'consulta con tu gerente'
+                }.`}
           </p>
         </div>
       </div>

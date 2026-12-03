@@ -298,3 +298,16 @@ def test_catalogo_delegado_no_modifica_datos_globales(client, db, datos, operaci
         ).status_code
         == 404
     )
+
+
+def test_reservas_requieren_mesas_tambien_en_las_capacidades_efectivas(
+    client, operacion
+):
+    r = client.patch(
+        "/operacion/sucursal",
+        json={"modulos": {"mesas": False, "reservas": True}, "venta_rapida": False},
+    )
+    assert r.status_code == 200
+    assert client.get("/operacion/actual").json()["efectivos"]["reservas"] is False
+    assert client.get("/sesiones/actual").json()["reservas_habilitadas"] is False
+    assert client.get("/reservas/").status_code == 403

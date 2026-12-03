@@ -44,7 +44,9 @@ def permisos_efectivos(vinculo):
 def modulos_efectivos(empresa, sucursal):
     generales = empresa.modulos or {} if empresa else {}
     locales = sucursal.modulos or {} if sucursal else {}
-    return {m: generales.get(m, True) and locales.get(m, True) for m in MODULOS}
+    efectivos = {m: generales.get(m, True) and locales.get(m, True) for m in MODULOS}
+    efectivos["reservas"] = efectivos["reservas"] and efectivos["mesas"]
+    return efectivos
 
 
 def puede(contexto, permiso):

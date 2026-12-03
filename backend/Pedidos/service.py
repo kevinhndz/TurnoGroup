@@ -215,11 +215,12 @@ class PedidoService:
         try:
             empresa, sucursal = alcance(contexto)
             clave = str(json.clave_operacion)
+            solicitud = json.model_dump(mode="json", exclude={"clave_operacion"})
+            # Mantengo la huella de las operaciones anteriores a la venta rapida.
+            if not json.venta_rapida:
+                solicitud.pop("venta_rapida")
             huella = hashlib.sha256(
-                codificar.dumps(
-                    json.model_dump(mode="json", exclude={"clave_operacion"}),
-                    sort_keys=True,
-                ).encode()
+                codificar.dumps(solicitud, sort_keys=True).encode()
             ).hexdigest()
             repo.bloquear_sucursal(db, empresa, sucursal)
             look_up = repo.por_operacion(db, empresa, clave)

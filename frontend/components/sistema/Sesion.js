@@ -61,7 +61,6 @@ export function ProveedorSesion({ children }) {
         ]);
         if (capacidades.current !== null && capacidades.current !== firma) {
           limpiarCache();
-          setVersion((v) => v + 1);
         }
         capacidades.current = firma;
         setSesion(datos);

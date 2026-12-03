@@ -10,6 +10,16 @@ export default function ReportesFinanzas({ datos: d, onFechas }) {
   const [busqueda, setBusqueda] = useState('');
   const [pagina, setPagina] = useState(1);
   const productos = d.productos || [];
+  const clasificacion = productos
+    .filter((p) => p.unidades > 0)
+    .sort(
+      (a, b) =>
+        b.unidades - a.unidades ||
+        Number(b.ventas) - Number(a.ventas) ||
+        a.nombre.localeCompare(b.nombre, 'es'),
+    );
+  const lideres = clasificacion.slice(0, 3);
+  const puestos = new Map(lideres.map((p, i) => [p.id, i + 1]));
   const sinVentas = productos.filter((p) => p.unidades === 0).length;
   const filtrados = productos
     .filter((p) => (vista === 'sin-ventas' ? p.unidades === 0 : p.unidades > 0))
@@ -18,11 +28,15 @@ export default function ReportesFinanzas({ datos: d, onFechas }) {
     )
     .sort(
       (a, b) =>
-        Number(b[orden]) - Number(a[orden]) || a.nombre.localeCompare(b.nombre, 'es'),
+        Number(b[orden]) - Number(a[orden]) ||
+        (orden === 'unidades'
+          ? Number(b.ventas) - Number(a.ventas)
+          : b.unidades - a.unidades) ||
+        a.nombre.localeCompare(b.nombre, 'es'),
     );
-  const paginas = Math.max(1, Math.ceil(filtrados.length / 20));
+  const paginas = Math.max(1, Math.ceil(filtrados.length / 5));
   const actual = Math.min(pagina, paginas);
-  const filas = filtrados.slice((actual - 1) * 20, actual * 20);
+  const filas = filtrados.slice((actual - 1) * 5, actual * 5);
   return (
     <div className="tg-finance-reports">
       <section className="tg-finance-card" aria-labelledby="finanzas-cobros">
@@ -58,6 +72,31 @@ export default function ReportesFinanzas({ datos: d, onFechas }) {
         <header>
           <h2 id="finanzas-productos">Rendimiento de productos</h2>
         </header>
+        {!!lideres.length && (
+          <>
+            <p className="tg-muted">
+              Los tres primeros por unidades vendidas en el período seleccionado. El verde
+              fosforescente identifica al más vendido, el celeste al segundo y el lila al
+              tercero.
+            </p>
+            <ol
+              className="tg-finance-leaders"
+              aria-label="Los tres productos más vendidos"
+            >
+              {lideres.map((p, i) => (
+                <li key={p.id} className={`tg-finance-leader tg-finance-leader-${i + 1}`}>
+                  <span className="tg-finance-rank">
+                    {i + 1}.º {i === 0 ? 'Más vendido' : 'lugar'}
+                  </span>
+                  <strong>{p.nombre}</strong>
+                  <span>
+                    {p.unidades} unidades · {dinero(p.ventas, d.moneda)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
         <div className="tg-finance-report-controls">
           <nav className="tg-finance-segment" aria-label="Productos del reporte">
             <button
@@ -129,9 +168,25 @@ export default function ReportesFinanzas({ datos: d, onFechas }) {
                 </thead>
                 <tbody>
                   {filas.map((p) => (
-                    <tr key={p.id}>
+                    <tr key={p.id} data-puesto={puestos.get(p.id)}>
                       <td>
-                        {p.nombre}
+                        {puestos.has(p.id) && (
+                          <span
+                            className={`tg-finance-rank tg-finance-leader-${puestos.get(p.id)}`}
+                            aria-label={`Puesto ${puestos.get(p.id)} por unidades vendidas`}
+                          >
+                            {puestos.get(p.id)}.º
+                          </span>
+                        )}{' '}
+                        <span
+                          className={
+                            puestos.has(p.id)
+                              ? `tg-finance-product-name tg-finance-leader-${puestos.get(p.id)}`
+                              : ''
+                          }
+                        >
+                          {p.nombre}
+                        </span>
                         {!p.activo && <small className="tg-muted"> · Desactivado</small>}
                       </td>
                       <td>{p.unidades}</td>

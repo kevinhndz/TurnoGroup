@@ -1,7 +1,8 @@
 # Etapa 3: reportes de productos y cobros
 
 Los reportes forman parte del dashboard existente en `/panel/finanzas` y de su
-informe PDF. Comparten las fechas, la sucursal seleccionada y los permisos de
+informe PDF. El calendario propio en color vino permite elegir hoy, un día o un
+rango, sin utilizar el selector de fecha nativo de HTML. Comparten las fechas, la sucursal seleccionada y los permisos de
 Finanzas; no requieren activar mesas, reservas ni caja.
 
 ## Reglas de cálculo
@@ -17,7 +18,8 @@ Finanzas; no requieren activar mesas, reservas ni caja.
   líneas proporcionalmente y reparto los centavos restantes. El total por producto
   coincide con el total por categoría y por método de pago.
 - Muestro unidades e importes actuales y anteriores. La pantalla permite ordenar
-  por unidades o importe, buscar y recorrer páginas de 20 productos.
+  por unidades o importe, buscar y recorrer páginas de 5 productos. Los tres primeros por unidades mantienen su distintivo
+  verde fosforescente, celeste o lila aunque se busque u ordene por importe.
 - Para toda la empresa incluyo su catálogo actual, incluidos los desactivados. Para
   una sucursal incluyo los productos asignados y los que tienen cobros históricos
   allí hasta la fecha final. No incluyo productos de otras empresas.

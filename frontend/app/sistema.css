@@ -4977,3 +4977,50 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   gap: 12px;
   margin-top: 16px;
 }
+
+.tg-finance-leaders {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
+  padding: 0;
+  margin: 18px 0;
+}
+.tg-finance-leader-1 {
+  --rank-color: #b6ff00;
+}
+.tg-finance-leader-2 {
+  --rank-color: #71e5fa;
+}
+.tg-finance-leader-3 {
+  --rank-color: #d4abff;
+}
+.tg-finance-leader {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #9d7d8140;
+  border-top: 4px solid var(--rank-color);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.tg-finance-leader > strong {
+  font-size: 1.1rem;
+}
+.tg-finance-rank {
+  display: inline-block;
+  background: var(--rank-color);
+  color: #202517;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+.tg-finance-product-name {
+  text-decoration: underline;
+  text-decoration-color: var(--rank-color);
+  text-decoration-thickness: 4px;
+  text-underline-offset: 5px;
+}

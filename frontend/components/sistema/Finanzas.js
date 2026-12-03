@@ -31,7 +31,7 @@ export default function Finanzas() {
   const [informe, setInforme] = useState(null);
   const parametros = new URLSearchParams({
     periodo,
-    solo_sucursal: String(soloSucursal),
+    solo_sucursal: String(sesion.rol_empresa !== 'Gerente' || soloSucursal),
     ...(anio ? { anio } : {}),
     ...(rango || {}),
   }).toString();
@@ -116,7 +116,8 @@ export default function Finanzas() {
         <label className="tg-field">
           <span>Ver ventas de</span>
           <select
-            value={String(soloSucursal)}
+            value={String(sesion.rol_empresa !== 'Gerente' || soloSucursal)}
+            disabled={sesion.rol_empresa !== 'Gerente'}
             onChange={(event) => setSoloSucursal(event.target.value === 'true')}
           >
             <option value="true">Sucursal seleccionada</option>

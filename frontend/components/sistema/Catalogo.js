@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { accesoRuta } from '../../lib/capacidades';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { usarSesion } from './Sesion';
@@ -36,7 +37,7 @@ export default function Catalogo() {
       detalle: 'Elige qué se sirve en cada sucursal',
       ruta: '/panel/disponibilidad',
     },
-  ];
+  ].filter((opcion) => accesoRuta(sesion, opcion.ruta));
 
   function abrir(event, opcion) {
     if (

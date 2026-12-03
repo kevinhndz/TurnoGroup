@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { accesoRuta } from '../../lib/capacidades';
 import { useEffect, useState } from 'react';
 import { usarSesion } from './Sesion';
 import { useDatos } from './Datos';
@@ -30,7 +31,7 @@ export default function Administracion() {
     ...(sesion.finanzas_habilitadas
       ? [['04', 'Finanzas', 'Cobros e informes', '/panel/finanzas']]
       : []),
-  ];
+  ].filter(([, , , ruta]) => accesoRuta(sesion, ruta));
   return (
     <section className="tg-admin-page">
       <div className="tg-section-heading">

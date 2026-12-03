@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { puede } from '../../lib/capacidades';
 import FiltrosListado, { useFiltrosListado } from './FiltrosListado';
 import { useEffect, useState } from 'react';
 import { usarSesion } from './Sesion';
@@ -95,9 +96,11 @@ export default function Pedidos() {
           <h1>Pedidos</h1>
           <p>Los pedidos cerrados y cancelados se conservan en el historial.</p>
         </div>
-        <Link className="tg-button tg-primary" href="/nuevo-pedido">
-          + Nuevo pedido
-        </Link>
+        {puede(sesion, 'vender') && (
+          <Link className="tg-button tg-primary" href="/nuevo-pedido">
+            + Nuevo pedido
+          </Link>
+        )}
       </div>
       <Mensaje error={error || datos.error} aviso={aviso} />
       <div className="tg-card tg-table-card">
@@ -381,7 +384,7 @@ export default function Pedidos() {
           <div className="tg-form-actions">
             {detalle.estado === 'Abierto' && (
               <>
-                {!detalle.fecha_entrega && (
+                {!detalle.fecha_entrega && puede(sesion, 'entregar') && (
                   <button
                     className="tg-button tg-secondary"
                     onClick={() => setAccion({ tipo: 'entregar', pedido: detalle })}
@@ -389,7 +392,7 @@ export default function Pedidos() {
                     Marcar entregado
                   </button>
                 )}
-                {!detalle.fecha_pago && (
+                {!detalle.fecha_pago && puede(sesion, 'cobrar') && (
                   <button
                     className="tg-button tg-primary"
                     onClick={() => setAccion({ tipo: 'cobrar', pedido: detalle })}
@@ -397,17 +400,19 @@ export default function Pedidos() {
                     Registrar cobro
                   </button>
                 )}
-                {!detalle.fecha_pago && !detalle.fecha_entrega && (
-                  <Link
-                    href={`/nuevo-pedido?editar=${detalle.id}`}
-                    className="tg-button tg-secondary"
-                  >
-                    Editar pedido
-                  </Link>
-                )}
+                {!detalle.fecha_pago &&
+                  !detalle.fecha_entrega &&
+                  puede(sesion, 'vender') && (
+                    <Link
+                      href={`/nuevo-pedido?editar=${detalle.id}`}
+                      className="tg-button tg-secondary"
+                    >
+                      Editar pedido
+                    </Link>
+                  )}
               </>
             )}
-            {detalle.estado !== 'Cancelado' && (
+            {detalle.estado !== 'Cancelado' && puede(sesion, 'cancelar') && (
               <button
                 className="tg-link-button tg-danger"
                 onClick={() => setAccion({ tipo: 'cancelar', pedido: detalle })}

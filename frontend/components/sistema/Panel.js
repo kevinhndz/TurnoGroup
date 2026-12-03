@@ -5,6 +5,8 @@ import { modulos } from '../../lib/modulos';
 import Espacio from './Espacio';
 import { usarSesion } from './Sesion';
 import { Vacio } from './Controles';
+import Operacion from './Operacion';
+import { accesoRuta, puede } from '../../lib/capacidades';
 import Inicio from './Inicio';
 import Crud from './Crud';
 import Configuracion from './Configuracion';
@@ -53,11 +55,9 @@ function Contenido({ seccion }) {
         </Link>
       </Vacio>
     );
-  if (
-    ['productos', 'categorias', 'sucursales', 'descuentos', 'equipo'].includes(seccion) &&
-    !gerente
-  )
-    return <SinPermiso />;
+  if (!accesoRuta(sesion, `/panel/${seccion}`)) return <SinPermiso />;
+  if (seccion === 'operacion') return gerente ? <Operacion /> : <SinPermiso />;
+  if (['sucursales', 'equipo'].includes(seccion) && !gerente) return <SinPermiso />;
   if (seccion === 'mesas' && !mesasHabilitadas)
     return (
       <Vacio
@@ -74,11 +74,7 @@ function Contenido({ seccion }) {
       <SinPermiso />
     );
   if (seccion === 'catalogo')
-    return gerente || sesion.rol_empresa === 'Administrador' ? (
-      <Catalogo />
-    ) : (
-      <SinPermiso />
-    );
+    return puede(sesion, 'catalogo') ? <Catalogo /> : <SinPermiso />;
   if (modulos[seccion])
     return ['productos', 'categorias'].includes(seccion) ? (
       <SeccionCatalogo>
@@ -88,7 +84,7 @@ function Contenido({ seccion }) {
       <Crud key={seccion} modulo={seccion} />
     );
   if (seccion === 'disponibilidad')
-    return gerente || sesion.rol_empresa === 'Administrador' ? (
+    return puede(sesion, 'catalogo') ? (
       <SeccionCatalogo>
         <Disponibilidad />
       </SeccionCatalogo>
@@ -119,7 +115,7 @@ function Contenido({ seccion }) {
       <Vacio titulo="Las reservas están deshabilitadas" />
     );
   if (seccion === 'finanzas')
-    return gerente ? (
+    return puede(sesion, 'finanzas') ? (
       <SeccionAdministrativa>
         <Finanzas />
       </SeccionAdministrativa>

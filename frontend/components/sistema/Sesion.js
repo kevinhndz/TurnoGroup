@@ -23,6 +23,7 @@ export function ProveedorSesion({ children }) {
   const [fallo, setFallo] = useState('');
   const [version, setVersion] = useState(0);
   const solicitud = useRef(0);
+  const capacidades = useRef(null);
 
   const olvidar = useCallback(() => {
     solicitud.current += 1;
@@ -48,6 +49,21 @@ export function ProveedorSesion({ children }) {
     try {
       const datos = await api('/sesiones/actual', { avisarSesion: false });
       if (solicitud.current === numero) {
+        const firma = JSON.stringify([
+          datos.id_empresa,
+          datos.id_sucursal,
+          datos.rol_empresa,
+          datos.permisos,
+          datos.modulos,
+          datos.venta_rapida,
+          datos.mesas_habilitadas,
+          datos.reservas_habilitadas,
+        ]);
+        if (capacidades.current !== null && capacidades.current !== firma) {
+          limpiarCache();
+          setVersion((v) => v + 1);
+        }
+        capacidades.current = firma;
         setSesion(datos);
         setFallo('');
       }
@@ -73,12 +89,31 @@ export function ProveedorSesion({ children }) {
   }, [actualizar, olvidar]);
 
   useEffect(() => {
+    if (!sesion) return;
+    const refrescar = () => {
+      if (document.visibilityState === 'visible') actualizar();
+    };
+    window.addEventListener('focus', refrescar);
+    window.addEventListener('turno-datos', refrescar);
+    const reloj = setInterval(refrescar, 60000);
+    return () => {
+      clearInterval(reloj);
+      window.removeEventListener('focus', refrescar);
+      window.removeEventListener('turno-datos', refrescar);
+    };
+  }, [!!sesion, actualizar]);
+
+  useEffect(() => {
     setMesasHabilitadas(!!sesion?.mesas_habilitadas);
     setReservasHabilitadas(!!sesion?.reservas_habilitadas);
     const cambiar = (evento) => {
       if (evento.detail.id_sucursal === sesion?.id_sucursal) {
-        setMesasHabilitadas(evento.detail.habilitado);
-        setReservasHabilitadas(!!evento.detail.reservas);
+        setMesasHabilitadas(evento.detail.habilitado && sesion?.modulos?.mesas !== false);
+        setReservasHabilitadas(
+          !!evento.detail.reservas &&
+            sesion?.modulos?.mesas !== false &&
+            sesion?.modulos?.reservas !== false,
+        );
       }
     };
     window.addEventListener('turno-mesas', cambiar);

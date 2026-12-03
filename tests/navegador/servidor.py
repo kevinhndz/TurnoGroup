@@ -68,7 +68,16 @@ def preparar():
             clave_concepto="para_llevar", nombre_visible="Para llevar"
         )
         pago = MetodosPago(clave_concepto="efectivo", nombre_visible="Efectivo")
-        db.add_all([servicio, pago])
+        db.add_all(
+            [
+                servicio,
+                pago,
+                MetodosPago(
+                    clave_concepto="transferencia", nombre_visible="Transferencia"
+                ),
+                MetodosPago(clave_concepto="tarjeta", nombre_visible="Tarjeta"),
+            ]
+        )
         db.flush()
         for numero in (1, 2):
             empresa = Empresas(

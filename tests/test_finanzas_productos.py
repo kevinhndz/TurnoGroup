@@ -1,5 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
+import pytest
 
 from backend.DisponibilidadProductos.tabla import DisponibilidadProductos
 from backend.MetodosPago.tabla import MetodosPago
@@ -31,11 +32,14 @@ def reporte(client, **extra):
     return respuesta.json()
 
 
-def test_productos_cobros_comparacion_y_ultima_venta(client, db, datos, operacion):
+@pytest.mark.parametrize("metodo_actual", ["tarjeta", "transferencia"])
+def test_productos_cobros_comparacion_y_ultima_venta(
+    client, db, datos, operacion, metodo_actual
+):
     cobrar(client, db, datos, operacion, "2026-10-20T12:00:00")
     actual = cobrar(client, db, datos, operacion, "2026-11-10T12:00:00")
     # Los metodos desactivados mantienen su historial sin requerir cambios al pedido.
-    tarjeta = db.query(MetodosPago).filter_by(clave_concepto="tarjeta").one()
+    tarjeta = db.query(MetodosPago).filter_by(clave_concepto=metodo_actual).one()
     actual.id_metodo_pago = tarjeta.id
     tarjeta.activo = False
     db.commit()
@@ -48,9 +52,10 @@ def test_productos_cobros_comparacion_y_ultima_venta(client, db, datos, operacio
     assert producto["ultima_venta"] == "2026-11-10"
     metodos = {m["clave"]: m for m in d["cobros_por_metodo"]}
     assert set(metodos) == {"efectivo", "tarjeta", "transferencia"}
-    assert Decimal(metodos["tarjeta"]["total"]) == 150
+    assert Decimal(metodos[metodo_actual]["total"]) == 150
     assert Decimal(metodos["efectivo"]["total_anterior"]) == 150
-    assert Decimal(metodos["transferencia"]["total"]) == 0
+    otro = "transferencia" if metodo_actual == "tarjeta" else "tarjeta"
+    assert Decimal(metodos[otro]["total"]) == 0
     assert sum(Decimal(m["total"]) for m in metodos.values()) == Decimal(
         d["total_cobrado"]
     )
@@ -194,3 +199,61 @@ def test_informe_pdf_reutiliza_productos_y_cobros_autorizados(
     assert respuesta.content.startswith(b"%PDF-")
     # El informe utiliza la misma consulta autorizada, comprobada en los reportes.
     assert len(respuesta.content) > 1000
+
+
+def test_pedidos_de_otra_empresa_no_alimentan_productos_ni_cobros(
+    client, db, datos, operacion
+):
+    cobrar(client, db, datos, operacion, "2026-11-10T12:00:00")
+    ajeno = cobrar(client, db, datos, operacion, "2026-11-15T12:00:00")
+    ajeno.id_empresa = datos["otra_empresa"]
+    ajeno.id_sucursal = datos["otra_sucursal"]
+    db.query(DetallesPedidos).filter_by(id_pedido=ajeno.id).one().id_producto = datos[
+        "otro_producto"
+    ]
+    db.commit()
+    for alcance in ("true", "false"):
+        d = reporte(client, solo_sucursal=alcance)
+        assert d["pedidos"] == 1
+        assert Decimal(d["total_cobrado"]) == 150
+        assert {p["id"] for p in d["productos"]} == {datos["producto"]}
+        assert sum(m["pedidos"] for m in d["cobros_por_metodo"]) == 1
+
+
+def test_consultas_no_crecen_por_cada_producto_del_catalogo(
+    client, db, datos, operacion
+):
+    from sqlalchemy import event
+
+    consultas = []
+
+    def contar(conexion, cursor, sentencia, parametros, contexto, varios):
+        if sentencia.lstrip().upper().startswith("SELECT"):
+            consultas.append(sentencia)
+
+    conexion = db.connection()
+    event.listen(conexion, "before_cursor_execute", contar)
+    try:
+        reporte(client)
+        iniciales = len(consultas)
+        productos = [
+            Productos(
+                id_empresa=datos["empresa"], nombre=f"Catalogo grande {i}", precio=10
+            )
+            for i in range(300)
+        ]
+        db.add_all(productos)
+        db.flush()
+        db.add_all(
+            [
+                DisponibilidadProductos(id_producto=p.id, id_sucursal=datos["sucursal"])
+                for p in productos
+            ]
+        )
+        db.commit()
+        consultas.clear()
+        d = reporte(client)
+        assert len(d["productos"]) == 301
+        assert len(consultas) <= iniciales
+    finally:
+        event.remove(conexion, "before_cursor_execute", contar)

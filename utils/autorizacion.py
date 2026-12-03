@@ -343,7 +343,12 @@ def autorizar_ruta(request: Request, db: Session = Depends(abrir_puerta_bd)):
         from backend.Suscripciones.repository import SuscripcionRepository
         from backend.Suscripciones.service import SuscripcionService
 
-        suscripcion = SuscripcionRepository.buscar_suscripcion(db, empresa)
+        anticipado = db.info.get("contexto_sesion_anticipado")
+        suscripcion = (
+            anticipado[5]
+            if anticipado and anticipado[0] == sesion.id
+            else SuscripcionRepository.buscar_suscripcion(db, empresa)
+        )
         if not SuscripcionService.vigente(suscripcion):
             raise HTTPException(
                 403,

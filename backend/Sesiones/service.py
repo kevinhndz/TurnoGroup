@@ -140,11 +140,19 @@ class SesionService:
 
         if not look_up:
             raise SolicitudError(401, "La sesion no esta vigente")
-        sesion, usuario = look_up
+        sesion, usuario, vinculo, empresa, sucursal, asignacion, suscripcion = look_up
 
         if sesion.fecha_revocacion or sesion.vencimiento <= ahora or not usuario.estado:
             raise SolicitudError(401, "La sesion no esta vigente")
 
+        db.info["contexto_sesion_anticipado"] = (
+            sesion.id,
+            vinculo,
+            empresa,
+            sucursal,
+            asignacion,
+            suscripcion,
+        )
         return sesion, usuario
 
     @staticmethod
@@ -224,16 +232,28 @@ class SesionService:
 
         if sesion.id_vinculo_laboral is None:
             return contexto
-        vinculo = repo.buscar_vinculo_autorizado(
-            db, usuario.id, sesion.id_vinculo_laboral
-        )
+        anticipado = db.info.get("contexto_sesion_anticipado")
+        if anticipado and anticipado[0] == sesion.id:
+            _, vinculo, empresa, sucursal, asignacion, _ = anticipado
+            if not empresa or empresa.estado not in ("En Prueba", "Activa"):
+                vinculo = None
+        else:
+            vinculo = repo.buscar_vinculo_autorizado(
+                db, usuario.id, sesion.id_vinculo_laboral
+            )
 
         if not vinculo or vinculo.rol not in ("Gerente", "Administrador", "Mesero"):
             raise SolicitudError(403, "El vinculo no esta autorizado")
         contexto.update(vinculo=vinculo, id_empresa=vinculo.id_empresa, rol=vinculo.rol)
 
         if sesion.id_sucursal is not None:
-            sucursal = repo.buscar_sucursal_autorizada(db, vinculo, sesion.id_sucursal)
+            if anticipado and anticipado[0] == sesion.id:
+                if vinculo.rol != "Gerente" and not asignacion:
+                    sucursal = None
+            else:
+                sucursal = repo.buscar_sucursal_autorizada(
+                    db, vinculo, sesion.id_sucursal
+                )
 
             if not sucursal:
                 raise SolicitudError(403, "La sucursal no esta autorizada")
@@ -270,6 +290,7 @@ class SesionService:
             raise SolicitudError(403, "Debes tener una sucursal asignada")
         sesion.id_vinculo_laboral = vinculo.id
         sesion.id_sucursal = sucursal.id if sucursal else None
+        db.info.pop("contexto_sesion_anticipado", None)
         token = SesionService.renovar_sesion_service(sesion, db)
 
         return token
@@ -283,10 +304,15 @@ class SesionService:
             if contexto["id_sucursal"]
             else None
         )
+        anticipado = db.info.get("contexto_sesion_anticipado")
         suscripcion = (
-            SuscripcionRepository.buscar_suscripcion(db, contexto["id_empresa"])
-            if contexto["id_empresa"]
-            else None
+            anticipado[5]
+            if anticipado and anticipado[0] == sesion.id
+            else (
+                SuscripcionRepository.buscar_suscripcion(db, contexto["id_empresa"])
+                if contexto["id_empresa"]
+                else None
+            )
         )
 
         return {

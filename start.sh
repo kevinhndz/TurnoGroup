@@ -20,5 +20,5 @@ try {
   exit 1
 fi
 
-echo "Ejecutando frontend en http://localhost:3000"
-exec npm run dev -- --port 3000
+echo "Ejecutando frontend solo en esta computadora: http://localhost:3000"
+exec npm run dev -- --hostname 127.0.0.1 --port 3000

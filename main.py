@@ -89,9 +89,12 @@ app.include_router(routerdisponibilidadproductos.router)
 
 @app.get("/salud")
 def salud(db: Session = Depends(abrir_puerta_bd)):
-    db.execute(text("SELECT 1"))
-    db.execute(text("SELECT correo_cliente FROM pedidos LIMIT 0"))
-    db.execute(text("SELECT id FROM encuestas LIMIT 0"))
+    db.execute(
+        text(
+            "SELECT p.correo_cliente, e.id "
+            "FROM pedidos AS p LEFT JOIN encuestas AS e ON FALSE LIMIT 0"
+        )
+    )
     return {
         "servicio": "disponible",
         "base_datos": "conectada",

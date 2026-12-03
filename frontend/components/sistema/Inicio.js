@@ -53,6 +53,9 @@ export default function Inicio() {
           'receipt',
         ],
         ['Pedidos', '/panel/pedidos', 'receipt'],
+        ...(puede(sesion, 'catalogo')
+          ? [['Disponibilidad', '/panel/disponibilidad', 'coffee']]
+          : []),
         ...(puede(sesion, 'reservas') && sesion.reservas_habilitadas
           ? [['Reservas', '/panel/reservas', 'table']]
           : []),

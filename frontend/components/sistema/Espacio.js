@@ -179,7 +179,7 @@ function Interior({ children }) {
                   ['Categorías', '/panel/categorias'],
                 ]
               : []),
-            ...(gerente || sesion.rol_empresa === 'Administrador'
+            ...(puede(sesion, 'catalogo')
               ? [['Disponibilidad por local', '/panel/disponibilidad']]
               : []),
           ],

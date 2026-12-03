@@ -246,6 +246,74 @@ def crear_informe(datos, negocio, sucursales, gerente, solo_sucursal, id_sucursa
             )
             y -= 13
 
+    y -= 16
+    y = seccion("Cobros por metodo de pago", y)
+    for indice, item in enumerate(datos["cobros_por_metodo"]):
+        y = fila(
+            (
+                item["nombre"],
+                f"{item['pedidos']} pedidos",
+                _dinero(item["total"], moneda),
+            ),
+            y,
+            indice % 2 == 0,
+        )
+    y -= 16
+    y = seccion("Productos mas vendidos por unidades (hasta 20)", y)
+    vendidos = [p for p in datos["productos"] if p["unidades"] > 0]
+    for indice, item in enumerate(vendidos[:20]):
+        y = fila(
+            (
+                item["nombre"],
+                f"{item['unidades']} unidades",
+                _dinero(item["ventas"], moneda),
+            ),
+            y,
+            indice % 2 == 0,
+        )
+    if not vendidos:
+        _texto(
+            pdf, "Sin productos vendidos en el periodo.", margen + 10, y, 9, SECUNDARIO
+        )
+        y -= 26
+    sin_ventas = [p for p in datos["productos"] if p["unidades"] == 0]
+    y -= 16
+    y = seccion(f"Productos sin ventas: {len(sin_ventas)} (hasta 20)", y)
+    for indice, item in enumerate(sin_ventas[:20]):
+        y = fila(
+            (
+                item["nombre"],
+                "Ultima venta",
+                item["ultima_venta"] or "Sin ventas registradas",
+            ),
+            y,
+            indice % 2 == 0,
+        )
+    if not sin_ventas:
+        _texto(
+            pdf,
+            "No hay productos sin ventas en el alcance consultado.",
+            margen + 10,
+            y,
+            9,
+            SECUNDARIO,
+        )
+        y -= 26
+    y -= 16
+    y = seccion("Alcance de las cifras", y)
+    for texto in (
+        f"Comparacion: {datos['comparacion']['desde']} al {datos['comparacion']['hasta']}.",
+        "Se excluyen pedidos cancelados y pendientes de pago.",
+        "Los ingresos no equivalen a utilidad: no se descuentan costos.",
+        "Los importes por producto incluyen descuentos e impuestos distribuidos.",
+        "Sin ventas no demuestra falta de demanda ni disponibilidad historica.",
+        "Las transferencias registradas no implican verificacion bancaria.",
+    ):
+        if y < 75:
+            y = nueva_pagina()
+        _texto(pdf, texto, margen + 10, y, 9, SECUNDARIO)
+        y -= 20
+
     pdf.save()
     salida.seek(0)
     return salida

@@ -8,7 +8,7 @@ async function api(context, ruta, method = 'GET', data) {
   });
 }
 for (const [nombre, viewport] of [
-  ['computadora', { width: 1440, height: 1000 }],
+  ['computadora', { width: 1440, height: 720 }],
   ['tablet', { width: 820, height: 1180 }],
   ['celular', { width: 390, height: 844 }],
 ]) {
@@ -104,8 +104,16 @@ for (const [nombre, viewport] of [
       const cobros = page.getByRole('region', { name: 'Cobros por método de pago' });
       await expect(cobros).not.toContainText('Anterior:');
       await expect(page.locator('input[type="date"]')).toHaveCount(0);
+      if (nombre === 'computadora')
+        await page.getByRole('button', { name: 'Color vino', exact: true }).click();
       await cobros.getByRole('button', { name: 'Elegir fecha de cobros' }).click();
       let calendario = page.getByRole('dialog', { name: 'Calendario de cobros' });
+      const acciones = await calendario
+        .getByRole('button', { name: 'Aplicar fechas' })
+        .boundingBox();
+      expect(acciones.y + acciones.height).toBeLessThanOrEqual(
+        page.viewportSize().height,
+      );
       await calendario.getByLabel('Mes del calendario').selectOption('2');
       await calendario.getByLabel('Año del calendario').selectOption('2024');
       await calendario

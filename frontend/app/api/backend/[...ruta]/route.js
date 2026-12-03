@@ -6,6 +6,7 @@ export const runtime = 'nodejs';
 
 const colecciones = new Set([
   'bitacora',
+  'operacion',
   'usuarios',
   'pedidos',
   'reservas',

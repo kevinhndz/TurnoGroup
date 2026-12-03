@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { usarSesion } from './Sesion';
 import { useDatos } from './Datos';
-import { Campo, Mensaje, Modal, Vacio } from './Controles';
+import { Mensaje, Modal, Vacio } from './Controles';
 import VistaPreviaFinanzas from './VistaPreviaFinanzas';
 import ReportesFinanzas from './ReportesFinanzas';
 import { api, dinero } from '../../lib/api';
@@ -125,25 +125,6 @@ export default function Finanzas() {
             <option value="false">Toda la empresa</option>
           </select>
         </label>
-        <details className="tg-finance-dates">
-          <summary>Elegir otras fechas</summary>
-          <form
-            key={`${d?.desde}:${d?.hasta}`}
-            onSubmit={(event) => {
-              event.preventDefault();
-              const f = new FormData(event.currentTarget);
-              setRango({ desde: f.get('desde'), hasta: f.get('hasta') });
-            }}
-          >
-            <Campo label="Primera fecha">
-              <input name="desde" type="date" required defaultValue={d?.desde} />
-            </Campo>
-            <Campo label="Última fecha">
-              <input name="hasta" type="date" required defaultValue={d?.hasta} />
-            </Campo>
-            <button className="tg-button tg-primary">Ver cobros de estas fechas</button>
-          </form>
-        </details>
       </div>
       <Mensaje error={datos.error} />
       {informe && (
@@ -375,7 +356,11 @@ export default function Finanzas() {
                 </div>
               </section>
             </div>
-            <ReportesFinanzas key={`${d.desde}:${d.hasta}:${soloSucursal}`} datos={d} />
+            <ReportesFinanzas
+              key={`${d.desde}:${d.hasta}:${soloSucursal}`}
+              datos={d}
+              onFechas={setRango}
+            />
             <details className="tg-finance-card tg-finance-table">
               <summary>Ver desglose diario del periodo</summary>
               <div className="tg-table-scroll">

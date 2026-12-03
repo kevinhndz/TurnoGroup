@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { dinero } from '../../lib/api';
+import CalendarioFinanzas from './CalendarioFinanzas';
 
-export default function ReportesFinanzas({ datos: d }) {
+export default function ReportesFinanzas({ datos: d, onFechas }) {
   const [vista, setVista] = useState('vendidos');
   const [orden, setOrden] = useState('unidades');
   const [busqueda, setBusqueda] = useState('');
@@ -27,10 +28,17 @@ export default function ReportesFinanzas({ datos: d }) {
       <section className="tg-finance-card" aria-labelledby="finanzas-cobros">
         <header>
           <h2 id="finanzas-cobros">Cobros por método de pago</h2>
+          <CalendarioFinanzas
+            desde={d.desde}
+            hasta={d.hasta}
+            zona={d.zona_horaria}
+            aplicar={onFechas}
+          />
         </header>
         <p className="tg-muted">
-          Comparación con {d.comparacion?.desde} al {d.comparacion?.hasta}, un período de
-          igual duración.
+          {d.desde === d.hasta
+            ? `Cobros del ${d.desde}`
+            : `Cobros del ${d.desde} al ${d.hasta}`}
         </p>
         <div className="tg-finance-payment-grid">
           {(d.cobros_por_metodo || []).map((metodo) => (
@@ -38,10 +46,6 @@ export default function ReportesFinanzas({ datos: d }) {
               <h3>{metodo.nombre}</h3>
               <strong>{dinero(metodo.total, d.moneda)}</strong>
               <p>{metodo.pedidos} pedidos cobrados</p>
-              <small>
-                Anterior: {dinero(metodo.total_anterior, d.moneda)} ·{' '}
-                {metodo.pedidos_anteriores} pedidos
-              </small>
             </article>
           ))}
         </div>

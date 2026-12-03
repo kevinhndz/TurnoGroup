@@ -212,13 +212,10 @@ class FinanzasService:
             )
         respuesta["series"] = elementos
         categorias = defaultdict(lambda: {"ventas": Decimal("0"), "unidades": 0})
-        actuales = FinanzasService.productos_vendidos(
-            filas, repo.detalles_ventas(db, empresa, inicio, fin, sucursal), categorias
-        )
-        anteriores = FinanzasService.productos_vendidos(
-            previas,
-            repo.detalles_ventas(db, empresa, previo_inicio, previo_fin, sucursal),
-        )
+        # Ambos periodos son contiguos: leo sus detalles una sola vez.
+        detalles = repo.detalles_ventas(db, empresa, previo_inicio, fin, sucursal)
+        actuales = FinanzasService.productos_vendidos(filas, detalles, categorias)
+        anteriores = FinanzasService.productos_vendidos(previas, detalles)
         productos = []
         for producto, ultima in repo.productos_reporte(db, empresa, fin, sucursal):
             actual = actuales.get(producto.id, {"ventas": Decimal("0"), "unidades": 0})

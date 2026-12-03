@@ -1,3 +1,4 @@
+from core.capacidades import puede
 import hashlib
 import json as codificar
 from decimal import Decimal
@@ -16,6 +17,7 @@ class PedidoService:
     def respuesta(db, pedido, detalle=True):
         campos = [
             "id",
+            "venta_rapida",
             "id_usuario",
             "id_tipo_servicio",
             "id_metodo_pago",
@@ -87,9 +89,30 @@ class PedidoService:
             "El metodo de pago no esta habilitado en esta sucursal",
         )
 
+        if json.venta_rapida:
+            exigir(
+                contexto.get("venta_rapida", False),
+                "La venta rapida no esta habilitada",
+                403,
+            )
+            exigir(
+                json.id_mesa is None and servicio[1] != "domicilio",
+                "La venta rapida es solo para mostrador o para llevar",
+            )
+        else:
+            exigir(
+                bool(json.cliente and json.telefono),
+                "Indica nombre y telefono del cliente",
+            )
+        if json.id_mesa is not None:
+            exigir(
+                contexto.get("modulos", {}).get("mesas", True),
+                "Las mesas estan deshabilitadas",
+                403,
+            )
         if servicio[1] == "domicilio":
             exigir(
-                bool(json.cliente and json.direccion),
+                bool(json.cliente and json.telefono and json.direccion),
                 "Domicilio requiere nombre y direccion del cliente",
             )
 
@@ -272,6 +295,7 @@ class PedidoService:
     @staticmethod
     def aplicar_cobro(pedido, id_metodo, db, contexto):
         empresa, sucursal = alcance(contexto)
+        exigir(puede(contexto, "cobrar"), "No tienes permiso para cobrar", 403)
         exigir(
             repo.pago(db, sucursal, id_metodo) is not None,
             "El metodo de pago no esta habilitado",
@@ -441,8 +465,11 @@ class PedidoService:
                     "id_tipo_servicio": tipo_actual.id,
                     "nombre_visible": tipo_actual.nombre_visible,
                     "clave_concepto": tipo_actual.clave_concepto,
-                    "mesas_habilitadas": servicio_actual.mesas_habilitadas,
-                    "reservas_habilitadas": servicio_actual.reservas_habilitadas,
+                    "mesas_habilitadas": servicio_actual.mesas_habilitadas
+                    and contexto.get("modulos", {}).get("mesas", True),
+                    "reservas_habilitadas": servicio_actual.reservas_habilitadas
+                    and contexto.get("modulos", {}).get("reservas", True)
+                    and contexto.get("modulos", {}).get("mesas", True),
                 }
             )
         elementos_5 = []

@@ -4864,3 +4864,39 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
     grid-template-columns: 1fr;
   }
 }
+
+.tg-finance-reports {
+  display: grid;
+  gap: 20px;
+  margin-top: 20px;
+}
+.tg-finance-payment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+}
+.tg-finance-payment {
+  padding: 16px;
+  border: 1px solid var(--tg-border, #e5d8d1);
+  border-radius: 12px;
+}
+.tg-finance-payment > strong {
+  display: block;
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+.tg-finance-report-controls,
+.tg-finance-report-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.tg-finance-report-controls .tg-field {
+  flex: 1 1 200px;
+}
+.tg-finance-report-controls .tg-finance-segment {
+  flex-wrap: wrap;
+}

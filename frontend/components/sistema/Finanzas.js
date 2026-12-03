@@ -6,6 +6,7 @@ import { usarSesion } from './Sesion';
 import { useDatos } from './Datos';
 import { Campo, Mensaje, Modal, Vacio } from './Controles';
 import VistaPreviaFinanzas from './VistaPreviaFinanzas';
+import ReportesFinanzas from './ReportesFinanzas';
 import { api, dinero } from '../../lib/api';
 import { etiquetaSucursal } from '../../lib/sucursales';
 import {
@@ -77,7 +78,7 @@ export default function Finanzas() {
         <div>
           <span className="tg-eyebrow">EL PULSO DE TU NEGOCIO</span>
           <h1>Finanzas</h1>
-          <p>Cobros registrados, categorías y resultados de tus sucursales.</p>
+          <p>Productos, métodos de cobro y resultados de tus sucursales.</p>
         </div>
         <button
           className="tg-button tg-secondary"
@@ -374,6 +375,7 @@ export default function Finanzas() {
                 </div>
               </section>
             </div>
+            <ReportesFinanzas key={`${d.desde}:${d.hasta}:${soloSucursal}`} datos={d} />
             <details className="tg-finance-card tg-finance-table">
               <summary>Ver desglose diario del periodo</summary>
               <div className="tg-table-scroll">

@@ -12,7 +12,13 @@ npm ci
 npm run dev
 ```
 
-Abre http://localhost:3000.
+Abre http://localhost:3000. Para usar el sistema con el backend encendido,
+ejecuta `./start.sh` desde la raiz del proyecto: compila primero y sirve la
+version optimizada, sin compilar cada pagina durante la navegacion.
+Usa `./start.sh --dev` cuando necesites recarga automatica al editar codigo;
+ese modo muestra el indicador de Next.js y puede tardar al abrir nuevas rutas.
+El modo compilado local permite HTTP solo con origen y backend de loopback;
+la configuracion publica conserva los requisitos de HTTPS y proxy seguro.
 
 ## Comandos
 

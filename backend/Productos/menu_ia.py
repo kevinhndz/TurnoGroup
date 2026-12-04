@@ -3,6 +3,8 @@
 import base64
 import binascii
 import json
+import logging
+from time import monotonic, sleep
 from io import BytesIO
 import warnings
 
@@ -81,7 +83,9 @@ def transcribir_audio(contenido, mime_type):
 
     clave = revision.GEMINI_API_KEY.get_secret_value()
     if not clave:
-        raise SolicitudError(503, "El dictado aun no esta configurado en el servidor")
+        raise SolicitudError(
+            503, "Falta GEMINI_API_KEY en el archivo de entorno del backend activo"
+        )
     cuerpo = {
         "contents": [
             {
@@ -190,16 +194,31 @@ def extraer_menu(solicitud, moneda, categorias_existentes=()):
             "responseJsonSchema": esquema_proveedor(),
         },
     }
+    inicio = monotonic()
     try:
-        respuesta = requests.post(
-            "https://generativelanguage.googleapis.com/v1beta/models/"
-            + revision.GEMINI_MODELO_CATALOGO
-            + ":generateContent",
-            headers={"x-goog-api-key": clave},
-            json=cuerpo,
-            timeout=(5, 30),
-            allow_redirects=False,
-        )
+        for intento in range(2):
+            restante = 30 - (monotonic() - inicio)
+            if restante <= 5:
+                raise requests.Timeout()
+            respuesta = requests.post(
+                "https://generativelanguage.googleapis.com/v1beta/models/"
+                + revision.GEMINI_MODELO_CATALOGO
+                + ":generateContent",
+                headers={"x-goog-api-key": clave},
+                json=cuerpo,
+                timeout=(5, restante - 5),
+                allow_redirects=False,
+            )
+            if respuesta.status_code != 200:
+                logging.getLogger("turnogroup.seguridad").warning(
+                    "Gemini catalogo: estado_http=%s intento=%s",
+                    respuesta.status_code,
+                    intento + 1,
+                )
+            # Solo repito rechazos temporales; nunca cuota, permisos o contenido.
+            if respuesta.status_code not in (500, 502, 503, 504) or intento == 1:
+                break
+            sleep(1)
     except requests.Timeout:
         raise SolicitudError(
             504, "La lectura del menu tardo demasiado. Intenta otra vez."
@@ -226,7 +245,8 @@ def extraer_menu(solicitud, moneda, categorias_existentes=()):
         )
     if respuesta.status_code != 200:
         raise SolicitudError(
-            503, "El lector de menus no esta disponible. Intenta mas tarde."
+            503,
+            "Gemini no pudo preparar el catalogo. Conserva el texto e intenta nuevamente en unos segundos.",
         )
     try:
         datos = respuesta.json()

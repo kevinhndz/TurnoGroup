@@ -243,7 +243,9 @@ def proveedor(monkeypatch):
             raise estado["error"]
 
         class Respuesta:
-            status_code = estado["codigo"]
+            status_code = (
+                estado["codigos"].pop(0) if "codigos" in estado else estado["codigo"]
+            )
 
             def json(self):
                 return estado["datos"]
@@ -344,3 +346,76 @@ def test_sin_clave_informa_configuracion_pendiente(client, monkeypatch):
     respuesta = client.post(RUTA + "preparar", json={"texto": "Cafe"})
     assert respuesta.status_code == 503
     assert "no esta configurada" in respuesta.json()["detail"]
+
+
+def test_dictado_envia_audio_y_devuelve_texto(client, proveedor):
+    import base64
+
+    audio = base64.b64encode(b"OggS" + b"audio-de-prueba").decode()
+    proveedor["datos"]["candidates"][0]["content"]["parts"] = [
+        {"text": "Cafe a quince lempiras y pan a diez."}
+    ]
+    respuesta = client.post(
+        RUTA + "dictar", json={"audio": audio, "mime_type": "audio/ogg"}
+    )
+    assert respuesta.status_code == 200
+    assert respuesta.json()["texto"] == "Cafe a quince lempiras y pan a diez."
+    _, opciones = proveedor["llamadas"][0]
+    assert opciones["json"]["contents"][0]["parts"][1]["inlineData"] == {
+        "mimeType": "audio/ogg",
+        "data": audio,
+    }
+    assert opciones["headers"]["x-goog-api-key"] == "clave-ficticia-no-real"
+
+
+def test_dictado_sin_clave_indica_el_entorno_activo(client, monkeypatch):
+    import base64
+
+    monkeypatch.setattr(revision, "GEMINI_API_KEY", SecretStr(""))
+    audio = base64.b64encode(b"OggS" + b"audio-de-prueba").decode()
+    respuesta = client.post(
+        RUTA + "dictar", json={"audio": audio, "mime_type": "audio/ogg"}
+    )
+    assert respuesta.status_code == 503
+    assert "GEMINI_API_KEY" in respuesta.json()["detail"]
+
+
+@pytest.mark.parametrize("codigo", [500, 502, 503, 504])
+def test_preparar_recupera_rechazo_temporal_sin_guardar(
+    client, db, proveedor, monkeypatch, codigo
+):
+    monkeypatch.setattr(menu_ia, "sleep", lambda segundos: None)
+    proveedor["codigos"] = [codigo, 200]
+    respuesta = client.post(RUTA + "preparar", json={"texto": "Cafe a 15"})
+    assert respuesta.status_code == 200
+    assert respuesta.json()["productos"][0]["nombre"] == "Cafe"
+    assert len(proveedor["llamadas"]) == 2
+    assert db.query(Productos).filter_by(nombre="Cafe").count() == 0
+
+
+def test_preparar_limita_reintentos_y_conserva_error_claro(
+    client, proveedor, monkeypatch
+):
+    monkeypatch.setattr(menu_ia, "sleep", lambda segundos: None)
+    proveedor["codigo"] = 503
+    respuesta = client.post(RUTA + "preparar", json={"texto": "Cafe a 15"})
+    assert respuesta.status_code == 503
+    assert "Gemini" in respuesta.json()["detail"]
+    assert len(proveedor["llamadas"]) == 2
+
+
+@pytest.mark.parametrize("codigo", [400, 401, 403, 404, 429])
+def test_preparar_no_reintenta_cuota_permisos_o_solicitud(client, proveedor, codigo):
+    proveedor["codigo"] = codigo
+    client.post(RUTA + "preparar", json={"texto": "Cafe a 15"})
+    assert len(proveedor["llamadas"]) == 1
+
+
+def test_preparar_no_reintenta_si_agota_presupuesto(client, proveedor, monkeypatch):
+    tiempos = iter([0, 0, 30])
+    monkeypatch.setattr(menu_ia, "monotonic", lambda: next(tiempos))
+    monkeypatch.setattr(menu_ia, "sleep", lambda segundos: None)
+    proveedor["codigo"] = 503
+    respuesta = client.post(RUTA + "preparar", json={"texto": "Cafe a 15"})
+    assert respuesta.status_code == 504
+    assert len(proveedor["llamadas"]) == 1

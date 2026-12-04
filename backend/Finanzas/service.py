@@ -212,47 +212,63 @@ class FinanzasService:
             )
         respuesta["series"] = elementos
         categorias = defaultdict(lambda: {"ventas": Decimal("0"), "unidades": 0})
-        detalles = defaultdict(list)
-
-        for item, categoria in repo.detalles_ventas(db, empresa, inicio, fin, sucursal):
-            detalles[item.id_pedido].append((item, categoria or "Sin categoría"))
-
-        for pedido in filas:
-            lineas = detalles[pedido.id]
-            total_calculado_4 = Decimal("0")
-
-            for item_actual_3, __actual in lineas:
-                total_calculado_4 += (
-                    item_actual_3.precio_unitario * item_actual_3.cantidad
-                )
-            base = total_calculado_4
-            exactos = []
-
-            for item_actual_5, __actual_2 in lineas:
-                exactos.append(
-                    pedido.total
-                    * item_actual_5.precio_unitario
-                    * item_actual_5.cantidad
-                    / base
-                    if base
-                    else Decimal("0")
-                )
-            importes = []
-
-            for valor_actual in exactos:
-                importes.append(
-                    valor_actual.quantize(Decimal("0.01"), rounding=ROUND_DOWN)
-                )
-            centavos = int((pedido.total - sum(importes, Decimal("0"))) * 100)
-
-            for indice in sorted(
-                range(len(lineas)), key=lambda i: exactos[i] - importes[i], reverse=True
-            )[: max(0, centavos)]:
-                importes[indice] += Decimal("0.01")
-
-            for (item, categoria), importe in zip(lineas, importes):
-                categorias[categoria]["ventas"] += importe
-                categorias[categoria]["unidades"] += item.cantidad
+        # Ambos periodos son contiguos: leo sus detalles una sola vez.
+        detalles = repo.detalles_ventas(db, empresa, previo_inicio, fin, sucursal)
+        actuales = FinanzasService.productos_vendidos(filas, detalles, categorias)
+        anteriores = FinanzasService.productos_vendidos(previas, detalles)
+        productos = []
+        for producto, ultima in repo.productos_reporte(db, empresa, fin, sucursal):
+            actual = actuales.get(producto.id, {"ventas": Decimal("0"), "unidades": 0})
+            previo = anteriores.get(
+                producto.id, {"ventas": Decimal("0"), "unidades": 0}
+            )
+            productos.append(
+                {
+                    "id": producto.id,
+                    "nombre": producto.nombre,
+                    "activo": producto.disponible,
+                    "unidades": actual["unidades"],
+                    "ventas": str(actual["ventas"]),
+                    "unidades_anteriores": previo["unidades"],
+                    "ventas_anteriores": str(previo["ventas"]),
+                    "ultima_venta": (
+                        ultima.replace(tzinfo=timezone.utc)
+                        .astimezone(zona)
+                        .date()
+                        .isoformat()
+                        if ultima
+                        else None
+                    ),
+                }
+            )
+        productos.sort(key=lambda p: (-p["unidades"], -Decimal(p["ventas"]), p["id"]))
+        metodos = repo.metodos_pago(db)
+        cobros = []
+        for metodo in sorted(metodos, key=lambda m: m.clave_concepto):
+            actuales_metodo = [p for p in filas if p.id_metodo_pago == metodo.id]
+            previos_metodo = [p for p in previas if p.id_metodo_pago == metodo.id]
+            cobros.append(
+                {
+                    "clave": metodo.clave_concepto,
+                    "nombre": metodo.nombre_visible,
+                    "pedidos": len(actuales_metodo),
+                    "total": str(sum((p.total for p in actuales_metodo), Decimal("0"))),
+                    "pedidos_anteriores": len(previos_metodo),
+                    "total_anterior": str(
+                        sum((p.total for p in previos_metodo), Decimal("0"))
+                    ),
+                }
+            )
+        respuesta.update(
+            {
+                "productos": productos,
+                "cobros_por_metodo": cobros,
+                "comparacion": {
+                    "desde": desde - timedelta(days=duracion),
+                    "hasta": desde - timedelta(days=1),
+                },
+            }
+        )
         horas = {"actual": [0] * 24, "anterior": [0] * 24}
 
         for clave, pedidos in (("actual", filas), ("anterior", previas)):
@@ -334,3 +350,41 @@ class FinanzasService:
         )
 
         return respuesta
+
+    @staticmethod
+    def productos_vendidos(pedidos, detalles, categorias=None):
+        """Distribuyo el total cobrado conservando descuentos, impuestos y centavos."""
+        por_pedido = defaultdict(list)
+        for item, categoria in detalles:
+            por_pedido[item.id_pedido].append((item, categoria or "Sin categoría"))
+        productos = defaultdict(lambda: {"ventas": Decimal("0"), "unidades": 0})
+        for pedido in pedidos:
+            lineas = por_pedido[pedido.id]
+            base = sum(
+                (item.precio_unitario * item.cantidad for item, _ in lineas),
+                Decimal("0"),
+            )
+            exactos = [
+                (
+                    pedido.total * item.precio_unitario * item.cantidad / base
+                    if base
+                    else Decimal("0")
+                )
+                for item, _ in lineas
+            ]
+            importes = [
+                valor.quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+                for valor in exactos
+            ]
+            centavos = int((pedido.total - sum(importes, Decimal("0"))) * 100)
+            for indice in sorted(
+                range(len(lineas)), key=lambda i: exactos[i] - importes[i], reverse=True
+            )[: max(0, centavos)]:
+                importes[indice] += Decimal("0.01")
+            for (item, categoria), importe in zip(lineas, importes):
+                productos[item.id_producto]["ventas"] += importe
+                productos[item.id_producto]["unidades"] += item.cantidad
+                if categorias is not None:
+                    categorias[categoria]["ventas"] += importe
+                    categorias[categoria]["unidades"] += item.cantidad
+        return productos

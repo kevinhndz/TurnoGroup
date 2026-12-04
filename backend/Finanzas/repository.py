@@ -1,6 +1,8 @@
-from sqlalchemy import and_, case, func
+from sqlalchemy import and_, case, func, or_
 
 from backend.Categorias.tabla import Categorias
+from backend.DisponibilidadProductos.tabla import DisponibilidadProductos
+from backend.MetodosPago.tabla import MetodosPago
 from backend.Empresas.tabla import Empresas
 from backend.Pedidos.tabla import DetallesPedidos, Pedidos
 from backend.Productos.tabla import Productos
@@ -83,3 +85,45 @@ class FinanzasRepository:
             consulta = consulta.filter(Pedidos.id_sucursal == id_sucursal)
 
         return consulta.order_by(Pedidos.fecha_pago).all()
+
+    @staticmethod
+    def metodos_pago(db):
+        # Incluyo metodos desactivados porque sus cobros siguen siendo historicos.
+        return db.query(MetodosPago).all()
+
+    @staticmethod
+    def productos_reporte(db, id_empresa, fin, id_sucursal):
+        ventas = (
+            db.query(
+                DetallesPedidos.id_producto.label("id_producto"),
+                func.max(Pedidos.fecha_pago).label("ultima_venta"),
+            )
+            .join(Pedidos, Pedidos.id == DetallesPedidos.id_pedido)
+            .filter(
+                Pedidos.id_empresa == id_empresa,
+                Pedidos.fecha_pago < fin,
+                Pedidos.estado != "Cancelado",
+            )
+        )
+        if id_sucursal:
+            ventas = ventas.filter(Pedidos.id_sucursal == id_sucursal)
+        ultimas = ventas.group_by(DetallesPedidos.id_producto).subquery()
+        consulta = (
+            db.query(Productos, ultimas.c.ultima_venta)
+            .outerjoin(ultimas, ultimas.c.id_producto == Productos.id)
+            .filter(Productos.id_empresa == id_empresa)
+        )
+        if id_sucursal:
+            asignado = (
+                db.query(DisponibilidadProductos.id_producto)
+                .filter(
+                    DisponibilidadProductos.id_producto == Productos.id,
+                    DisponibilidadProductos.id_sucursal == id_sucursal,
+                )
+                .exists()
+            )
+            # Tambien conservo productos que se vendieron aqui aunque ya no se ofrezcan.
+            consulta = consulta.filter(
+                or_(asignado, ultimas.c.ultima_venta.is_not(None))
+            )
+        return consulta.order_by(Productos.nombre, Productos.id).all()

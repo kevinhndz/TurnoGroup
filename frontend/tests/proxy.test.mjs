@@ -58,6 +58,49 @@ test('el proxy exige su secreto para el dominio HTTPS', async () => {
   assert.equal((await POST(solicitud(), parametros)).status, 503);
 });
 
+test('el servidor compilado local acepta solo origen y backend de loopback', async () => {
+  const nombres = [
+    'NODE_ENV',
+    'PUBLIC_ORIGIN',
+    'BACKEND_URL',
+    'TURNO_LOCAL',
+    'TRUST_REVERSE_PROXY',
+  ];
+  const previos = Object.fromEntries(
+    nombres.map((nombre) => [nombre, process.env[nombre]]),
+  );
+  const anterior = globalThis.fetch;
+  let llamadas = 0;
+  globalThis.fetch = async () => {
+    llamadas += 1;
+    return Response.json({ bien: true });
+  };
+  try {
+    process.env.NODE_ENV = 'production';
+    process.env.PUBLIC_ORIGIN = 'http://localhost:3000';
+    process.env.BACKEND_URL = 'http://127.0.0.1:8000';
+    process.env.TRUST_REVERSE_PROXY = 'false';
+    const local = () =>
+      solicitud({ host: 'localhost:3000', origin: 'http://localhost:3000' });
+    delete process.env.TURNO_LOCAL;
+    assert.equal((await POST(local(), parametros)).status, 503);
+    process.env.TURNO_LOCAL = 'true';
+    assert.equal((await POST(local(), parametros)).status, 200);
+    process.env.BACKEND_URL = 'http://api.example';
+    assert.equal((await POST(local(), parametros)).status, 503);
+    process.env.BACKEND_URL = 'http://127.0.0.1:8000';
+    process.env.PUBLIC_ORIGIN = 'http://turnos.example';
+    assert.equal((await POST(solicitud(), parametros)).status, 503);
+    assert.equal(llamadas, 1);
+  } finally {
+    globalThis.fetch = anterior;
+    for (const [nombre, valor] of Object.entries(previos)) {
+      if (valor === undefined) delete process.env[nombre];
+      else process.env[nombre] = valor;
+    }
+  }
+});
+
 test('limita bytes antes de terminar de leer una solicitud', async () => {
   const { leerCuerpo } = await import('../app/api/backend/[...ruta]/route.js');
   const request = new Request('http://interno', { method: 'POST', body: 'ááá' });

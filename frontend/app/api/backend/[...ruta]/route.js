@@ -80,9 +80,23 @@ async function comunicar(request, { params }) {
   } catch {
     return Response.json({ detail: 'Falta configurar PUBLIC_ORIGIN' }, { status: 503 });
   }
+  // El arranque local compilado sigue usando HTTP, limitado a ambos extremos locales.
+  const locales = new Set(['localhost', '127.0.0.1', '[::1]']);
+  let backendLocal = false;
+  try {
+    const backend = new URL(process.env.BACKEND_URL);
+    backendLocal = backend.protocol === 'http:' && locales.has(backend.hostname);
+  } catch {}
+  const modoLocal =
+    process.env.TURNO_LOCAL === 'true' &&
+    destinoPublico.protocol === 'http:' &&
+    locales.has(destinoPublico.hostname) &&
+    backendLocal;
   if (
     origenPublico !== destinoPublico.origin ||
-    (process.env.NODE_ENV === 'production' && destinoPublico.protocol !== 'https:') ||
+    (process.env.NODE_ENV === 'production' &&
+      destinoPublico.protocol !== 'https:' &&
+      !modoLocal) ||
     (destinoPublico.protocol === 'https:' && !process.env.BACKEND_PROXY_SECRET)
   ) {
     return Response.json({ detail: 'Falta configurar el proxy seguro' }, { status: 503 });
@@ -163,7 +177,7 @@ async function comunicar(request, { params }) {
       if (!isIP(ip))
         return Response.json({ detail: 'IP del proxy invalida' }, { status: 400 });
       headers.set('X-TurnoGroup-Client-IP', ip);
-    } else if (process.env.NODE_ENV === 'production') {
+    } else if (process.env.NODE_ENV === 'production' && !modoLocal) {
       return Response.json(
         { detail: 'Falta configurar el proxy de entrada' },
         { status: 503 },

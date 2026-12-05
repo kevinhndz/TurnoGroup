@@ -20,4 +20,8 @@ PY
 # Fijo la configuración dedicada; esta API no comparte el puerto 8000 normal.
 export TURNO_ENV="loadtests/.env.loadtest"
 export AUDITORIA_ARCHIVO="loadtests/.auditoria.log"
-exec ./venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 18033
+export TURNO_LOADTEST_POOL_ENABLED=1
+export TURNO_LOADTEST_POOL_SIZE=8
+export TURNO_LOADTEST_MAX_OVERFLOW=12
+export PYTHONPATH="$RAIZ/loadtests${PYTHONPATH:+:$PYTHONPATH}"
+exec ./venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 18033 --workers 4

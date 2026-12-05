@@ -67,10 +67,14 @@ for port in (18033, 8089):
             raise SystemExit(f"El puerto {port} ya esta ocupado; no inicie otro servicio.")
 PY
 
-# Arranco la API aislada con cuatro workers, como en la prueba comparativa previa.
-# Su pool por proceso permite hasta 60 conexiones; la DB de carga admite 100.
+# Arranco la API aislada con cuatro workers y un pool maximo de 20 por worker.
+# La barrera previa verifica que esas 80 conexiones caben en la DB de carga.
 export TURNO_ENV="loadtests/.env.loadtest"
 export AUDITORIA_ARCHIVO="loadtests/.auditoria.log"
+export TURNO_LOADTEST_POOL_ENABLED=1
+export TURNO_LOADTEST_POOL_SIZE=8
+export TURNO_LOADTEST_MAX_OVERFLOW=12
+export PYTHONPATH="$RAIZ/loadtests${PYTHONPATH:+:$PYTHONPATH}"
 ./venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 18033 --workers 4 \
   >"$API_LOG" 2>&1 &
 API_PID=$!

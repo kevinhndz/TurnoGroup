@@ -41,7 +41,7 @@ Desde la raíz del proyecto ejecuta:
 ./loadtests/iniciar_locust.sh
 ```
 
-El comando inicia el PostgreSQL separado de pruebas si está apagado, confirma que la base real es `turno_loadtest` en `127.0.0.1:55433`, levanta la API con cuatro workers solo en `127.0.0.1:18033` y abre Locust solo en localhost. El pool predeterminado permite hasta 60 conexiones entre los cuatro procesos; la base de pruebas tiene un límite de 100. Si algún puerto está ocupado, se detiene sin reemplazar ese servicio. No utiliza ni modifica los `.env` normales.
+El comando inicia el PostgreSQL separado de pruebas si está apagado, confirma que la base real es `turno_loadtest` en `127.0.0.1:55433`, levanta la API con cuatro workers solo en `127.0.0.1:18033` y abre Locust solo en localhost. Para esta prueba, el pool aislado queda en `pool_size=8` y `max_overflow=12` por worker: un máximo de 80 conexiones. El chequeo lee el límite real de PostgreSQL y aborta si 80 conexiones más las conexiones existentes no caben. Si algún puerto está ocupado, se detiene sin reemplazar ese servicio. No utiliza ni modifica los `.env` normales.
 
 Abre en el navegador:
 
@@ -58,6 +58,16 @@ En la pantalla inicial:
 El evento de inicio vuelve a comprobar la identidad de la base y de la API. Después inicia sesión **una sola vez** con la cuenta sintética. Los usuarios virtuales reutilizan esa cookie; las llamadas de preparación no cuentan como solicitudes del escenario. El límite de intentos de login de la aplicación permanece activo e intacto. Espera al menos 60 segundos antes de repetir rápidamente el inicio de sesión de preparación si el límite de login se alcanza.
 
 Los escenarios son de lectura: salud, catálogo, pedidos paginados, finanzas y plano del salón. No crean, cobran, cancelan ni editan pedidos durante la carga.
+
+## Prueba controlada de creación de pedidos
+
+Para probar 300 usuarios virtuales creando pedidos con cuatro workers, rampa de 10 usuarios/s, un minuto de calentamiento y medición de los siguientes tres minutos, ejecuta desde la raíz:
+
+```bash
+./loadtests/.venv/bin/python loadtests/experimento_escalonado.py
+```
+
+El script vuelve a validar `turno_loadtest`, el puerto `55433`, los workers de la API y el margen de conexiones; configura el pool solo en el proceso aislado mediante `loadtests/sitecustomize.py`. Cada usuario usa una sola sesión de preparación compartida y crea pedidos sintéticos cada 20–40 segundos, sin cobrarlos ni enviar correos. Los registros quedan únicamente en `turno_loadtest`. El script se detiene ante el primer fallo, confirma cero usuarios y guarda métricas en `loadtests/resultados_post_pedidos_300.json` y el log de API en `loadtests/api-pool80.log`; estos archivos locales están ignorados por Git. No lo ejecutes mientras otra API ocupe `18033`.
 
 ## 4. Qué significa cada dato
 

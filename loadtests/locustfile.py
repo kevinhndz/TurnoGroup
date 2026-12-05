@@ -18,6 +18,7 @@ from check_target import cargar_configuracion, verificar_api, verificar_base  # 
 
 logger = logging.getLogger("locust.loadtests")
 COOKIE = ""
+DATOS_PEDIDO = {}
 
 
 def iniciar_sesion_una_vez() -> str:
@@ -48,13 +49,39 @@ def iniciar_sesion_una_vez() -> str:
 @events.test_start.add_listener
 def validar_destino_y_autenticar(environment, **kwargs):
     """Antes de cada prueba comprueba DB y API y hace un solo login de preparación."""
-    global COOKIE
+    global COOKIE, DATOS_PEDIDO
     try:
         verificar_base()
         verificar_api()
         if environment.host != API_HOST:
             raise RuntimeError("Host rechazado: Locust solo puede usar 127.0.0.1:18033")
         COOKIE = iniciar_sesion_una_vez()
+        catalogo = requests.get(
+            f"{API_HOST}/pedidos/catalogo",
+            cookies={"sesion_turnogroup": COOKIE},
+            timeout=15,
+        )
+        catalogo.raise_for_status()
+        datos = catalogo.json()
+        servicio = next(
+            (fila for fila in datos["servicios"] if fila["clave_concepto"] == "para_llevar"),
+            None,
+        )
+        pago = next(
+            (fila for fila in datos["pagos"] if fila["clave_concepto"] == "efectivo"),
+            None,
+        )
+        producto = next(
+            (fila for fila in datos["productos"] if fila.get("disponible", True)),
+            None,
+        )
+        if not servicio or not pago or not producto:
+            raise RuntimeError("El catálogo sintético no tiene servicio, pago o producto disponible")
+        DATOS_PEDIDO = {
+            "id_tipo_servicio": servicio["id_tipo_servicio"],
+            "id_metodo_pago": pago["id_metodo_pago"],
+            "id_producto": producto["id"],
+        }
         logger.info("Destino verificado; sesión seed autenticada una vez y reutilizable.")
     except Exception as error:
         logger.error("Prueba cancelada por la barrera de seguridad: %s", error)
@@ -130,3 +157,47 @@ class PersonalTurnoGroup(HttpUser):
     def consultar_mesas(self):
         """Simula consultar el estado del plano del salón."""
         self.consultar("/salon/plano", "GET /salon/plano")
+
+
+class PedidosPostLoadUser(HttpUser):
+    """Simula al personal registrando pedidos sintéticos de forma periódica."""
+
+    host = API_HOST
+    # Un pedido cada 20-40 s representa pausas entre clientes y limita el volumen.
+    wait_time = between(20, 40)
+
+    def on_start(self):
+        """Reutiliza la única sesión de preparación; no vuelve a iniciar sesión."""
+        if not COOKIE or not DATOS_PEDIDO:
+            raise StopUser()
+        self.client.cookies.set("sesion_turnogroup", COOKIE, path="/")
+
+    @task
+    def crear_un_pedido(self):
+        """Envía un pedido de mostrador sin cobrar ni enviar datos de clientes reales."""
+        from uuid import uuid4
+
+        payload = {
+            "id_tipo_servicio": DATOS_PEDIDO["id_tipo_servicio"],
+            "id_metodo_pago": DATOS_PEDIDO["id_metodo_pago"],
+            "clave_operacion": str(uuid4()),
+            "cliente": "Cliente de carga",
+            "telefono": "999000000",
+            "detalles": [{"id_producto": DATOS_PEDIDO["id_producto"], "cantidad": 1}],
+        }
+        with self.client.post(
+            "/pedidos/",
+            json=payload,
+            headers={"X-Solicitud": "TurnoGroup"},
+            name="POST /pedidos/",
+            catch_response=True,
+            timeout=30,
+        ) as response:
+            if response.status_code != 201:
+                response.failure(f"HTTP {response.status_code}")
+            else:
+                try:
+                    if not response.json().get("id"):
+                        response.failure("La API no devolvió el identificador del pedido")
+                except ValueError:
+                    response.failure("La respuesta no es JSON válido")

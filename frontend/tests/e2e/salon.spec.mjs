@@ -20,6 +20,104 @@ for (const [nombre, viewport] of [
 ]) {
   test.describe(nombre, () => {
     test.use({ viewport });
+    test('recepcion busca el horario elige mesa y confirma sin ocuparla', async ({
+      page,
+      context,
+    }) => {
+      await entrar(page);
+      const creada = await api(context, '/mesas/', 'POST', {
+        nombre: `Recepcion ${nombre}`,
+        capacidad: 4,
+      });
+      expect(creada.status()).toBe(201);
+      const mesa = await creada.json();
+      await page.goto('/panel/reservas');
+      await page.getByRole('button', { name: '+ Crear reserva', exact: true }).click();
+      await expect(
+        page.getByRole('heading', { name: 'Nueva reserva', exact: true }),
+      ).toBeVisible();
+      await expect(page.getByLabel('Hora de llegada', { exact: true })).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: new RegExp(`^Recepcion ${nombre},`) }),
+      ).toHaveCount(0);
+      await page
+        .getByRole('button', { name: 'Elegir día de reserva', exact: true })
+        .click();
+      const calendario = page.getByRole('dialog', { name: 'Elige el día de la reserva' });
+      const manana = new Date(Date.now() + 86400000 - 6 * 3600000);
+      await calendario
+        .getByLabel('Mes del calendario')
+        .selectOption(String(manana.getUTCMonth() + 1));
+      await calendario
+        .getByLabel('Año del calendario')
+        .selectOption(String(manana.getUTCFullYear()));
+      const texto = manana.toLocaleDateString('es-HN', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      });
+      await calendario.getByRole('button', { name: texto, exact: true }).click();
+      await calendario
+        .getByRole('button', { name: 'Aplicar fechas', exact: true })
+        .click();
+      await page.getByLabel('Hora de llegada', { exact: true }).fill('12:00');
+      await page
+        .getByRole('button', { name: 'Buscar disponibilidad', exact: true })
+        .click();
+      const figura = page.getByRole('button', {
+        name: new RegExp(`^Recepcion ${nombre},`),
+      });
+      await figura.click();
+      await expect(
+        page.getByRole('button', { name: 'Confirmar reserva', exact: true }),
+      ).toBeVisible();
+      await page.getByLabel('Hora de llegada', { exact: true }).fill('13:00');
+      await expect(
+        page.getByRole('button', { name: 'Confirmar reserva', exact: true }),
+      ).toHaveCount(0);
+      await page
+        .getByRole('button', { name: 'Buscar disponibilidad', exact: true })
+        .click();
+      await figura.click();
+      await page
+        .getByLabel('Nombre para la reserva', { exact: true })
+        .fill(`Cliente ${nombre}`);
+      await page.screenshot({
+        path: `../.archivos/e2e/recepcion-${nombre}.png`,
+        fullPage: true,
+      });
+      await page.getByRole('button', { name: 'Confirmar reserva', exact: true }).click();
+      await expect(
+        page.getByRole('heading', { name: 'La mesa está reservada', exact: true }),
+      ).toBeVisible();
+      const plano = await (await api(context, '/salon/plano')).json();
+      expect(plano.mesas.find((m) => m.id === mesa.id).ocupacion).toBeNull();
+      await page.getByRole('button', { name: 'Crear otra reserva', exact: true }).click();
+      await page
+        .getByRole('button', { name: 'Buscar disponibilidad', exact: true })
+        .click();
+      await figura.click();
+      await expect(figura).toHaveAttribute('aria-label', /Reservada/);
+      await expect(
+        page.getByRole('button', { name: 'Confirmar reserva', exact: true }),
+      ).toHaveCount(0);
+      await expect(
+        page.getByRole('heading', {
+          name: `Horarios de Recepcion ${nombre}`,
+          exact: true,
+        }),
+      ).toBeVisible();
+      await page.getByRole('button', { name: 'Volver a reservas', exact: true }).click();
+      await expect(
+        page.getByRole('cell', { name: `Cliente ${nombre}`, exact: true }),
+      ).toBeVisible();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth > window.innerWidth + 2,
+        ),
+      ).toBe(false);
+    });
     test('plano edita posiciones y recorre ocupacion limpieza y disponibilidad', async ({
       page,
       context,
@@ -34,6 +132,7 @@ for (const [nombre, viewport] of [
       expect(r.status()).toBe(201);
       const mesa = await r.json();
       await page.goto('/panel/mesas');
+      await page.getByRole('button', { name: 'Administrar salón', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Mesas y horarios' })).toBeVisible();
       const figura = page.getByRole('button', { name: new RegExp(`^Mesa ${nombre},`) });
       await figura.click();
@@ -97,6 +196,7 @@ for (const [nombre, viewport] of [
       const pedido = await pedidoR.json();
       expect(pedido.id_ocupacion).toBeTruthy();
       await page.goto('/panel/mesas');
+      await page.getByRole('button', { name: 'Administrar salón', exact: true }).click();
       await figura.click();
       await page
         .getByRole('button', { name: 'Registrar salida · pasar a limpieza' })

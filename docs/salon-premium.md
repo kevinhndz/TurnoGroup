@@ -1,8 +1,21 @@
 # Etapa 6: mesas, visitas y reservas
 
+## Recepcion: crear una reserva
+
+Desde Reservas → Crear reserva, o Mesas → Nueva reserva:
+
+1. Elegir el dia con el calendario, la hora de llegada, la duracion y las personas.
+2. Presionar Buscar disponibilidad. Cambiar un filtro descarta la busqueda anterior.
+3. Elegir una mesa verde en el plano. Las otras mesas permiten consultar sus horarios y ventanas libres.
+4. Escribir los datos del cliente y confirmar. El servidor vuelve a validar la disponibilidad.
+
+La confirmacion reserva el horario; la llegada se registra despues desde la agenda.
+Administrar salon es una vista separada para visitas, limpieza, plano, espera y configuracion.
+Las horas de la busqueda corresponden a la zona horaria del negocio.
+
 ## Uso
 
-En **Mesas** se abre el plano del local. Las mesas se dibujan con sus sillas,
+En **Mesas → Administrar salón** se abre el plano operativo del local. Las mesas se dibujan con sus sillas,
 capacidad, zona y estado. Las ocupadas aparecen atenuadas; siguen siendo
 seleccionables para consultar su agenda. El plano se puede ampliar y desplazar,
 y permite filtrar por zona. Los estados también se escriben para no depender

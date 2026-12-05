@@ -27,12 +27,19 @@ def plano(
     minuto: int | None = Query(None, ge=0, le=1439),
     minutos: int | None = Query(None, ge=15, le=480),
     personas: int = Query(1, ge=1, le=1000),
+    ajuste_exacto: bool = False,
     ctx=Depends(obtener_contexto),
     db: Session = Depends(abrir_puerta_bd),
 ):
     zona = ZoneInfo(db.get(Empresas, ctx["id_empresa"]).zona_horaria)
     return s.plano(
-        db, ctx, fecha or datetime.now(zona).date(), minuto, minutos, personas
+        db,
+        ctx,
+        fecha or datetime.now(zona).date(),
+        minuto,
+        minutos,
+        personas,
+        ajuste_exacto=ajuste_exacto,
     )
 
 

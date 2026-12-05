@@ -134,10 +134,13 @@ class MesaService:
             if cambios.get("activo") is False or (
                 "capacidad" in cambios and cambios["capacidad"] != look_up.capacidad
             ):
-                from backend.Salon.service import proteger_mesa
+                from backend.Salon.service import proteger_mesa, proteger_capacidad
 
                 CajaRepository.bloquear_sucursal(db, id_empresa, id_sucursal)
-                proteger_mesa(db, look_up)
+                if cambios.get("activo") is False:
+                    proteger_mesa(db, look_up)
+                else:
+                    proteger_capacidad(db, look_up, cambios["capacidad"])
             for campo, valor in cambios.items():
                 setattr(look_up, campo, valor)
 

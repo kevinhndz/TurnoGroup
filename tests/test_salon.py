@@ -425,7 +425,7 @@ def test_desactivar_reservas_no_oculta_horarios_ya_confirmados(
 
 
 @pytest.mark.parametrize(
-    "capacidad,personas,disponible", [(None, 2, True), (4, 2, True), (2, 4, False)]
+    "capacidad,personas,disponible", [(None, 2, False), (4, 2, True), (2, 4, False)]
 )
 def test_disponibilidad_interna_respeta_mesas_antiguas_sin_capacidad(
     client, db, datos, operacion, capacidad, personas, disponible
@@ -466,9 +466,9 @@ def test_editar_plano_conserva_capacidad_desconocida_de_mesa_reservada(
     client, db, datos, operacion
 ):
     mesa = db.get(Mesas, operacion["mesa"])
+    reserva(client, operacion)
     mesa.capacidad = None
     db.commit()
-    reserva(client, operacion)
     r = client.patch(
         "/salon/plano",
         json={"mesas": [{"id": mesa.id, "x": 150, "y": 100, "capacidad": None}]},
@@ -477,3 +477,67 @@ def test_editar_plano_conserva_capacidad_desconocida_de_mesa_reservada(
     db.refresh(mesa)
     assert mesa.capacidad is None
     assert mesa.plano_x == 150
+
+
+def test_dos_mesas_de_dos_se_agotan_y_no_permiten_reservas_repetidas(
+    client, db, datos, operacion
+):
+    primera = db.get(Mesas, operacion["mesa"])
+    primera.capacidad = 2
+    otras = [
+        Mesas(id_sucursal=datos["sucursal"], nombre="Segunda pareja", capacidad=2),
+        Mesas(id_sucursal=datos["sucursal"], nombre="Mesa de cuatro", capacidad=4),
+        Mesas(id_sucursal=datos["sucursal"], nombre="Mesa de seis", capacidad=6),
+    ]
+    db.add_all(otras)
+    db.commit()
+    fecha = (ahora() + timedelta(days=3)).date().isoformat()
+
+    def consultar():
+        return plano(
+            client, fecha, minuto=1080, minutos=90, personas=2, ajuste_exacto=True
+        )
+
+    d = consultar()
+    assert sum(m["disponible"] for m in d["mesas"]) == 2
+    body = {
+        "id_mesa": primera.id,
+        "cliente": "Pareja",
+        "personas": 2,
+        "inicio": d["inicio"] + "Z",
+        "fin": d["fin"] + "Z",
+    }
+    assert client.post("/reservas/", json=body).status_code == 201
+    assert client.post("/reservas/", json=body).status_code == 409
+    d = consultar()
+    assert next(m for m in d["mesas"] if m["id"] == primera.id)["disponible"] is False
+    assert sum(m["disponible"] for m in d["mesas"]) == 1
+    assert (
+        client.post("/reservas/", json={**body, "id_mesa": otras[0].id}).status_code
+        == 201
+    )
+    assert sum(m["disponible"] for m in consultar()["mesas"]) == 0
+    flexible = plano(client, fecha, minuto=1080, minutos=90, personas=2)
+    assert sum(m["disponible"] for m in flexible["mesas"]) == 2
+    otro_dia = plano(
+        client,
+        (ahora() + timedelta(days=4)).date().isoformat(),
+        minuto=1080,
+        minutos=90,
+        personas=2,
+        ajuste_exacto=True,
+    )
+    assert sum(m["disponible"] for m in otro_dia["mesas"]) == 2
+
+
+def test_capacidad_inicial_respeta_reservas_legacy_y_no_permite_crear_sin_limite(
+    client, db, datos, operacion
+):
+    reserva(client, operacion, personas=2)
+    mesa = db.get(Mesas, operacion["mesa"])
+    mesa.capacidad = None
+    db.commit()
+    assert client.patch(f"/mesas/{mesa.id}", json={"capacidad": 1}).status_code == 409
+    assert client.patch(f"/mesas/{mesa.id}", json={"capacidad": 2}).status_code == 200
+    assert client.post("/mesas/", json={"nombre": "Sin limite"}).status_code == 422
+    assert client.post("/mesas/preparar", json={"cantidad": 5}).status_code == 422

@@ -82,6 +82,35 @@ def proteger_mesa(db, mesa):
     )
 
 
+def proteger_capacidad(db, mesa, capacidad):
+    if mesa.capacidad is None and capacidad and not mesa.grupo:
+        futuras = (
+            db.query(Reservas)
+            .filter(
+                Reservas.id_sucursal == mesa.id_sucursal,
+                Reservas.estado == "Confirmada",
+                Reservas.fin > ahora(),
+                or_(
+                    Reservas.id_mesa == mesa.id,
+                    Reservas.id.in_(
+                        db.query(ReservaMesas.id_reserva).filter_by(id_mesa=mesa.id)
+                    ),
+                ),
+            )
+            .all()
+        )
+        cantidades = [r.personas for r in futuras] + [
+            v.personas for mid, v in visitas(db, mesa.id_sucursal) if mid == mesa.id
+        ]
+        exigir(
+            all(n <= capacidad for n in cantidades),
+            "La capacidad no alcanza para las reservas o visitas existentes",
+            409,
+        )
+        return
+    proteger_mesa(db, mesa)
+
+
 def bloquear(db, contexto):
     local = CajaRepository.bloquear_sucursal(
         db, contexto["id_empresa"], contexto["id_sucursal"]
@@ -178,12 +207,12 @@ def validar_reserva(db, mesas, inicio, fin, personas, excluir=None, publica=Fals
         404,
     )
     exigir(
-        (not publica and any(m.capacidad is None for m in mesas))
-        or (
-            all(m.capacidad for m in mesas)
-            and personas <= sum(m.capacidad for m in mesas)
+        all(m.capacidad for m in mesas) and personas <= sum(m.capacidad for m in mesas),
+        (
+            "Configura la capacidad de todas las mesas del grupo antes de reservar"
+            if any(m.capacidad is None for m in mesas)
+            else "La cantidad de personas supera la capacidad del grupo"
         ),
-        "La cantidad de personas supera la capacidad del grupo",
     )
     cfg = configuracion(db, mesas[0].id_sucursal)
     exigir(
@@ -228,7 +257,16 @@ def rango_local(db, sucursal, fecha):
     return inicio, fin, negocio, zona
 
 
-def plano(db, contexto, fecha, minuto=None, minutos=None, personas=1, publico=False):
+def plano(
+    db,
+    contexto,
+    fecha,
+    minuto=None,
+    minutos=None,
+    personas=1,
+    publico=False,
+    ajuste_exacto=False,
+):
     sucursal = contexto["id_sucursal"]
     local = db.get(Sucursales, sucursal)
     negocio_efectivo = db.get(Empresas, contexto["id_empresa"])
@@ -364,8 +402,9 @@ def plano(db, contexto, fecha, minuto=None, minutos=None, personas=1, publico=Fa
             not conflicto
             and fisico == "Libre"
             and (
-                (not publico and not capacidad_definida)
-                or (capacidad_definida and capacidad >= personas)
+                capacidad_definida
+                and capacidad >= personas
+                and (not ajuste_exacto or capacidad == personas)
             )
             and consulta_inicio >= apertura
             and consulta_fin + timedelta(minutes=cfg.limpieza) <= cierre
@@ -456,7 +495,7 @@ def guardar_plano(db, contexto, datos):
     cambios = {m.id: m for m in datos.mesas}
     for mesa in mesas:
         dato = cambios[mesa.id]
-        if dato.grupo != mesa.grupo or dato.capacidad != mesa.capacidad:
+        if dato.grupo != mesa.grupo:
             nombres = [g for g in (mesa.grupo, dato.grupo) if g]
             afectadas = (
                 db.query(Mesas)
@@ -468,6 +507,8 @@ def guardar_plano(db, contexto, datos):
             )
             for afectada in afectadas:
                 proteger_mesa(db, afectada)
+        if dato.capacidad != mesa.capacidad:
+            proteger_capacidad(db, mesa, dato.capacidad)
         mesa.plano_x = dato.x
         mesa.plano_y = dato.y
         for campo in ("zona", "forma", "capacidad", "grupo", "publica"):

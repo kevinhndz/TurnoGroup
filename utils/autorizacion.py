@@ -11,6 +11,13 @@ ROLES_EMPRESA = ("Gerente", "Administrador", "Mesero")
 
 # Rutas conocidas por la capa de autorizacion.
 RUTAS_CON_PERMISO = {
+    ("GET", "/asistencia/politica"),
+    ("PUT", "/asistencia/politica"),
+    ("GET", "/asistencia/horarios"),
+    ("PUT", "/asistencia/horarios/{id_vinculo}"),
+    ("GET", "/asistencia/mi-estado"),
+    ("POST", "/asistencia/mi-estado"),
+    ("GET", "/asistencia/panel"),
     ("GET", "/salon/plano"),
     ("PATCH", "/salon/plano"),
     ("GET", "/salon/configuracion"),
@@ -394,6 +401,14 @@ def autorizar_ruta(request: Request, db: Session = Depends(abrir_puerta_bd)):
         if rol == "Gerente":
             return
         raise HTTPException(403, "Solo el gerente configura la operacion")
+
+    if modulo == "asistencia":
+        if ruta in ("/asistencia/mi-estado",) and rol in ("Administrador", "Mesero"):
+            obtener_sucursal(contexto)
+            return
+        if rol == "Gerente" and ruta not in ("/asistencia/mi-estado",):
+            return
+        raise HTTPException(403, "No estas autorizado para consultar asistencia")
 
     modulos = contexto.get("modulos", {})
     modulo_requerido = {

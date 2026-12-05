@@ -17,6 +17,7 @@ import Pedidos from './Pedidos';
 import Reservas from './Reservas';
 import Salon from './Salon';
 import Finanzas from './Finanzas';
+import Asistencia from './Asistencia';
 import Administracion from './Administracion';
 import Catalogo from './Catalogo';
 import Encuestas from './Encuestas';
@@ -58,6 +59,14 @@ function Contenido({ seccion }) {
     );
   if (!accesoRuta(sesion, `/panel/${seccion}`)) return <SinPermiso />;
   if (seccion === 'operacion') return gerente ? <Operacion /> : <SinPermiso />;
+  if (seccion === 'asistencia')
+    return gerente ||
+      (sesion.modulos?.asistencia &&
+        ['Administrador', 'Mesero'].includes(sesion.rol_empresa)) ? (
+      <Asistencia />
+    ) : (
+      <SinPermiso />
+    );
   if (['sucursales', 'equipo'].includes(seccion) && !gerente) return <SinPermiso />;
   if (seccion === 'mesas' && !mesasHabilitadas)
     return (

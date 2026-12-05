@@ -7,6 +7,7 @@ from jwt import PyJWKClient
 
 from backend.Sesiones.repository import SesionRepository as repo
 from backend.Sesiones.tabla import Sesiones
+from backend.Asistencia import service as asistencia
 from backend.Suscripciones.repository import SuscripcionRepository
 from backend.Suscripciones.service import SuscripcionService
 from core.config import revision
@@ -71,13 +72,20 @@ class SesionService:
             fecha_inicio=ahora,
             vencimiento=ahora + timedelta(hours=revision.SESION_HORAS),
         )
+        turno = None
+        vinculo = None
         if usuario.rol_plataforma != "Superadministrador":
             vinculo = repo.buscar_vinculo_autorizado(db, usuario.id)
             if vinculo:
                 nueva_sesion.id_vinculo_laboral = vinculo.id
                 sucursal = repo.buscar_sucursal_autorizada(db, vinculo)
                 nueva_sesion.id_sucursal = sucursal.id if sucursal else None
+                turno = asistencia.validar_entrada(
+                    db, vinculo, nueva_sesion.id_sucursal
+                )
         sesion = repo.guardar_nueva_sesion(db, nueva_sesion)
+        if turno:
+            asistencia.marca(db, vinculo, sesion, "Entrada", turno)
         repo.guardar_cambios(db)
         db.commit()
         repo.actualizar(db, sesion)
@@ -146,6 +154,8 @@ class SesionService:
         if sesion.fecha_revocacion or sesion.vencimiento <= ahora or not usuario.estado:
             raise SolicitudError(401, "La sesion no esta vigente")
 
+        asistencia.validar_sesion(db, sesion, vinculo)
+
         db.info["contexto_sesion_anticipado"] = (
             sesion.id,
             vinculo,
@@ -159,6 +169,11 @@ class SesionService:
     @staticmethod
     def renovar_sesion_service(sesion, db):
         try:
+            if sesion.id_vinculo_laboral:
+                vinculo = repo.buscar_vinculo_autorizado(
+                    db, sesion.id_usuario, sesion.id_vinculo_laboral
+                )
+                asistencia.validar_sesion(db, sesion, vinculo)
             token = crear_token_sesion()
             ahora = datetime.now(timezone.utc).replace(tzinfo=None)
             editados = repo.renovar_sesion(
@@ -190,6 +205,16 @@ class SesionService:
                 look_up = repo.buscar_sesion(db, proteger_token_sesion(token))
 
                 if look_up and not look_up.fecha_revocacion:
+                    if look_up.id_vinculo_laboral:
+                        vinculo = repo.buscar_vinculo_autorizado(
+                            db, look_up.id_usuario, look_up.id_vinculo_laboral
+                        )
+                        if asistencia.aplica(db, vinculo, look_up.id_sucursal):
+                            turno = asistencia.intervalo(
+                                db, vinculo, look_up.id_sucursal
+                            )
+                            if turno:
+                                asistencia.marca(db, vinculo, look_up, "Salida", turno)
                     look_up.fecha_revocacion = datetime.now(timezone.utc).replace(
                         tzinfo=None
                     )

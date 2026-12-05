@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { etiquetaSucursal } from '../../lib/sucursales';
 import FiltrosListado, { useFiltrosListado } from './FiltrosListado';
 import { api, listarTodo } from '../../lib/api';
@@ -94,6 +95,11 @@ export default function Equipo() {
         </button>
       </div>
       <Mensaje error={error || datos.error} aviso={aviso} />
+      <p>
+        <Link className="tg-button tg-secondary" href="/panel/asistencia">
+          Configurar horarios y revisar asistencia →
+        </Link>
+      </p>
       <FiltrosListado
         filtros={filtros}
         cambiar={() => setPagina(1)}

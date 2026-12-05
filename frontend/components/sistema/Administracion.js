@@ -27,6 +27,7 @@ export default function Administracion() {
   const opciones = [
     ['01', 'Sucursales', 'Tus locales y sus datos', '/panel/sucursales'],
     ['02', 'Empleados', 'Personas y accesos', '/panel/equipo'],
+    ['05', 'Asistencia y turnos', 'Horarios, pausas y puntualidad', '/panel/asistencia'],
     ['03', 'Encuestas', 'Opiniones de tus clientes', '/panel/encuestas'],
     ...(sesion.finanzas_habilitadas
       ? [['04', 'Finanzas', 'Cobros e informes', '/panel/finanzas']]

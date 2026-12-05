@@ -31,6 +31,12 @@ export function accesoRuta(sesion, ruta) {
   if (seccion === '/panel/mesas') return sesion?.mesas_habilitadas;
   if (seccion === '/panel/finanzas')
     return sesion?.finanzas_habilitadas && puede(sesion, 'finanzas');
+  if (seccion === '/panel/asistencia')
+    return (
+      sesion?.rol_empresa === 'Gerente' ||
+      (moduloActivo(sesion, 'asistencia') &&
+        ['Administrador', 'Mesero'].includes(sesion?.rol_empresa))
+    );
   if (seccion === '/panel/encuestas')
     return moduloActivo(sesion, 'encuestas') && sesion?.rol_empresa === 'Gerente';
   if (['/panel/productos', '/panel/categorias', '/panel/descuentos'].includes(seccion))

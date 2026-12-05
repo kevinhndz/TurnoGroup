@@ -166,6 +166,9 @@ function Interior({ children }) {
             ['Nuevo pedido', '/nuevo-pedido'],
             ...(mesasHabilitadas ? [['Mesas', '/panel/mesas']] : []),
             ...(reservasHabilitadas ? [['Reservas', '/panel/reservas']] : []),
+            ...(!gerente && sesion.modulos?.asistencia
+              ? [['Mi turno', '/panel/asistencia']]
+              : []),
           ],
         },
         {
@@ -197,6 +200,7 @@ function Interior({ children }) {
                   ['Operación y módulos', '/panel/operacion'],
                   ['Sucursales', '/panel/sucursales'],
                   ['Empleados', '/panel/equipo'],
+                  ['Asistencia y turnos', '/panel/asistencia'],
                   ['Encuestas', '/panel/encuestas'],
                   ...(sesion.finanzas_habilitadas
                     ? [['Finanzas', '/panel/finanzas']]

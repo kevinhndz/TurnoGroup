@@ -36,6 +36,7 @@ from backend.InvitacionesLaborales.tabla import (
     SucursalesInvitacion,
 )
 from backend.Sesiones.tabla import Sesiones
+from backend.Asistencia.tabla import HorariosLaborales, MarcasLaborales, PoliticasAsistencia
 from backend.RecuperacionesClave.tabla import RecuperacionesClave
 
 from backend.Bitacora.tabla import Bitacora

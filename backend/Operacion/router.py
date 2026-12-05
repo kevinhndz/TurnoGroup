@@ -51,6 +51,9 @@ def editar_empresa(
     db: Session = Depends(abrir_puerta_bd),
 ):
     empresa, _ = registros(db, contexto)
+    exigir(
+        contexto["rol"] == "Gerente", "Solo el gerente puede configurar modulos", 403
+    )
     try:
         empresa.modulos = {**(empresa.modulos or {}), **datos.modulos}
         db.commit()
@@ -67,6 +70,9 @@ def editar_sucursal(
     db: Session = Depends(abrir_puerta_bd),
 ):
     _, sucursal = registros(db, contexto)
+    exigir(
+        contexto["rol"] == "Gerente", "Solo el gerente puede configurar modulos", 403
+    )
     exigir(sucursal is not None, "Selecciona una sucursal autorizada", 403)
     try:
         sucursal.modulos = {**(sucursal.modulos or {}), **datos.modulos}

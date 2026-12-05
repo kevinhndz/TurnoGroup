@@ -422,3 +422,58 @@ def test_desactivar_reservas_no_oculta_horarios_ya_confirmados(
     assert d["reservas_habilitadas"] is False
     assert d["mesas"][0]["disponible"] is False
     assert d["mesas"][0]["intervalos"]
+
+
+@pytest.mark.parametrize(
+    "capacidad,personas,disponible", [(None, 2, True), (4, 2, True), (2, 4, False)]
+)
+def test_disponibilidad_interna_respeta_mesas_antiguas_sin_capacidad(
+    client, db, datos, operacion, capacidad, personas, disponible
+):
+    mesa = db.get(Mesas, operacion["mesa"])
+    mesa.capacidad = capacidad
+    db.commit()
+    fecha = (datetime.now(timezone.utc) + timedelta(days=2)).date().isoformat()
+    d = plano(client, fecha, minuto=1080, minutos=90, personas=personas)
+    m = next(m for m in d["mesas"] if m["id"] == mesa.id)
+    assert m["disponible"] is disponible
+    assert m["capacidad_grupo"] == capacidad
+    if disponible:
+        reserva(
+            client,
+            operacion,
+            inicio=datetime.fromisoformat(d["inicio"]).replace(tzinfo=timezone.utc),
+            personas=personas,
+        )
+
+
+def test_reserva_publica_no_ofrece_capacidad_desconocida(client, db, datos, operacion):
+    codigo = publicar(client, db, datos, operacion)
+    mesa = db.get(Mesas, operacion["mesa"])
+    mesa.capacidad = None
+    db.commit()
+    fecha = (datetime.now(timezone.utc) + timedelta(days=2)).date().isoformat()
+    r = client.get(
+        f"/reservas-publicas/{codigo}",
+        params={"fecha": fecha, "minuto": 1080, "personas": 2},
+    )
+    assert r.status_code == 200, r.text
+    m = next(m for m in r.json()["mesas"] if m["id"] == mesa.id)
+    assert m["disponible"] is False
+
+
+def test_editar_plano_conserva_capacidad_desconocida_de_mesa_reservada(
+    client, db, datos, operacion
+):
+    mesa = db.get(Mesas, operacion["mesa"])
+    mesa.capacidad = None
+    db.commit()
+    reserva(client, operacion)
+    r = client.patch(
+        "/salon/plano",
+        json={"mesas": [{"id": mesa.id, "x": 150, "y": 100, "capacidad": None}]},
+    )
+    assert r.status_code == 200, r.text
+    db.refresh(mesa)
+    assert mesa.capacidad is None
+    assert mesa.plano_x == 150

@@ -22,7 +22,7 @@ class MesaPlano(Datos):
     y: int = Field(ge=0, le=7000)
     zona: str = Field(default="Salon", min_length=1, max_length=60)
     forma: Literal["redonda", "cuadrada", "larga"] = "cuadrada"
-    capacidad: int = Field(ge=1, le=1000)
+    capacidad: int | None = Field(default=None, ge=1, le=1000)
     grupo: str | None = Field(default=None, max_length=60)
     publica: bool = False
 

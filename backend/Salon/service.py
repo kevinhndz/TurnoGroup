@@ -302,7 +302,11 @@ def plano(db, contexto, fecha, minuto=None, minutos=None, personas=1, publico=Fa
                     "tipo": "Reserva",
                     "id_reserva": r.id,
                     "fin_reserva": r.fin,
-                    **({} if publico else {"cliente": r.cliente}),
+                    **(
+                        {}
+                        if publico
+                        else {"cliente": r.cliente, "personas": r.personas}
+                    ),
                 }
             )
     ocupadas = {}
@@ -354,11 +358,15 @@ def plano(db, contexto, fecha, minuto=None, minutos=None, personas=1, publico=Fa
             and b["fin"] > consulta_inicio
             for b in intervalos
         )
-        capacidad = sum(x.capacidad or 0 for x in pares)
+        capacidad_definida = all(x.capacidad is not None for x in pares)
+        capacidad = sum(x.capacidad or 0 for x in pares) if capacidad_definida else None
         disponible = (
             not conflicto
             and fisico == "Libre"
-            and capacidad >= personas
+            and (
+                (not publico and not capacidad_definida)
+                or (capacidad_definida and capacidad >= personas)
+            )
             and consulta_inicio >= apertura
             and consulta_fin + timedelta(minutes=cfg.limpieza) <= cierre
             and (not publico or consulta_inicio > ahora())

@@ -15,6 +15,8 @@ export default function NuevaReservaSalon({ terminar }) {
   const [ocupado, setOcupado] = useState(false);
   const [confirmada, setConfirmada] = useState(null);
   const solicitud = useRef(0);
+  const busqueda = useRef(null);
+  const [guardando, setGuardando] = useState(false);
   useEffect(() => {
     const controlador = new AbortController();
     api('/salon/plano', { signal: controlador.signal })
@@ -33,9 +35,12 @@ export default function NuevaReservaSalon({ terminar }) {
     return () => {
       solicitud.current += 1;
       controlador.abort();
+      busqueda.current?.abort();
     };
   }, []);
   function cambiar(cambios) {
+    if (guardando) return;
+    busqueda.current?.abort();
     solicitud.current += 1;
     setFiltros((f) => ({ ...f, ...cambios }));
     setResultado(null);
@@ -45,6 +50,8 @@ export default function NuevaReservaSalon({ terminar }) {
   }
   async function buscar(e) {
     e.preventDefault();
+    busqueda.current?.abort();
+    busqueda.current = new AbortController();
     const numero = ++solicitud.current;
     setOcupado(true);
     setResultado(null);
@@ -52,11 +59,11 @@ export default function NuevaReservaSalon({ terminar }) {
     setError('');
     try {
       const d = await api(`/salon/plano?${new URLSearchParams(filtros)}`, {
-        signal: new AbortController().signal,
+        signal: busqueda.current.signal,
       });
       if (numero === solicitud.current) setResultado(d);
     } catch (e) {
-      if (numero === solicitud.current) setError(e.message);
+      if (numero === solicitud.current && e.name !== 'AbortError') setError(e.message);
     } finally {
       if (numero === solicitud.current) setOcupado(false);
     }
@@ -129,6 +136,7 @@ export default function NuevaReservaSalon({ terminar }) {
             className="tg-card tg-salon-toolbar"
             onSubmit={buscar}
             aria-label="Buscar disponibilidad"
+            inert={guardando}
           >
             <div>
               <strong>{filtros.fecha}</strong>
@@ -215,7 +223,9 @@ export default function NuevaReservaSalon({ terminar }) {
                 <PlanoSalon
                   datos={resultado}
                   seleccion={mesa}
-                  elegir={(m) => setSeleccion(m.id)}
+                  elegir={(m) => {
+                    if (!guardando) setSeleccion(m.id);
+                  }}
                 />
                 <aside className="tg-card tg-salon-aside">
                   {!mesa ? (
@@ -246,6 +256,7 @@ export default function NuevaReservaSalon({ terminar }) {
                             if (ocupado) return;
                             const f = new FormData(e.currentTarget);
                             setOcupado(true);
+                            setGuardando(true);
                             setError('');
                             try {
                               await api('/reservas/', {
@@ -272,6 +283,7 @@ export default function NuevaReservaSalon({ terminar }) {
                               setSeleccion(null);
                             } finally {
                               setOcupado(false);
+                              setGuardando(false);
                             }
                           }}
                         >

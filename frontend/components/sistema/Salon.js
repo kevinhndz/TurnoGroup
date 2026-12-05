@@ -5,7 +5,7 @@ import NuevaReservaSalon from './NuevaReservaSalon';
 import { useEffect, useState } from 'react';
 import { usarSesion } from './Sesion';
 import { api, fechaLocal } from '../../lib/api';
-import { Campo, Mensaje, Modal } from './Controles';
+import { Campo, Mensaje } from './Controles';
 import PrepararMesas from './PrepararMesas';
 import CalendarioFinanzas from './CalendarioFinanzas';
 import PlanoSalon, { HorariosMesa } from './PlanoSalon';
@@ -61,7 +61,6 @@ function AdministracionSalon() {
   const [lista, setLista] = useState([]);
   const [historial, setHistorial] = useState([]);
   const [config, setConfig] = useState(null);
-  const [reserva, setReserva] = useState(null);
   const [espera, setEspera] = useState(null);
   useEffect(() => {
     let vigente = true;
@@ -395,14 +394,6 @@ function AdministracionSalon() {
                               Sentar {espera ? espera.cliente : 'grupo ahora'}
                             </button>
                           )}
-                          {d.reservas_habilitadas && mesa.disponible && (
-                            <button
-                              className="tg-button tg-secondary"
-                              onClick={() => setReserva(mesa)}
-                            >
-                              Reservar este horario
-                            </button>
-                          )}
                           <button
                             className="tg-button tg-secondary"
                             disabled={ocupado}
@@ -687,40 +678,6 @@ function AdministracionSalon() {
             )}
           </section>
         )
-      )}
-      {reserva && (
-        <Modal titulo="Reservar este horario" cerrar={() => setReserva(null)}>
-          <p>
-            {reserva.nombre} · {fecha || d.fecha} · {horario(minuto ?? d?.minuto ?? 720)}{' '}
-            · {minutos} min
-          </p>
-          <form
-            className="tg-form"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget);
-              const r = await enviar('/reservas/', {
-                id_mesa: reserva.id,
-                cliente: f.get('cliente'),
-                telefono: f.get('telefono') || null,
-                personas,
-                inicio: d.inicio + 'Z',
-                fin: d.fin + 'Z',
-              });
-              if (r) setReserva(null);
-            }}
-          >
-            <Campo label="Nombre para la reserva">
-              <input name="cliente" required maxLength="100" />
-            </Campo>
-            <Campo label="Teléfono para la reserva">
-              <input name="telefono" maxLength="30" type="tel" />
-            </Campo>
-            <button className="tg-button tg-primary" disabled={ocupado}>
-              Confirmar reserva
-            </button>
-          </form>
-        </Modal>
       )}
     </div>
   );

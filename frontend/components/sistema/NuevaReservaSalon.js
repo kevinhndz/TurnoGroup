@@ -11,6 +11,7 @@ export default function NuevaReservaSalon({ terminar }) {
   const [filtros, setFiltros] = useState(null);
   const [resultado, setResultado] = useState(null);
   const [seleccion, setSeleccion] = useState(null);
+  const [mostrarTodas, setMostrarTodas] = useState(false);
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [confirmada, setConfirmada] = useState(null);
@@ -45,6 +46,7 @@ export default function NuevaReservaSalon({ terminar }) {
     setFiltros((f) => ({ ...f, ...cambios }));
     setResultado(null);
     setSeleccion(null);
+    setMostrarTodas(false);
     setError('');
     setOcupado(false);
   }
@@ -56,6 +58,7 @@ export default function NuevaReservaSalon({ terminar }) {
     setOcupado(true);
     setResultado(null);
     setSeleccion(null);
+    setMostrarTodas(false);
     setError('');
     try {
       const d = await api(`/salon/plano?${new URLSearchParams(filtros)}`, {
@@ -219,9 +222,25 @@ export default function NuevaReservaSalon({ terminar }) {
                   una mesa o prueba otra hora.
                 </p>
               )}
+              <button
+                className="tg-button tg-secondary"
+                onClick={() => {
+                  setMostrarTodas(!mostrarTodas);
+                  setSeleccion(null);
+                }}
+              >
+                {mostrarTodas
+                  ? 'Ver solo mesas disponibles'
+                  : 'Consultar mesas no disponibles'}
+              </button>
               <div className="tg-salon-layout">
                 <PlanoSalon
-                  datos={resultado}
+                  datos={{
+                    ...resultado,
+                    mesas: mostrarTodas
+                      ? resultado.mesas
+                      : resultado.mesas.filter((m) => m.disponible),
+                  }}
                   seleccion={mesa}
                   elegir={(m) => {
                     if (!guardando) setSeleccion(m.id);
@@ -245,8 +264,11 @@ export default function NuevaReservaSalon({ terminar }) {
                       </span>
                       <h2>{mesa.nombre}</h2>
                       <p>
-                        {mesa.zona} · capacidad para {mesa.capacidad_grupo || 'consultar'}{' '}
-                        personas{mesa.grupo ? ` · grupo ${mesa.grupo}` : ''}
+                        {mesa.zona} ·{' '}
+                        {mesa.capacidad_grupo
+                          ? `Capacidad para ${mesa.capacidad_grupo} personas`
+                          : 'Capacidad sin definir'}
+                        {mesa.grupo ? ` · grupo ${mesa.grupo}` : ''}
                       </p>
                       {mesa.disponible ? (
                         <form

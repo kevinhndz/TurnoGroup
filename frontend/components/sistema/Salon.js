@@ -309,7 +309,10 @@ function AdministracionSalon() {
                                           ...m,
                                           [campo]:
                                             tipo === 'number'
-                                              ? Number(e.target.value)
+                                              ? e.target.value === '' &&
+                                                campo === 'capacidad'
+                                                ? null
+                                                : Number(e.target.value)
                                               : e.target.value || null,
                                         }
                                       : m,
@@ -439,7 +442,7 @@ function AdministracionSalon() {
                                 onClick={() =>
                                   enviar('/salon/llegadas', {
                                     id_mesa: mesa.id,
-                                    personas: mesa.capacidad_grupo,
+                                    personas: r.personas,
                                     minutos,
                                     id_reserva: r.id_reserva,
                                   })
@@ -492,7 +495,7 @@ function AdministracionSalon() {
                       y: m.y,
                       zona: m.zona,
                       forma: m.forma,
-                      capacidad: m.capacidad || 1,
+                      capacidad: m.capacidad ?? null,
                       grupo: m.grupo || null,
                       publica: m.publica,
                     })),

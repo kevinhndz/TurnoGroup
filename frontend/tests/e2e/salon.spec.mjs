@@ -27,7 +27,7 @@ for (const [nombre, viewport] of [
       await entrar(page);
       const creada = await api(context, '/mesas/', 'POST', {
         nombre: `Recepcion ${nombre}`,
-        capacidad: 4,
+        ...(nombre === 'computadora' ? {} : { capacidad: 4 }),
       });
       expect(creada.status()).toBe(201);
       const mesa = await creada.json();
@@ -96,6 +96,10 @@ for (const [nombre, viewport] of [
       await page.getByRole('button', { name: 'Crear otra reserva', exact: true }).click();
       await page
         .getByRole('button', { name: 'Buscar disponibilidad', exact: true })
+        .click();
+      await expect(figura).toHaveCount(0);
+      await page
+        .getByRole('button', { name: 'Consultar mesas no disponibles', exact: true })
         .click();
       await figura.click();
       await expect(figura).toHaveAttribute('aria-label', /Reservada/);

@@ -240,7 +240,10 @@ export function HorariosMesa({ mesa, datos }) {
     <>
       <h3>Horarios de {mesa.nombre}</h3>
       <p className="tg-muted">
-        {mesa.zona} · {mesa.capacidad_grupo} personas
+        {mesa.zona} ·{' '}
+        {mesa.capacidad_grupo
+          ? `${mesa.capacidad_grupo} personas`
+          : 'Capacidad sin definir'}
         {mesa.grupo ? ` · mesas unidas: ${mesa.grupo}` : ''}
       </p>
       <div className="tg-salon-schedule" aria-label="Agenda de la mesa">

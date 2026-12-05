@@ -6,7 +6,7 @@ Desde Reservas → Crear reserva, o Mesas → Nueva reserva:
 
 1. Elegir el dia con el calendario, la hora de llegada, la duracion y las personas.
 2. Presionar Buscar disponibilidad. Cambiar un filtro descarta la busqueda anterior.
-3. Elegir una mesa verde en el plano. Las otras mesas permiten consultar sus horarios y ventanas libres.
+3. Elegir una mesa verde en el plano. La busqueda muestra primero solo las disponibles; Consultar mesas no disponibles permite revisar las demas. Las otras mesas permiten consultar sus horarios y ventanas libres.
 4. Escribir los datos del cliente y confirmar. El servidor vuelve a validar la disponibilidad.
 
 La confirmacion reserva el horario; la llegada se registra despues desde la agenda.
@@ -107,3 +107,7 @@ Pruebas principales:
 Las pruebas de navegador verifican el plano en computadora, tablet y celular,
 edición de posición, visita con pedido, pago sin liberar mesa, limpieza y reserva
 pública sin sesión.
+
+Las mesas existentes sin capacidad definida permiten reservas internas cuando el
+horario esta libre, igual que el formulario anterior. No se interpreta la falta de
+capacidad como cero plazas. La reserva publica exige capacidad conocida.

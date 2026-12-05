@@ -136,6 +136,16 @@ export default function Salon() {
             soloDia
           />
         )}
+        <button
+          className="tg-button tg-secondary"
+          onClick={() => {
+            setFecha(null);
+            setMinuto(null);
+            setSeleccion(null);
+          }}
+        >
+          Ahora
+        </button>
         <Campo label="Hora de llegada">
           <input
             type="time"

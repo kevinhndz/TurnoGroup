@@ -67,7 +67,7 @@ export default function PlanoSalon({
           viewBox={`0 0 ${ancho} ${alto}`}
           style={{
             width: `${zoom * 100}%`,
-            minWidth: `${660 * zoom}px`,
+            minWidth: `${Math.max(660, ancho * 0.6) * zoom}px`,
             touchAction: editando ? 'none' : 'pan-x pan-y',
           }}
           aria-label="Mapa de mesas y sillas"
@@ -192,15 +192,20 @@ export default function PlanoSalon({
                   textAnchor="middle"
                   y="-2"
                   fill={borde}
-                  fontSize="16"
+                  fontSize="14"
                   fontWeight="700"
                 >
-                  {m.nombre.length > 15 ? m.nombre.slice(0, 14) + '…' : m.nombre}
+                  {m.nombre.replace(/^Mesa\s*/i, '').length > 9
+                    ? m.nombre.replace(/^Mesa\s*/i, '').slice(0, 8) + '…'
+                    : m.nombre.replace(/^Mesa\s*/i, '')}
                 </text>
                 <text textAnchor="middle" y="21" fill={borde} fontSize="13">
                   {m.capacidad || '—'} personas
                 </text>
-                <text textAnchor="middle" y="87" className="tg-salon-table-caption">
+                <text textAnchor="middle" y="83" className="tg-salon-table-caption">
+                  {m.nombre.length > 24 ? m.nombre.slice(0, 23) + '…' : m.nombre}
+                </text>
+                <text textAnchor="middle" y="103" className="tg-salon-table-caption">
                   {texto}
                   {m.grupo ? ` · ${m.grupo}` : ''}
                 </text>

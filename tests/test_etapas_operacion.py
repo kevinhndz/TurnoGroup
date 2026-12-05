@@ -266,7 +266,7 @@ def test_venta_normal_conserva_huella_anterior(client, db, datos, operacion):
 
     cuerpo = pedido(datos, operacion)
     anterior = Revisar_Json_Crear_Pedido.model_validate(cuerpo).model_dump(
-        mode="json", exclude={"clave_operacion", "venta_rapida"}
+        mode="json", exclude={"clave_operacion", "venta_rapida", "id_ocupacion"}
     )
     r = client.post("/pedidos/", json=cuerpo)
     assert r.status_code == 201

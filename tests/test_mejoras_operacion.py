@@ -29,6 +29,12 @@ def test_disponibilidad_ocupada_y_reservada(client, db, datos, operacion):
         == "Disponible"
     )
     client.post(f'/pedidos/{creada["id"]}/cancelar', json={"motivo": "Cliente cancelo"})
+    assert client.get("/pedidos/mesas").json()[0]["estado"] == "Ocupada"
+    client.post(f'/salon/visitas/{creada["id_ocupacion"]}/salida')
+    client.post(
+        f'/salon/mesas/{operacion["mesa"]}/estado',
+        json={"estado": "Libre", "motivo": "Limpieza terminada"},
+    )
     assert client.get("/pedidos/mesas").json()[0]["estado"] == "Disponible"
     db.add(
         Reservas(

@@ -1,0 +1,7 @@
+# Entorno virtual y archivos privados de esta herramienta local.
+.venv/
+.env.loadtest
+.auditoria.log
+api-loadtest.log
+__pycache__/
+*.pyc

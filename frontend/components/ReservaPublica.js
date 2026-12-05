@@ -50,6 +50,10 @@ export default function ReservaPublica({ codigo }) {
       cancelar.abort();
     };
   }, [codigo, fecha, minuto, personas]);
+  useEffect(() => {
+    if (d && (minuto < d.apertura || minuto + d.duracion + d.limpieza > d.cierre))
+      setMinuto(d.apertura);
+  }, [d?.apertura, d?.cierre, d?.duracion, d?.limpieza, minuto]);
   const mesa = d?.mesas.find((m) => m.id === mesaId);
   return (
     <main id="contenido" className="tg-public-booking tg-salon">

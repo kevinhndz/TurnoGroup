@@ -131,6 +131,13 @@ class MesaService:
                         "Ya existe una mesa con ese nombre en la sucursal"
                     )
 
+            if cambios.get("activo") is False or (
+                "capacidad" in cambios and cambios["capacidad"] != look_up.capacidad
+            ):
+                from backend.Salon.service import proteger_mesa
+
+                CajaRepository.bloquear_sucursal(db, id_empresa, id_sucursal)
+                proteger_mesa(db, look_up)
             for campo, valor in cambios.items():
                 setattr(look_up, campo, valor)
 
@@ -161,6 +168,10 @@ class MesaService:
             if look_up is None:
                 raise RecursoNoEncontradoError("No se encontro la mesa")
 
+            from backend.Salon.service import proteger_mesa
+
+            CajaRepository.bloquear_sucursal(db, id_empresa, id_sucursal)
+            proteger_mesa(db, look_up)
             look_up.activo = False
             repo.guardar_cambios(db)
             db.commit()

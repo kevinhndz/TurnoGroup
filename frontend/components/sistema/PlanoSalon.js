@@ -25,8 +25,8 @@ export default function PlanoSalon({
   const [zona, setZona] = useState('todas');
   const [zoom, setZoom] = useState(1);
   const zonas = [...new Set(datos.mesas.map((m) => m.zona))];
-  const alto = Math.max(900, ...datos.mesas.map(m=>m.y+200));
-  const ancho = Math.max(1240, ...datos.mesas.map(m=>m.x+200));
+  const alto = Math.max(900, ...datos.mesas.map((m) => m.y + 200));
+  const ancho = Math.max(1240, ...datos.mesas.map((m) => m.x + 200));
   const mesas = datos.mesas.filter((m) => zona === 'todas' || m.zona === zona);
   return (
     <div className="tg-salon-map-card">
@@ -65,7 +65,11 @@ export default function PlanoSalon({
         <svg
           className="tg-salon-floor"
           viewBox={`0 0 ${ancho} ${alto}`}
-          style={{ width: `${zoom * 100}%`, minWidth: `${660 * zoom}px` }}
+          style={{
+            width: `${zoom * 100}%`,
+            minWidth: `${660 * zoom}px`,
+            touchAction: editando ? 'none' : 'pan-x pan-y',
+          }}
           aria-label="Mapa de mesas y sillas"
         >
           <defs>
@@ -84,7 +88,7 @@ export default function PlanoSalon({
               />
             </pattern>
           </defs>
-          <rect width="1240" height="900" rx="25" fill="url(#salon-cuadricula)" />
+          <rect width={ancho} height={alto} rx="25" fill="url(#salon-cuadricula)" />
           <text x="620" y="30" textAnchor="middle" className="tg-salon-floor-title">
             {editando
               ? 'ARRASTRA LAS MESAS · O USA LAS FLECHAS'
@@ -105,7 +109,7 @@ export default function PlanoSalon({
                   Math.max(
                     0,
                     Math.min(
-                      1100,
+                      4000,
                       m.x +
                         (e.key === 'ArrowLeft' ? -10 : e.key === 'ArrowRight' ? 10 : 0),
                     ),
@@ -113,7 +117,7 @@ export default function PlanoSalon({
                   Math.max(
                     0,
                     Math.min(
-                      700,
+                      7000,
                       m.y + (e.key === 'ArrowUp' ? -10 : e.key === 'ArrowDown' ? 10 : 0),
                     ),
                   ),

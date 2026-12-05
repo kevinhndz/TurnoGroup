@@ -9,14 +9,13 @@ import PrepararMesas from './PrepararMesas';
 import CalendarioFinanzas from './CalendarioFinanzas';
 import PlanoSalon, { HorariosMesa } from './PlanoSalon';
 
-const dia = () => new Intl.DateTimeFormat('en-CA').format(new Date());
 const horario = (m) =>
   `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 export default function Salon() {
   const { sesion } = usarSesion();
   const gerente = sesion.rol_empresa === 'Gerente';
-  const [fecha, setFecha] = useState(dia);
-  const [minuto, setMinuto] = useState(720);
+  const [fecha, setFecha] = useState(null);
+  const [minuto, setMinuto] = useState(null);
   const [minutos, setMinutos] = useState(90);
   const [personas, setPersonas] = useState(2);
   const [datos, setDatos] = useState(null);
@@ -41,7 +40,7 @@ export default function Salon() {
       controlador = new AbortController();
       try {
         const d = await api(
-          `/salon/plano?fecha=${fecha}&minuto=${minuto}&minutos=${minutos}&personas=${personas}`,
+          `/salon/plano?${new URLSearchParams({ minutos, personas, ...(fecha ? { fecha } : {}), ...(minuto !== null ? { minuto } : {}) })}`,
           { signal: controlador.signal },
         );
         if (vigente) {
@@ -120,13 +119,13 @@ export default function Salon() {
       <Mensaje error={error} aviso={aviso} />
       <div className="tg-salon-toolbar tg-card">
         <div>
-          <strong>{fecha}</strong>
+          <strong>{fecha || d?.fecha || 'Hoy'}</strong>
           <small>{d?.zona_horaria} · actualización cada 20 s</small>
         </div>
         {d && (
           <CalendarioFinanzas
-            desde={fecha}
-            hasta={fecha}
+            desde={fecha || d.fecha}
+            hasta={fecha || d.fecha}
             zona={d.zona_horaria}
             aplicar={(r) => {
               setFecha(r.desde);
@@ -140,7 +139,7 @@ export default function Salon() {
         <Campo label="Hora de llegada">
           <input
             type="time"
-            value={horario(minuto)}
+            value={horario(minuto ?? d?.minuto ?? 720)}
             onChange={(e) => {
               if (e.target.value) {
                 const [h, m] = e.target.value.split(':').map(Number);
@@ -254,9 +253,9 @@ export default function Salon() {
                               min={campo === 'capacidad' ? 1 : 0}
                               max={
                                 campo === 'x'
-                                  ? 1100
+                                  ? 4000
                                   : campo === 'y'
-                                    ? 700
+                                    ? 7000
                                     : campo === 'capacidad'
                                       ? 1000
                                       : undefined
@@ -282,6 +281,7 @@ export default function Salon() {
                         ))}
                         <Campo label="Forma">
                           <select
+                            aria-label="Forma"
                             value={mesa.forma}
                             onChange={(e) =>
                               setBorrador((ms) =>
@@ -650,7 +650,8 @@ export default function Salon() {
       {reserva && (
         <Modal titulo="Reservar este horario" cerrar={() => setReserva(null)}>
           <p>
-            {reserva.nombre} · {fecha} · {horario(minuto)} · {minutos} min
+            {reserva.nombre} · {fecha || d.fecha} · {horario(minuto ?? d?.minuto ?? 720)}{' '}
+            · {minutos} min
           </p>
           <form
             className="tg-form"

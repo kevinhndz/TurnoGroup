@@ -13,6 +13,8 @@ from backend.Pedidos.tabla import Pedidos
 from backend.Reservas.tabla import Reservas
 from backend.Reservas.repository import ReservaRepository
 from backend.Sucursales.tabla import Sucursales
+from backend.ServiciosSucursales.tabla import ServiciosSucursales
+from backend.TiposServicio.tabla import TiposServicio
 from backend.Salon.tabla import (
     ConfiguracionSalon,
     OcupacionesSalon,
@@ -37,6 +39,49 @@ def configuracion(db, sucursal):
     )
 
 
+def mesas_habilitadas(db, sucursal):
+    return (
+        db.query(ServiciosSucursales)
+        .join(TiposServicio, TiposServicio.id == ServiciosSucursales.id_tipo_servicio)
+        .filter(
+            ServiciosSucursales.id_sucursal == sucursal,
+            ServiciosSucursales.habilitado.is_(True),
+            ServiciosSucursales.mesas_habilitadas.is_(True),
+            TiposServicio.clave_concepto == "comer_aqui",
+        )
+        .first()
+        is not None
+    )
+
+
+def proteger_mesa(db, mesa):
+    exigir(
+        not any(mid == mesa.id for mid, v in visitas(db, mesa.id_sucursal)),
+        "La mesa tiene una visita activa",
+        409,
+    )
+    reservas = (
+        db.query(Reservas.id)
+        .filter(
+            Reservas.id_sucursal == mesa.id_sucursal,
+            Reservas.estado == "Confirmada",
+            Reservas.fin > ahora(),
+            or_(
+                Reservas.id_mesa == mesa.id,
+                Reservas.id.in_(
+                    db.query(ReservaMesas.id_reserva).filter_by(id_mesa=mesa.id)
+                ),
+            ),
+        )
+        .first()
+    )
+    exigir(
+        not reservas,
+        "La mesa tiene reservas futuras; reasignalas antes de cambiarla",
+        409,
+    )
+
+
 def bloquear(db, contexto):
     local = CajaRepository.bloquear_sucursal(
         db, contexto["id_empresa"], contexto["id_sucursal"]
@@ -46,6 +91,11 @@ def bloquear(db, contexto):
     exigir(
         modulos_efectivos(negocio, local)["mesas"],
         "Las mesas estan deshabilitadas",
+        403,
+    )
+    exigir(
+        mesas_habilitadas(db, local.id),
+        "Las mesas no estan habilitadas en los servicios del local",
         403,
     )
     return local
@@ -118,8 +168,8 @@ def visitas(db, sucursal):
 def validar_reserva(db, mesas, inicio, fin, personas, excluir=None, publica=False):
     ids = [m.id for m in mesas]
     exigir(
-        all(m.estado_salon != "FueraServicio" for m in mesas),
-        "Una mesa esta fuera de servicio",
+        all(m.estado_salon == "Libre" for m in mesas),
+        "Una mesa esta pendiente de limpieza o fuera de servicio",
         409,
     )
     exigir(
@@ -175,6 +225,16 @@ def rango_local(db, sucursal, fecha):
 
 def plano(db, contexto, fecha, minuto=None, minutos=None, personas=1, publico=False):
     sucursal = contexto["id_sucursal"]
+    local = db.get(Sucursales, sucursal)
+    negocio_efectivo = db.get(Empresas, contexto["id_empresa"])
+    exigir(
+        local
+        and local.id_empresa == contexto["id_empresa"]
+        and modulos_efectivos(negocio_efectivo, local)["mesas"]
+        and mesas_habilitadas(db, sucursal),
+        "Las mesas estan deshabilitadas",
+        403,
+    )
     cfg = configuracion(db, sucursal)
     inicio_dia, fin_dia, negocio, zona = rango_local(db, sucursal, fecha)
     hoy = datetime.now(zona).date()
@@ -186,13 +246,7 @@ def plano(db, contexto, fecha, minuto=None, minutos=None, personas=1, publico=Fa
     minuto = (
         minuto
         if minuto is not None
-        else max(
-            cfg.apertura,
-            min(
-                cfg.cierre - 15,
-                datetime.now(zona).hour * 60 + datetime.now(zona).minute,
-            ),
-        )
+        else datetime.now(zona).hour * 60 + datetime.now(zona).minute
     )
 
     # Construyo horas locales antes de convertir; no asumo dias de 24 h con horario de verano.
@@ -225,8 +279,6 @@ def plano(db, contexto, fecha, minuto=None, minutos=None, personas=1, publico=Fa
             Reservas.fin > inicio_dia,
         )
         .all()
-        if ReservaRepository.habilitado(db, sucursal)
-        else []
     )
     # La aritmetica temporal se hace en Python para funcionar igual en PostgreSQL y SQLite.
     miembros = defaultdict(list)

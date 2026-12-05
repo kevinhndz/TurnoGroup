@@ -23,14 +23,17 @@ router = APIRouter(tags=["Salon"])
 
 @router.get("/salon/plano")
 def plano(
-    fecha: date,
+    fecha: date | None = None,
     minuto: int | None = Query(None, ge=0, le=1439),
     minutos: int | None = Query(None, ge=15, le=480),
     personas: int = Query(1, ge=1, le=1000),
     ctx=Depends(obtener_contexto),
     db: Session = Depends(abrir_puerta_bd),
 ):
-    return s.plano(db, ctx, fecha, minuto, minutos, personas)
+    zona = ZoneInfo(db.get(Empresas, ctx["id_empresa"]).zona_horaria)
+    return s.plano(
+        db, ctx, fecha or datetime.now(zona).date(), minuto, minutos, personas
+    )
 
 
 @router.get("/salon/configuracion")

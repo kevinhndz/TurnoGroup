@@ -40,6 +40,7 @@ export default function CalendarioFinanzas({
   return (
     <>
       <button
+        type="button"
         className="tg-button tg-finance-calendar-button"
         onClick={() => setAbierto(true)}
       >
@@ -107,6 +108,7 @@ function Selector({ desde, hasta, zona, aplicar, cerrar, titulo, soloDia }) {
         </p>
         <div className="tg-finance-segment" aria-label="Selección de fechas">
           <button
+            type="button"
             aria-pressed={modo === 'dia'}
             onClick={() => {
               setModo('dia');
@@ -117,6 +119,7 @@ function Selector({ desde, hasta, zona, aplicar, cerrar, titulo, soloDia }) {
           </button>
           {!soloDia && (
             <button
+              type="button"
               aria-pressed={modo === 'rango'}
               onClick={() => {
                 setModo('rango');
@@ -130,6 +133,7 @@ function Selector({ desde, hasta, zona, aplicar, cerrar, titulo, soloDia }) {
         </div>
         <div className="tg-finance-calendar-nav">
           <button
+            type="button"
             className="tg-icon-button"
             aria-label="Mes anterior"
             disabled={mes === '2000-01'}
@@ -164,6 +168,7 @@ function Selector({ desde, hasta, zona, aplicar, cerrar, titulo, soloDia }) {
             </select>
           </label>
           <button
+            type="button"
             className="tg-icon-button"
             aria-label="Mes siguiente"
             disabled={mes === '2100-12'}
@@ -213,12 +218,14 @@ function Selector({ desde, hasta, zona, aplicar, cerrar, titulo, soloDia }) {
         )}
         <div className="tg-finance-calendar-actions">
           <button
+            type="button"
             className="tg-button tg-secondary"
             onClick={() => aplicar({ desde: hoy, hasta: hoy })}
           >
             Ver hoy
           </button>
           <button
+            type="button"
             className="tg-button tg-primary"
             disabled={!fin || excesivo}
             onClick={() => aplicar({ desde: inicio, hasta: fin })}

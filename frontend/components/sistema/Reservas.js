@@ -1,4 +1,5 @@
 'use client';
+import NuevaReservaSalon from './NuevaReservaSalon';
 import FiltrosListado, { useFiltrosListado } from './FiltrosListado';
 
 import { useState } from 'react';
@@ -67,6 +68,15 @@ export default function Reservas() {
       setOcupado(false);
     }
   }
+  if (edicion && !edicion.id)
+    return (
+      <NuevaReservaSalon
+        terminar={() => {
+          setEdicion(null);
+          datos.recargar();
+        }}
+      />
+    );
   return (
     <>
       <div className="tg-section-heading">
@@ -84,7 +94,7 @@ export default function Reservas() {
       </div>
       <p>
         <Link className="tg-button tg-secondary" href="/panel/mesas">
-          Elegir mesa y horario en el plano del salón →
+          Nueva reserva con plano de mesas →
         </Link>
       </p>
       <Mensaje error={error || datos.error} aviso={aviso} />

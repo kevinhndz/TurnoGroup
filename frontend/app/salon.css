@@ -309,3 +309,49 @@ html[data-tema='glass'] .tg-salon-seat .tg-salon-table-caption {
     grid-template-columns: 1fr;
   }
 }
+
+.tg-reserva-pasos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  list-style: none;
+  padding: 0;
+  margin: 24px 0;
+}
+.tg-reserva-pasos li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0.6;
+}
+.tg-reserva-pasos b {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #a77e7c;
+  border-radius: 50%;
+}
+.tg-reserva-pasos [aria-current='step'] {
+  opacity: 1;
+  font-weight: 700;
+}
+.tg-reserva-pasos [aria-current='step'] b {
+  background: #63313a;
+  color: white;
+}
+.tg-reserva-horarios {
+  margin-top: 24px;
+  border-top: 1px solid #a77e7c40;
+  padding-top: 16px;
+}
+.tg-reserva-horarios summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.tg-reserva-confirmada {
+  padding: 32px;
+}
+.tg-reserva-confirmada button {
+  margin: 8px;
+}

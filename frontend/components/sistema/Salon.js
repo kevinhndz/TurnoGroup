@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import NuevaReservaSalon from './NuevaReservaSalon';
 import { useEffect, useState } from 'react';
 import { usarSesion } from './Sesion';
 import { api, fechaLocal } from '../../lib/api';
@@ -12,6 +13,36 @@ import PlanoSalon, { HorariosMesa } from './PlanoSalon';
 const horario = (m) =>
   `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 export default function Salon() {
+  const { reservasHabilitadas } = usarSesion();
+  const [operacion, setOperacion] = useState(false);
+  return (
+    <>
+      {reservasHabilitadas && (
+        <nav className="tg-tabs" aria-label="Mesas y reservas">
+          <button
+            aria-current={!operacion ? 'page' : undefined}
+            onClick={() => setOperacion(false)}
+          >
+            Nueva reserva
+          </button>
+          <button
+            aria-current={operacion ? 'page' : undefined}
+            onClick={() => setOperacion(true)}
+          >
+            Administrar salón
+          </button>
+        </nav>
+      )}
+      {reservasHabilitadas && !operacion ? (
+        <NuevaReservaSalon />
+      ) : (
+        <AdministracionSalon />
+      )}
+    </>
+  );
+}
+
+function AdministracionSalon() {
   const { sesion } = usarSesion();
   const gerente = sesion.rol_empresa === 'Gerente';
   const [fecha, setFecha] = useState(null);

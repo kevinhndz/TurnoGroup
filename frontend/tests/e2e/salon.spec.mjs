@@ -27,7 +27,7 @@ for (const [nombre, viewport] of [
       await entrar(page);
       const creada = await api(context, '/mesas/', 'POST', {
         nombre: `Recepcion ${nombre}`,
-        ...(nombre === 'computadora' ? {} : { capacidad: 4 }),
+        capacidad: 2,
       });
       expect(creada.status()).toBe(201);
       const mesa = await creada.json();
@@ -87,7 +87,23 @@ for (const [nombre, viewport] of [
         path: `../.archivos/e2e/recepcion-${nombre}.png`,
         fullPage: true,
       });
+      const guardandoReserva = page.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname.replace(/\/$/, '') === '/api/backend/reservas' &&
+          r.request().method() === 'POST' &&
+          r.status() !== 308,
+      );
       await page.getByRole('button', { name: 'Confirmar reserva', exact: true }).click();
+      const reservaGuardada = await (await guardandoReserva).json();
+      const duplicada = await api(context, '/reservas/', 'POST', {
+        id_mesa: mesa.id,
+        cliente: 'Segundo intento',
+        personas: 2,
+        inicio: reservaGuardada.inicio + 'Z',
+        fin: reservaGuardada.fin + 'Z',
+      });
+      expect(duplicada.status()).toBe(409);
+
       await expect(
         page.getByRole('heading', { name: 'La mesa está reservada', exact: true }),
       ).toBeVisible();
@@ -316,4 +332,108 @@ test('reserva publica muestra horarios sin datos privados y confirma la mesa', a
   } finally {
     await invitado.close();
   }
+});
+
+test('configuro cada mesa con sus propias plazas desde recepcion', async ({
+  page,
+  context,
+}) => {
+  await entrar(page);
+  await page.goto('/panel/reservas');
+  await page.getByRole('button', { name: '+ Crear reserva', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Configurar mesas y capacidades', exact: true })
+    .click();
+  const modal = page.getByRole('dialog', { name: 'Mesas y capacidades del local' });
+  for (const [nombre, capacidad] of [
+    ['Pareja configurada', 2],
+    ['Familia configurada', 6],
+  ]) {
+    await modal.getByLabel('Nombre de la nueva mesa', { exact: true }).fill(nombre);
+    await modal
+      .getByLabel('Capacidad de la nueva mesa', { exact: true })
+      .fill(String(capacidad));
+    const respuesta = page.waitForResponse(
+      (r) =>
+        new URL(r.url()).pathname.replace(/\/$/, '') === '/api/backend/mesas' &&
+        r.request().method() === 'POST' &&
+        r.status() !== 308,
+    );
+    await modal.getByRole('button', { name: 'Crear mesa', exact: true }).click();
+    const r = await respuesta;
+    expect(r.status()).toBe(201);
+    expect((await r.json()).capacidad).toBe(capacidad);
+    await expect(
+      modal.getByLabel('Nombre de la nueva mesa', { exact: true }),
+    ).toHaveValue('');
+  }
+});
+
+test('otra terminal reserva la mesa y al volver desaparece de las disponibles', async ({
+  page,
+  context,
+}) => {
+  await entrar(page);
+  const mesa = await (
+    await api(context, '/mesas/', 'POST', {
+      nombre: 'Mesa entre terminales',
+      capacidad: 2,
+    })
+  ).json();
+  await page.goto('/panel/reservas');
+  await page.getByRole('button', { name: '+ Crear reserva', exact: true }).click();
+  await expect(page.getByLabel('Hora de llegada', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Elegir día de reserva', exact: true }).click();
+  const calendario = page.getByRole('dialog', { name: 'Elige el día de la reserva' });
+  const dia = new Date(Date.now() + 2 * 86400000 - 6 * 3600000);
+  await calendario
+    .getByLabel('Mes del calendario')
+    .selectOption(String(dia.getUTCMonth() + 1));
+  await calendario
+    .getByLabel('Año del calendario')
+    .selectOption(String(dia.getUTCFullYear()));
+  await calendario
+    .getByRole('button', {
+      name: dia.toLocaleDateString('es-HN', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }),
+      exact: true,
+    })
+    .click();
+  await calendario.getByRole('button', { name: 'Aplicar fechas', exact: true }).click();
+  await page.getByLabel('Hora de llegada', { exact: true }).fill('18:00');
+  await page.getByRole('button', { name: 'Buscar disponibilidad', exact: true }).click();
+  const figura = page.getByRole('button', { name: /^Mesa entre terminales,/ });
+  await figura.click();
+  await expect(
+    page.getByRole('button', { name: 'Confirmar reserva', exact: true }),
+  ).toBeVisible();
+  const d = await (
+    await api(
+      context,
+      `/salon/plano?fecha=${dia.toISOString().slice(0, 10)}&minuto=1080&minutos=90&personas=2&ajuste_exacto=true`,
+    )
+  ).json();
+  expect(
+    (
+      await api(context, '/reservas/', 'POST', {
+        id_mesa: mesa.id,
+        cliente: 'Otra recepcion',
+        personas: 2,
+        inicio: d.inicio + 'Z',
+        fin: d.fin + 'Z',
+      })
+    ).status(),
+  ).toBe(201);
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(figura).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Confirmar reserva', exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByText('NO DISPONIBLE EN ESTE HORARIO', { exact: true }),
+  ).toBeVisible();
 });

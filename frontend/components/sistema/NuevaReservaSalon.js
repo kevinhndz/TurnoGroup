@@ -2,11 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../lib/api';
-import { Campo, Mensaje } from './Controles';
+import { Campo, Mensaje, Modal } from './Controles';
+import { usarSesion } from './Sesion';
+import PrepararMesas from './PrepararMesas';
 import CalendarioFinanzas from './CalendarioFinanzas';
 import PlanoSalon, { HorariosMesa, horaSalon } from './PlanoSalon';
 
 export default function NuevaReservaSalon({ terminar }) {
+  const { sesion } = usarSesion();
+  const [configurando, setConfigurando] = useState(false);
   const [contexto, setContexto] = useState(null);
   const [filtros, setFiltros] = useState(null);
   const [resultado, setResultado] = useState(null);
@@ -28,6 +32,7 @@ export default function NuevaReservaSalon({ terminar }) {
           minuto: Math.min(1425, Math.ceil(d.minuto / 15) * 15),
           minutos: d.duracion,
           personas: 2,
+          ajuste_exacto: true,
         });
       })
       .catch((e) => {
@@ -71,6 +76,41 @@ export default function NuevaReservaSalon({ terminar }) {
       if (numero === solicitud.current) setOcupado(false);
     }
   }
+  useEffect(() => {
+    if (!resultado || guardando) return;
+    let vigente = true;
+    let controlador;
+    async function actualizar() {
+      if (document.visibilityState !== 'visible') return;
+      controlador?.abort();
+      controlador = new AbortController();
+      try {
+        const d = await api(`/salon/plano?${new URLSearchParams(filtros)}`, {
+          signal: controlador.signal,
+        });
+        if (vigente) setResultado(d);
+      } catch (e) {
+        if (vigente && e.name !== 'AbortError') setError(e.message);
+      }
+    }
+    const intervalo = setInterval(actualizar, 20000);
+    window.addEventListener('focus', actualizar);
+    document.addEventListener('visibilitychange', actualizar);
+    return () => {
+      vigente = false;
+      controlador?.abort();
+      clearInterval(intervalo);
+      window.removeEventListener('focus', actualizar);
+      document.removeEventListener('visibilitychange', actualizar);
+    };
+  }, [
+    resultado?.inicio,
+    resultado?.fin,
+    resultado?.fecha,
+    filtros,
+    guardando,
+    !!resultado,
+  ]);
   const mesa = resultado?.mesas.find((m) => m.id === seleccion);
   const hora = (minuto) =>
     `${String(Math.floor(minuto / 60)).padStart(2, '0')}:${String(minuto % 60).padStart(2, '0')}`;
@@ -129,6 +169,24 @@ export default function NuevaReservaSalon({ terminar }) {
         ))}
       </ol>
       <Mensaje error={error} />
+      {sesion.rol_empresa === 'Gerente' && (
+        <button className="tg-button tg-secondary" onClick={() => setConfigurando(true)}>
+          Configurar mesas y capacidades
+        </button>
+      )}
+      {configurando && (
+        <Modal
+          titulo="Mesas y capacidades del local"
+          cerrar={() => setConfigurando(false)}
+        >
+          <PrepararMesas
+            guardar={() => {
+              setResultado(null);
+              setSeleccion(null);
+            }}
+          />
+        </Modal>
+      )}
       {!filtros ? (
         <p role="status">Preparando la búsqueda…</p>
       ) : !contexto.reservas_habilitadas ? (
@@ -191,6 +249,15 @@ export default function NuevaReservaSalon({ terminar }) {
                 onChange={(e) => cambiar({ personas: e.target.value })}
               />
             </Campo>
+            <Campo label="Tamaño de mesa">
+              <select
+                value={String(filtros.ajuste_exacto)}
+                onChange={(e) => cambiar({ ajuste_exacto: e.target.value === 'true' })}
+              >
+                <option value="true">Mesa de {filtros.personas} plazas</option>
+                <option value="false">Permitir mesas más grandes</option>
+              </select>
+            </Campo>
             <button className="tg-button tg-primary" disabled={ocupado}>
               {ocupado ? 'Buscando…' : 'Buscar disponibilidad'}
             </button>
@@ -216,6 +283,12 @@ export default function NuevaReservaSalon({ terminar }) {
                   personas
                 </span>
               </div>
+              {resultado.mesas.some((m) => m.capacidad_grupo === null) && (
+                <p className="tg-salon-estimate">
+                  Hay mesas sin capacidad configurada. El gerente debe indicar sus plazas
+                  en Configuración o Administrar salón antes de ofrecerlas.
+                </p>
+              )}
               {!resultado.mesas.some((m) => m.disponible) && (
                 <p className="tg-salon-estimate">
                   No hay mesas disponibles para esta búsqueda. Consulta los horarios de

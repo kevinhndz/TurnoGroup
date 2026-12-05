@@ -108,6 +108,14 @@ Las pruebas de navegador verifican el plano en computadora, tablet y celular,
 edición de posición, visita con pedido, pago sin liberar mesa, limpieza y reserva
 pública sin sesión.
 
-Las mesas existentes sin capacidad definida permiten reservas internas cuando el
-horario esta libre, igual que el formulario anterior. No se interpreta la falta de
-capacidad como cero plazas. La reserva publica exige capacidad conocida.
+Cada mesa se crea con nombre y capacidad propios. Las mesas antiguas sin capacidad
+quedan pendientes de configurar y no admiten nuevas reservas. Desde Nueva reserva
+→ Configurar mesas y capacidades se pueden crear mesas y completar las existentes.
+No se asignan capacidades inventadas ni se cambian reservas guardadas.
+
+La busqueda propone por defecto mesas con tantas plazas como personas. Permitir
+mesas mas grandes es una eleccion explicita. Reservar la misma mesa o grupo en
+horarios que se cruzan se rechaza, incluso si la pantalla quedo abierta en otra
+terminal. La disponibilidad se actualiza cada 20 segundos y al volver a la ventana.
+Una mesa de dos plazas no admite reservas de mas de dos personas; al agotarse las
+mesas de dos no aparecen mesas de cuatro o seis sin elegir esa alternativa.

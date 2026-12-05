@@ -6,6 +6,7 @@ import { Campo, Mensaje, Modal } from './Controles';
 import { usarSesion } from './Sesion';
 import PrepararMesas from './PrepararMesas';
 import CalendarioFinanzas from './CalendarioFinanzas';
+import HoraReserva from './HoraReserva';
 import PlanoSalon, { HorariosMesa, horaSalon } from './PlanoSalon';
 
 export default function NuevaReservaSalon({ terminar }) {
@@ -27,9 +28,16 @@ export default function NuevaReservaSalon({ terminar }) {
     api('/salon/plano', { signal: controlador.signal })
       .then((d) => {
         setContexto(d);
+        const proximaHora = Math.max(d.apertura, Math.ceil(d.minuto / 15) * 15);
+        const siguienteDia = proximaHora + d.duracion > d.cierre;
+        const fechaInicial = siguienteDia
+          ? new Date(Date.parse(`${d.fecha}T12:00:00Z`) + 86400000)
+              .toISOString()
+              .slice(0, 10)
+          : d.fecha;
         setFiltros({
-          fecha: d.fecha,
-          minuto: Math.min(1425, Math.ceil(d.minuto / 15) * 15),
+          fecha: fechaInicial,
+          minuto: siguienteDia ? d.apertura : proximaHora,
           minutos: d.duracion,
           personas: 2,
           ajuste_exacto: true,
@@ -212,19 +220,13 @@ export default function NuevaReservaSalon({ terminar }) {
                 soloDia
               />
             </div>
-            <Campo label="Hora de llegada">
-              <input
-                type="time"
-                required
-                value={hora(filtros.minuto)}
-                onChange={(e) => {
-                  if (e.target.value) {
-                    const [h, m] = e.target.value.split(':').map(Number);
-                    cambiar({ minuto: h * 60 + m });
-                  }
-                }}
-              />
-            </Campo>
+            <HoraReserva
+              minuto={filtros.minuto}
+              apertura={contexto.apertura}
+              cierre={contexto.cierre}
+              duracion={filtros.minutos}
+              cambiar={(minuto) => cambiar({ minuto })}
+            />
             <Campo label="Duración">
               <select
                 value={filtros.minutos}

@@ -13,6 +13,13 @@ async function entrar(page) {
   await page.getByRole('button', { name: 'Entrar a mi negocio', exact: true }).click();
   await expect(page).toHaveURL(/\/panel/);
 }
+async function elegirHora(page, hora) {
+  await page.locator('.tg-hora-reserva summary').click();
+  await page
+    .locator('.tg-hora-reserva-lista button')
+    .filter({ hasText: new RegExp(`^${hora}`) })
+    .click();
+}
 for (const [nombre, viewport] of [
   ['computadora', { width: 1440, height: 1000 }],
   ['tablet', { width: 820, height: 1180 }],
@@ -36,7 +43,7 @@ for (const [nombre, viewport] of [
       await expect(
         page.getByRole('heading', { name: 'Nueva reserva', exact: true }),
       ).toBeVisible();
-      await expect(page.getByLabel('Hora de llegada', { exact: true })).toBeVisible();
+      await expect(page.locator('.tg-hora-reserva summary')).toBeVisible();
       await expect(
         page.getByRole('button', { name: new RegExp(`^Recepcion ${nombre},`) }),
       ).toHaveCount(0);
@@ -61,7 +68,7 @@ for (const [nombre, viewport] of [
       await calendario
         .getByRole('button', { name: 'Aplicar fechas', exact: true })
         .click();
-      await page.getByLabel('Hora de llegada', { exact: true }).fill('12:00');
+      await elegirHora(page, '12:00');
       await page
         .getByRole('button', { name: 'Buscar disponibilidad', exact: true })
         .click();
@@ -72,7 +79,7 @@ for (const [nombre, viewport] of [
       await expect(
         page.getByRole('button', { name: 'Confirmar reserva', exact: true }),
       ).toBeVisible();
-      await page.getByLabel('Hora de llegada', { exact: true }).fill('13:00');
+      await elegirHora(page, '1:00');
       await expect(
         page.getByRole('button', { name: 'Confirmar reserva', exact: true }),
       ).toHaveCount(0);
@@ -382,7 +389,7 @@ test('otra terminal reserva la mesa y al volver desaparece de las disponibles', 
   ).json();
   await page.goto('/panel/reservas');
   await page.getByRole('button', { name: '+ Crear reserva', exact: true }).click();
-  await expect(page.getByLabel('Hora de llegada', { exact: true })).toBeVisible();
+  await expect(page.locator('.tg-hora-reserva summary')).toBeVisible();
   await page.getByRole('button', { name: 'Elegir día de reserva', exact: true }).click();
   const calendario = page.getByRole('dialog', { name: 'Elige el día de la reserva' });
   const dia = new Date(Date.now() + 2 * 86400000 - 6 * 3600000);
@@ -404,7 +411,7 @@ test('otra terminal reserva la mesa y al volver desaparece de las disponibles', 
     })
     .click();
   await calendario.getByRole('button', { name: 'Aplicar fechas', exact: true }).click();
-  await page.getByLabel('Hora de llegada', { exact: true }).fill('18:00');
+  await elegirHora(page, '6:00 p. m.');
   await page.getByRole('button', { name: 'Buscar disponibilidad', exact: true }).click();
   const figura = page.getByRole('button', { name: /^Mesa entre terminales,/ });
   await figura.click();

@@ -10,6 +10,7 @@ export BACKEND_URL="${BACKEND_URL:-http://127.0.0.1:8000}"
 export PUBLIC_ORIGIN="http://localhost:3000"
 export TURNO_LOCAL="true"
 export TRUST_REVERSE_PROXY="false"
+export TURNO_NEXT_DIR=".next-local"
 cd "$(dirname "$0")/frontend"
 
 echo "Comprobando backend en $BACKEND_URL..."
@@ -56,6 +57,18 @@ fi
 echo "Ejecutando frontend solo en esta computadora: http://localhost:3000"
 if [ "${1:-}" = "--dev" ]; then
   exec npm run dev -- --hostname 127.0.0.1 --port 3000
+fi
+
+if ! node --input-type=module -e '
+import net from "node:net";
+const servidor = net.createServer();
+servidor.once("error", () => {
+  console.error("El puerto 3000 ya esta en uso. Deten el frontend anterior antes de volver a ejecutar ./start.sh.");
+  process.exitCode = 1;
+});
+servidor.listen(3000, "127.0.0.1", () => servidor.close());
+'; then
+  exit 1
 fi
 
 echo "Compilando las paginas antes de abrir el sistema..."

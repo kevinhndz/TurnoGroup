@@ -52,6 +52,18 @@ export default function PedidoNuevo({
 
 function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
   const { sesion, mesasHabilitadas } = usarSesion();
+  const [visitaEnlace, setVisitaEnlace] = useState(null);
+  useEffect(() => {
+    if (editar) return;
+    const q = new URLSearchParams(window.location.search);
+    if (
+      /^[1-9]\d*$/.test(q.get('mesa') || '') &&
+      /^[1-9]\d*$/.test(q.get('visita') || '')
+    ) {
+      setVisitaEnlace({ mesa: Number(q.get('mesa')), visita: Number(q.get('visita')) });
+      setModoRapido(false);
+    }
+  }, [editar]);
   const [modoRapido, setModoRapido] = useState(!!sesion.venta_rapida && !editar);
   const [paso, setPaso] = useState(incrustado ? 'revision' : 'catalogo');
   const [categoria, setCategoria] = useState('todas');
@@ -224,16 +236,19 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
     if (datos.datos)
       setSeleccion((anterior) => ({
         ...anterior,
+        ...(visitaEnlace ? { id_mesa: String(visitaEnlace.mesa) } : {}),
         id_tipo_servicio:
           anterior.id_tipo_servicio ||
-          datos.datos.servicios.find(
-            (item) => !modoRapido || item.clave_concepto !== 'domicilio',
+          datos.datos.servicios.find((item) =>
+            visitaEnlace
+              ? item.clave_concepto === 'comer_aqui'
+              : !modoRapido || item.clave_concepto !== 'domicilio',
           )?.id_tipo_servicio ||
           '',
         id_metodo_pago:
           anterior.id_metodo_pago || datos.datos.pagos[0]?.id_metodo_pago || '',
       }));
-  }, [datos.datos]);
+  }, [datos.datos, visitaEnlace]);
 
   useEffect(() => {
     if (!editar || restaurado.current) return;
@@ -274,10 +289,12 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
 
   const cuerpo = {
     venta_rapida: modoRapido,
+    ...(visitaEnlace ? { id_ocupacion: visitaEnlace.visita } : {}),
     id_tipo_servicio: Number(seleccion.id_tipo_servicio),
     id_metodo_pago: Number(seleccion.id_metodo_pago),
-    id_mesa:
-      seleccion.id_mesa && seleccion.id_mesa !== 'mostrador'
+    id_mesa: visitaEnlace
+      ? visitaEnlace.mesa
+      : seleccion.id_mesa && seleccion.id_mesa !== 'mostrador'
         ? Number(seleccion.id_mesa)
         : null,
     id_descuento: seleccion.id_descuento ? Number(seleccion.id_descuento) : null,
@@ -750,6 +767,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                       valor={seleccion.id_mesa}
                       cambiar={(valor) => cambiar('id_mesa', valor)}
                       editar={editar}
+                      visita={visitaEnlace?.visita}
                     />
                   )}
                 <details open={!modoRapido}>

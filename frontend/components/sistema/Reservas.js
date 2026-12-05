@@ -2,6 +2,7 @@
 import FiltrosListado, { useFiltrosListado } from './FiltrosListado';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { usarSesion } from './Sesion';
 import { useDatos } from './Datos';
 import { Campo, Mensaje, Modal, Vacio } from './Controles';
@@ -17,6 +18,7 @@ const horaInput = (valor) => {
 
 export default function Reservas() {
   const { sesion, reservasHabilitadas } = usarSesion();
+  const [historial, setHistorial] = useState(null);
   const [pagina, setPagina] = useState(1);
   const filtros = useFiltrosListado();
   const [estado, setEstado] = useState('Confirmada');
@@ -47,7 +49,9 @@ export default function Reservas() {
       !window.confirm(
         tipo === 'cancelar'
           ? '¿Cancelar esta reserva?'
-          : '¿Marcar que el cliente ya fue atendido?',
+          : tipo === 'ausencia'
+            ? '¿Registrar que el cliente no se presentó?'
+            : '¿Registrar la llegada y ocupar su mesa?',
       )
     )
       return;
@@ -78,7 +82,30 @@ export default function Reservas() {
           + Crear reserva
         </button>
       </div>
+      <p>
+        <Link className="tg-button tg-secondary" href="/panel/mesas">
+          Elegir mesa y horario en el plano del salón →
+        </Link>
+      </p>
       <Mensaje error={error || datos.error} aviso={aviso} />
+      {historial && (
+        <Modal titulo="Historial de la reserva" cerrar={() => setHistorial(null)}>
+          {historial.length ? (
+            historial.map((r) => (
+              <div key={r.id} className="tg-salon-event">
+                <strong>{r.accion}</strong>
+                <span>
+                  {fechaLocal(r.fecha)} ·{' '}
+                  {r.id_usuario ? `Responsable #${r.id_usuario}` : 'Reserva pública'}
+                </span>
+                <p>{r.detalle}</p>
+              </div>
+            ))
+          ) : (
+            <p>Esta reserva es anterior al historial del salón.</p>
+          )}
+        </Modal>
+      )}
       <div className="tg-card tg-table-card">
         <div className="tg-toolbar">
           <FiltrosListado
@@ -92,6 +119,7 @@ export default function Reservas() {
             ['Confirmada', 'Confirmadas'],
             ['Atendida', 'Atendidas'],
             ['Cancelada', 'Canceladas'],
+            ['Ausente', 'Ausencias'],
             ['', 'Todas'],
           ].map(([valor, label]) => (
             <button
@@ -142,6 +170,18 @@ export default function Reservas() {
                     <td>{fechaLocal(item.fin)}</td>
                     <td>{item.estado}</td>
                     <td>
+                      <button
+                        onClick={async () => {
+                          try {
+                            const r = await api(`/salon/historial?id_reserva=${item.id}`);
+                            setHistorial(r.data);
+                          } catch (e) {
+                            setError(e.message);
+                          }
+                        }}
+                      >
+                        Ver historial
+                      </button>
                       {item.estado === 'Confirmada' && (
                         <div className="tg-row-actions">
                           <button disabled={ocupado} onClick={() => setEdicion(item)}>
@@ -151,7 +191,13 @@ export default function Reservas() {
                             disabled={ocupado}
                             onClick={() => accion(item, 'atender')}
                           >
-                            Atendida
+                            Registrar llegada
+                          </button>
+                          <button
+                            disabled={ocupado}
+                            onClick={() => accion(item, 'ausencia')}
+                          >
+                            No se presentó
                           </button>
                           <button
                             disabled={ocupado}

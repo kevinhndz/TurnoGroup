@@ -15,6 +15,7 @@ import Equipo from './Equipo';
 import Bitacora from './Bitacora';
 import Pedidos from './Pedidos';
 import Reservas from './Reservas';
+import Salon from './Salon';
 import Finanzas from './Finanzas';
 import Administracion from './Administracion';
 import Catalogo from './Catalogo';
@@ -65,6 +66,7 @@ function Contenido({ seccion }) {
         detalle="El gerente puede habilitarla en los servicios de esta sucursal."
       />
     );
+  if (seccion === 'mesas') return <Salon />;
   if (seccion === 'sucursales')
     return gerente ? (
       <SeccionAdministrativa>

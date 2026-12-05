@@ -9,6 +9,36 @@ import { useDatos } from './Datos';
 import { Campo, Mensaje, Modal, Vacio } from './Controles';
 import { api, listarTodo, fechaLocal } from '../../lib/api';
 
+function detalleEvento(detalle, mesas) {
+  if (!detalle) return '';
+  const anterior = detalle.match(
+    /^Campos: .*?; mesas \[([^\]]*)\]; (.*?) - (.*?); (\d+) personas$/,
+  );
+  if (anterior) {
+    const nombres = anterior[1]
+      .split(',')
+      .map((id) => mesas.find((mesa) => mesa.id === Number(id))?.nombre)
+      .filter(Boolean);
+    return [
+      nombres.length ? `Mesa${nombres.length > 1 ? 's' : ''}: ${nombres.join(', ')}` : '',
+      `${fechaLocal(anterior[2])} a ${fechaLocal(anterior[3])}`,
+      `${anterior[4]} personas`,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
+  return detalle.replace(/; cambios: (.*)$/, (_, campos) => ` · Actualizó: ${campos}`);
+}
+
+const nombreAccion = (accion) =>
+  ({
+    'Reserva creada': 'Reserva creada',
+    'Reserva editada': 'Reserva modificada',
+    'Reserva Atendida': 'Cliente recibido',
+    'Reserva Ausente': 'Cliente no se presentó',
+    'Reserva Cancelada': 'Reserva cancelada',
+  })[accion] || accion;
+
 const horaInput = (valor) => {
   if (!valor) return '';
   const fecha = new Date(valor + (/Z$|[+-]\d\d:\d\d$/.test(valor) ? '' : 'Z'));
@@ -100,20 +130,35 @@ export default function Reservas() {
       <Mensaje error={error || datos.error} aviso={aviso} />
       {historial && (
         <Modal titulo="Historial de la reserva" cerrar={() => setHistorial(null)}>
-          {historial.length ? (
-            historial.map((r) => (
-              <div key={r.id} className="tg-salon-event">
-                <strong>{r.accion}</strong>
-                <span>
-                  {fechaLocal(r.fecha)} ·{' '}
-                  {r.id_usuario ? `Responsable #${r.id_usuario}` : 'Reserva pública'}
-                </span>
-                <p>{r.detalle}</p>
+          <div className="tg-reservation-history">
+            <p className="tg-reservation-history-intro">
+              Cambios y actividad registrados para esta reserva.
+            </p>
+            {historial.length ? (
+              <ol className="tg-reservation-timeline">
+                {historial.map((r) => (
+                  <li key={r.id} className="tg-reservation-timeline-item">
+                    <span className="tg-reservation-timeline-dot" aria-hidden="true" />
+                    <div className="tg-reservation-timeline-card">
+                      <div className="tg-reservation-timeline-heading">
+                        <strong>{nombreAccion(r.accion)}</strong>
+                        <time>{fechaLocal(r.fecha)}</time>
+                      </div>
+                      <span className="tg-reservation-timeline-author">
+                        {r.id_usuario ? `Personal · #${r.id_usuario}` : 'Reserva pública'}
+                      </span>
+                      <p>{detalleEvento(r.detalle, d?.mesas || [])}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <div className="tg-reservation-history-empty">
+                <strong>Aún no hay movimientos</strong>
+                <span>Los cambios de esta reserva aparecerán aquí.</span>
               </div>
-            ))
-          ) : (
-            <p>Esta reserva es anterior al historial del salón.</p>
-          )}
+            )}
+          </div>
         </Modal>
       )}
       <div className="tg-card tg-table-card">

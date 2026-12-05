@@ -59,6 +59,16 @@ class ReservaService:
                 for k, v in json.model_dump().items()
                 if look_up and getattr(look_up, k) != v
             ]
+            nombres_cambios = {
+                "id_mesa": "mesa",
+                "cliente": "cliente",
+                "telefono": "telefono",
+                "personas": "cantidad de personas",
+                "inicio": "hora de inicio",
+                "fin": "hora de fin",
+                "estado": "estado",
+                "nota": "nota",
+            }
             if look_up:
                 for campo, valor in json.model_dump().items():
                     setattr(look_up, campo, valor)
@@ -79,7 +89,17 @@ class ReservaService:
                 db,
                 contexto,
                 "Reserva editada" if id else "Reserva creada",
-                f"Campos: {cambios or ['nueva reserva']}; mesas {[m.id for m in mesas]}; {json.inicio.isoformat()} - {json.fin.isoformat()}; {json.personas} personas",
+                (
+                    f"{look_up.cliente}; mesa(s): {', '.join(m.nombre for m in mesas)}; "
+                    f"{json.inicio.isoformat()} - {json.fin.isoformat()}; "
+                    f"{json.personas} personas"
+                    + (
+                        "; cambios: "
+                        + ", ".join(nombres_cambios.get(c, c) for c in cambios)
+                        if cambios
+                        else ""
+                    )
+                ),
                 json.id_mesa,
                 look_up.id,
             )

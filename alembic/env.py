@@ -43,6 +43,7 @@ from backend.Pedidos.tabla import Pedidos, DetallesPedidos
 from backend.Encuestas.tabla import Encuesta
 from backend.Cajas.tabla import Cajas
 from backend.Reservas.tabla import Reservas
+from backend.Salon import tabla as tablas_salon
 from backend.Suscripciones.tabla import (
     Suscripciones,
     TarjetasSuscripcion,

@@ -31,6 +31,7 @@ class Pedidos(miclaseBase):
     id_tipo_servicio = Column(Integer, ForeignKey("tipos_servicio.id"), nullable=False)
     id_metodo_pago = Column(Integer, ForeignKey("metodos_pago.id"), nullable=False)
     id_mesa = Column(Integer, ForeignKey("mesas.id"))
+    id_ocupacion = Column(Integer, ForeignKey("ocupaciones_salon.id"), nullable=True)
     id_descuento = Column(Integer, ForeignKey("descuentos.id"))
     id_caja = Column(Integer, ForeignKey("cajas.id"))
     id_usuario_cobro = Column(Integer, ForeignKey("usuarios.id"))

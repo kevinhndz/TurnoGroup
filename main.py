@@ -61,6 +61,9 @@ app.add_middleware(AuditoriaSeguridad)
 
 from backend.Operacion.router import router as routeroperacion
 
+from backend.Salon.router import router as routersalon
+
+app.include_router(routersalon)
 app.include_router(routeroperacion)
 app.include_router(routerbitacora)
 app.include_router(routerpedidos)

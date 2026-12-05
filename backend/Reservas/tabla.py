@@ -8,7 +8,8 @@ class Reservas(miclaseBase):
     __table_args__ = (
         CheckConstraint("fin > inicio AND personas > 0", name="ck_reserva_horario"),
         CheckConstraint(
-            "estado IN ('Confirmada','Atendida','Cancelada')", name="ck_reserva_estado"
+            "estado IN ('Confirmada','Atendida','Cancelada','Ausente')",
+            name="ck_reserva_estado",
         ),
     )
     id = Column(Integer, primary_key=True)
@@ -17,7 +18,7 @@ class Reservas(miclaseBase):
         Integer, ForeignKey("sucursales.id"), nullable=False, index=True
     )
     id_mesa = Column(Integer, ForeignKey("mesas.id"), nullable=False, index=True)
-    id_usuario = Column(Integer, ForeignKey("usuarios.id"), nullable=False)
+    id_usuario = Column(Integer, ForeignKey("usuarios.id"), nullable=True)
     cliente = Column(String(100), nullable=False)
     telefono = Column(String(30))
     personas = Column(Integer, nullable=False)
@@ -25,3 +26,9 @@ class Reservas(miclaseBase):
     fin = Column(DateTime, nullable=False)
     estado = Column(String(15), nullable=False, default="Confirmada")
     nota = Column(String(500))
+
+    origen = Column(
+        String(15), nullable=False, default="Personal", server_default="Personal"
+    )
+    clave_publica = Column(String(36), nullable=True, unique=True)
+    referencia = Column(String(40), nullable=True, unique=True)

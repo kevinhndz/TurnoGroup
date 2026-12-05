@@ -15,6 +15,7 @@ class Revisar_Json_Pedido(BaseModel):
     id_tipo_servicio: int = Field(gt=0)
     id_metodo_pago: int = Field(gt=0)
     id_mesa: int | None = Field(default=None, gt=0)
+    id_ocupacion: int | None = Field(default=None, gt=0)
     id_descuento: int | None = Field(default=None, gt=0)
     venta_rapida: bool = False
     cliente: str | None = Field(default=None, min_length=1, max_length=100)

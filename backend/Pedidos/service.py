@@ -1,3 +1,4 @@
+from datetime import timedelta
 from core.capacidades import puede
 import hashlib
 import json as codificar
@@ -22,6 +23,7 @@ class PedidoService:
             "id_tipo_servicio",
             "id_metodo_pago",
             "id_mesa",
+            "id_ocupacion",
             "id_descuento",
             "cliente",
             "telefono",
@@ -116,31 +118,64 @@ class PedidoService:
                 "Domicilio requiere nombre y direccion del cliente",
             )
 
+        from backend.Salon import service as salon
+        from backend.Salon.tabla import OcupacionesSalon, OcupacionMesas
+
+        visita_id = json.id_ocupacion
+        if excluir:
+            anterior_pedido = repo.buscar(db, excluir, empresa, sucursal)
+            visita_id = visita_id or anterior_pedido.id_ocupacion
+            exigir(
+                json.id_mesa == anterior_pedido.id_mesa,
+                "Cierra la visita antes de cambiar la mesa del pedido",
+                409,
+            )
+        exigir(
+            json.id_mesa is not None or visita_id is None, "La visita requiere una mesa"
+        )
         if json.id_mesa is not None:
             exigir(
                 servicio[1] == "comer_aqui" and servicio[0].mesas_habilitadas,
                 "La gestion de mesas no esta habilitada",
             )
+            mesa = repo.mesa(db, json.id_mesa, sucursal)
+            exigir(mesa is not None, "No se encontro la mesa", 404)
             exigir(
-                repo.mesa(db, json.id_mesa, sucursal) is not None,
-                "No se encontro la mesa",
-                404,
-            )
-            exigir(
-                not repo.mesa_ocupada(db, json.id_mesa, sucursal, excluir),
-                "La mesa ya tiene un pedido abierto",
+                mesa.estado_salon == "Libre",
+                "La mesa necesita limpieza o esta fuera de servicio",
                 409,
             )
-
-        if json.id_mesa is not None:
-            registro_encontrado = None
-
-            for mesa_actual in PedidoService.mesas_service(db, contexto, excluir):
-                if mesa_actual["id"] == json.id_mesa:
-                    registro_encontrado = mesa_actual["estado"]
-                    break
-            estado = registro_encontrado
-            exigir(estado == "Disponible", "La mesa ya no esta disponible", 409)
+            if visita_id:
+                visita = (
+                    db.query(OcupacionesSalon)
+                    .join(
+                        OcupacionMesas,
+                        OcupacionMesas.id_ocupacion == OcupacionesSalon.id,
+                    )
+                    .filter(
+                        OcupacionesSalon.id == visita_id,
+                        OcupacionesSalon.id_sucursal == sucursal,
+                        OcupacionesSalon.salida.is_(None),
+                        OcupacionMesas.id_mesa == json.id_mesa,
+                    )
+                    .first()
+                )
+                exigir(visita, "La visita no corresponde a esta mesa o ya termino", 409)
+            else:
+                ids = [m.id for m in salon.grupo(db, sucursal, json.id_mesa)]
+                exigir(
+                    not any(mid in ids for mid, v in salon.visitas(db, sucursal)),
+                    "La mesa ya esta ocupada; selecciona su visita activa",
+                    409,
+                )
+                cfg = salon.configuracion(db, sucursal)
+                exigir(
+                    not salon.cruces(
+                        db, ids, ahora(), ahora() + timedelta(minutes=cfg.duracion)
+                    ),
+                    "La estancia se cruza con una reserva",
+                    409,
+                )
         campos_2 = {}
         valores_unicos = set()
 
@@ -217,6 +252,8 @@ class PedidoService:
             clave = str(json.clave_operacion)
             solicitud = json.model_dump(mode="json", exclude={"clave_operacion"})
             # Mantengo la huella de las operaciones anteriores a la venta rapida.
+            if solicitud.get("id_ocupacion") is None:
+                solicitud.pop("id_ocupacion", None)
             if not json.venta_rapida:
                 solicitud.pop("venta_rapida")
             huella = hashlib.sha256(
@@ -257,6 +294,21 @@ class PedidoService:
                 **calculo,
             )
 
+            if json.id_mesa and not json.id_ocupacion:
+                from backend.Salon.service import entrada, configuracion
+                from backend.Salon.schema import Entrada
+
+                visita = entrada(
+                    db,
+                    contexto,
+                    Entrada(
+                        id_mesa=json.id_mesa,
+                        personas=1,
+                        minutos=configuracion(db, sucursal).duracion,
+                    ),
+                    confirmar=False,
+                )
+                nuevo_pedido.id_ocupacion = visita["id"]
             if json.cobrado:
                 PedidoService.aplicar_cobro(
                     nuevo_pedido, json.id_metodo_pago, db, contexto
@@ -368,7 +420,7 @@ class PedidoService:
             filas = calculo.pop("detalles")
 
             for campo, valor in {
-                **json.model_dump(exclude={"detalles"}),
+                **json.model_dump(exclude={"detalles", "id_ocupacion"}),
                 **calculo,
             }.items():
                 setattr(look_up, campo, valor)
@@ -528,43 +580,48 @@ class PedidoService:
     @staticmethod
     def mesas_service(db, contexto, excluir=None):
         empresa, sucursal = alcance(contexto)
-        instante = ahora()
-        consulta = repo.consultar_mesas_ocupadas(db, empresa, sucursal)
+        from backend.Salon.service import visitas
+        from backend.Salon.tabla import OcupacionesSalon
 
-        if excluir:
-            consulta = consulta.filter(Pedidos.id != excluir)
-        ocupadas = set()
-
-        for (id_actual,) in consulta.all():
-            if id_actual:
-                ocupadas.add(id_actual)
-        reservadas = set()
-
-        for (id_actual_2,) in repo.listar_mesas_reservadas(
-            db, empresa, sucursal, instante
-        ):
-            reservadas.add(id_actual_2)
-        elementos_9 = []
-
-        for mesa_actual_3 in repo.listar_mesas_activas(db, sucursal):
-            elementos_9.append(
-                {
-                    "id": mesa_actual_3.id,
-                    "nombre": mesa_actual_3.nombre,
-                    "capacidad": mesa_actual_3.capacidad,
-                    "estado": (
+        activas = {mid: v for mid, v in visitas(db, sucursal)}
+        propia = (
+            repo.buscar(db, excluir, empresa, sucursal).id_ocupacion
+            if excluir
+            else None
+        )
+        reservadas = {
+            mid
+            for (mid,) in repo.listar_mesas_reservadas(db, empresa, sucursal, ahora())
+        }
+        return [
+            {
+                "id": m.id,
+                "nombre": m.nombre,
+                "capacidad": m.capacidad,
+                "estado": (
+                    "Disponible"
+                    if propia and m.id in activas and activas[m.id].id == propia
+                    else (
                         "Ocupada"
-                        if mesa_actual_3.id in ocupadas
+                        if m.id in activas
                         else (
                             "Reservada"
-                            if mesa_actual_3.id in reservadas
-                            else "Disponible"
+                            if m.id in reservadas
+                            else (
+                                m.estado_salon
+                                if m.estado_salon != "Libre"
+                                else "Disponible"
+                            )
                         )
-                    ),
-                }
-            )
-
-        return elementos_9
+                    )
+                ),
+                "id_ocupacion": activas[m.id].id if m.id in activas else None,
+                "salida_estimada": (
+                    activas[m.id].fin_estimado if m.id in activas else None
+                ),
+            }
+            for m in repo.listar_mesas_activas(db, sucursal)
+        ]
 
     @staticmethod
     def consultar_operacion_service(clave_operacion, db, contexto):

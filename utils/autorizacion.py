@@ -11,6 +11,20 @@ ROLES_EMPRESA = ("Gerente", "Administrador", "Mesero")
 
 # Rutas conocidas por la capa de autorizacion.
 RUTAS_CON_PERMISO = {
+    ("GET", "/salon/plano"),
+    ("PATCH", "/salon/plano"),
+    ("GET", "/salon/configuracion"),
+    ("PATCH", "/salon/configuracion"),
+    ("POST", "/salon/mesas/{id}/estado"),
+    ("POST", "/salon/llegadas"),
+    ("POST", "/salon/visitas/{id}/salida"),
+    ("GET", "/salon/historial"),
+    ("GET", "/salon/espera"),
+    ("POST", "/salon/espera"),
+    ("POST", "/salon/espera/{id}/cancelar"),
+    ("GET", "/reservas-publicas/{codigo}"),
+    ("POST", "/reservas-publicas/{codigo}"),
+    ("POST", "/reservas/{id}/ausencia"),
     ("GET", "/operacion/actual"),
     ("PATCH", "/operacion/empresa"),
     ("PATCH", "/operacion/sucursal"),
@@ -265,6 +279,9 @@ def autorizar_ruta(request: Request, db: Session = Depends(abrir_puerta_bd)):
     if (metodo, ruta) not in RUTAS_CON_PERMISO:
         obtener_sesion(request, db)
         raise HTTPException(403, "Esta ruta no tiene permisos definidos")
+    if ruta == "/reservas-publicas/{codigo}" and metodo in ("GET", "POST"):
+        revisar_solicitud_sesion(request)
+        return
     if ruta == "/salud" and metodo == "GET":
         return
     if ruta == "/encuestas/invitacion/{token}" and metodo in ("GET", "POST"):
@@ -343,6 +360,20 @@ def autorizar_ruta(request: Request, db: Session = Depends(abrir_puerta_bd)):
         raise HTTPException(404, "No se encontro el recurso")
 
     modulo = ruta.split("/")[1]
+    if modulo == "salon":
+        obtener_sucursal(contexto)
+        if not contexto.get("modulos", {}).get("mesas", True):
+            raise HTTPException(403, "Las mesas estan deshabilitadas")
+        if metodo == "PATCH":
+            if rol != "Gerente":
+                raise HTTPException(
+                    403, "Solo el gerente configura el plano y la reserva publica"
+                )
+        elif metodo != "GET" and not any(
+            puede(contexto, p) for p in ("vender", "reservas", "entregar")
+        ):
+            raise HTTPException(403, "No tienes responsabilidad de atencion del salon")
+        return
     if empresa is not None and modulo != "suscripciones":
         from backend.Suscripciones.repository import SuscripcionRepository
         from backend.Suscripciones.service import SuscripcionService

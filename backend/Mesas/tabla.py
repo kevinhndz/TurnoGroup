@@ -15,3 +15,15 @@ class Mesas(miclaseBase, PoderAuditor):
     nombre = Column(String(60), nullable=False)
     capacidad = Column(Integer, nullable=True)
     activo = Column(Boolean, default=True, nullable=False)
+
+    plano_x = Column(Integer, nullable=True)
+    plano_y = Column(Integer, nullable=True)
+    zona = Column(String(60), nullable=False, default="Salon", server_default="Salon")
+    forma = Column(
+        String(15), nullable=False, default="cuadrada", server_default="cuadrada"
+    )
+    grupo = Column(String(60), nullable=True)
+    publica = Column(Boolean, nullable=False, default=False, server_default="false")
+    estado_salon = Column(
+        String(20), nullable=False, default="Libre", server_default="Libre"
+    )

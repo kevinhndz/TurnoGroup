@@ -156,45 +156,47 @@ export default function Finanzas() {
               </small>
             </div>
             <div className="tg-finance-grid">
-              <section className="tg-finance-card tg-finance-top">
-                <div>
-                  <span className="tg-finance-caption">Ingresos cobrados</span>
-                  <strong className="tg-finance-number">
-                    {dinero(d.total_cobrado, d.moneda)}
-                  </strong>
-                  <span
-                    className={`tg-finance-delta ${Number(d.variacion) < 0 ? 'is-negative' : ''}`}
-                  >
-                    {d.variacion === null
-                      ? 'Sin cobros en el periodo anterior'
-                      : `${Number(d.variacion) >= 0 ? '↑' : '↓'} ${Math.abs(Number(d.variacion))}% frente al periodo anterior`}
-                  </span>
-                  <p>
-                    Promedio por pedido <b>{dinero(d.promedio_pedido, d.moneda)}</b>
-                  </p>
-                </div>
-                <CurvaVentas series={d.series} moneda={d.moneda} />
-              </section>
-              <section className="tg-finance-card tg-finance-top">
-                <div>
-                  <span className="tg-finance-caption">Pedidos cobrados</span>
-                  <strong className="tg-finance-number">
-                    {d.pedidos.toLocaleString('es-HN')}
-                  </strong>
-                  <p>Distribución por hora de cobro</p>
-                  <div className="tg-finance-legend">
-                    <span>
-                      <i style={{ background: '#ff8a22' }} />
-                      Actual
+              <div className="tg-finance-peak-panel">
+                <section className="tg-finance-card tg-finance-top">
+                  <div>
+                    <span className="tg-finance-caption">Ingresos cobrados</span>
+                    <strong className="tg-finance-number">
+                      {dinero(d.total_cobrado, d.moneda)}
+                    </strong>
+                    <span
+                      className={`tg-finance-delta ${Number(d.variacion) < 0 ? 'is-negative' : ''}`}
+                    >
+                      {d.variacion === null
+                        ? 'Sin cobros en el periodo anterior'
+                        : `${Number(d.variacion) >= 0 ? '↑' : '↓'} ${Math.abs(Number(d.variacion))}% frente al periodo anterior`}
                     </span>
-                    <span>
-                      <i style={{ background: '#8b3dff' }} />
-                      Anterior
-                    </span>
+                    <p>
+                      Promedio por pedido <b>{dinero(d.promedio_pedido, d.moneda)}</b>
+                    </p>
                   </div>
-                </div>
-                <HorasPedidos horas={d.horas} />
-              </section>
+                  <CurvaVentas series={d.series} moneda={d.moneda} />
+                </section>
+                <section className="tg-finance-card tg-finance-top">
+                  <div>
+                    <span className="tg-finance-caption">Pedidos cobrados</span>
+                    <strong className="tg-finance-number">
+                      {d.pedidos.toLocaleString('es-HN')}
+                    </strong>
+                    <p>Distribución por hora de cobro</p>
+                    <div className="tg-finance-legend">
+                      <span>
+                        <i style={{ background: '#ff8a22' }} />
+                        Actual
+                      </span>
+                      <span>
+                        <i style={{ background: '#8b3dff' }} />
+                        Anterior
+                      </span>
+                    </div>
+                  </div>
+                  <HorasPedidos horas={d.horas} />
+                </section>
+              </div>
               <section
                 className={`tg-finance-card tg-finance-categories ${!d.categorias.length ? 'is-empty' : ''}`}
               >

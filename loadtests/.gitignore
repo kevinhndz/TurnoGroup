@@ -1,0 +1,10 @@
+# Entorno virtual y archivos privados de esta herramienta local.
+.venv/
+.env.loadtest
+.auditoria.log
+api-loadtest.log
+api-pool80.log
+resultados_pool80.json
+resultados_post_pedidos_300.json
+__pycache__/
+*.pyc

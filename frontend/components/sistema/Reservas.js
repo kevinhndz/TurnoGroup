@@ -1,11 +1,43 @@
 'use client';
+import NuevaReservaSalon from './NuevaReservaSalon';
 import FiltrosListado, { useFiltrosListado } from './FiltrosListado';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { usarSesion } from './Sesion';
 import { useDatos } from './Datos';
 import { Campo, Mensaje, Modal, Vacio } from './Controles';
 import { api, listarTodo, fechaLocal } from '../../lib/api';
+
+function detalleEvento(detalle, mesas) {
+  if (!detalle) return '';
+  const anterior = detalle.match(
+    /^Campos: .*?; mesas \[([^\]]*)\]; (.*?) - (.*?); (\d+) personas$/,
+  );
+  if (anterior) {
+    const nombres = anterior[1]
+      .split(',')
+      .map((id) => mesas.find((mesa) => mesa.id === Number(id))?.nombre)
+      .filter(Boolean);
+    return [
+      nombres.length ? `Mesa${nombres.length > 1 ? 's' : ''}: ${nombres.join(', ')}` : '',
+      `${fechaLocal(anterior[2])} a ${fechaLocal(anterior[3])}`,
+      `${anterior[4]} personas`,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
+  return detalle.replace(/; cambios: (.*)$/, (_, campos) => ` · Actualizó: ${campos}`);
+}
+
+const nombreAccion = (accion) =>
+  ({
+    'Reserva creada': 'Reserva creada',
+    'Reserva editada': 'Reserva modificada',
+    'Reserva Atendida': 'Cliente recibido',
+    'Reserva Ausente': 'Cliente no se presentó',
+    'Reserva Cancelada': 'Reserva cancelada',
+  })[accion] || accion;
 
 const horaInput = (valor) => {
   if (!valor) return '';
@@ -17,6 +49,7 @@ const horaInput = (valor) => {
 
 export default function Reservas() {
   const { sesion, reservasHabilitadas } = usarSesion();
+  const [historial, setHistorial] = useState(null);
   const [pagina, setPagina] = useState(1);
   const filtros = useFiltrosListado();
   const [estado, setEstado] = useState('Confirmada');
@@ -47,7 +80,9 @@ export default function Reservas() {
       !window.confirm(
         tipo === 'cancelar'
           ? '¿Cancelar esta reserva?'
-          : '¿Marcar que el cliente ya fue atendido?',
+          : tipo === 'ausencia'
+            ? '¿Registrar que el cliente no se presentó?'
+            : '¿Registrar la llegada y ocupar su mesa?',
       )
     )
       return;
@@ -63,6 +98,15 @@ export default function Reservas() {
       setOcupado(false);
     }
   }
+  if (edicion && !edicion.id)
+    return (
+      <NuevaReservaSalon
+        terminar={() => {
+          setEdicion(null);
+          datos.recargar();
+        }}
+      />
+    );
   return (
     <>
       <div className="tg-section-heading">
@@ -78,7 +122,45 @@ export default function Reservas() {
           + Crear reserva
         </button>
       </div>
+      <p>
+        <Link className="tg-button tg-secondary" href="/panel/mesas">
+          Nueva reserva con plano de mesas →
+        </Link>
+      </p>
       <Mensaje error={error || datos.error} aviso={aviso} />
+      {historial && (
+        <Modal titulo="Historial de la reserva" cerrar={() => setHistorial(null)}>
+          <div className="tg-reservation-history">
+            <p className="tg-reservation-history-intro">
+              Cambios y actividad registrados para esta reserva.
+            </p>
+            {historial.length ? (
+              <ol className="tg-reservation-timeline">
+                {historial.map((r) => (
+                  <li key={r.id} className="tg-reservation-timeline-item">
+                    <span className="tg-reservation-timeline-dot" aria-hidden="true" />
+                    <div className="tg-reservation-timeline-card">
+                      <div className="tg-reservation-timeline-heading">
+                        <strong>{nombreAccion(r.accion)}</strong>
+                        <time>{fechaLocal(r.fecha)}</time>
+                      </div>
+                      <span className="tg-reservation-timeline-author">
+                        {r.id_usuario ? `Personal · #${r.id_usuario}` : 'Reserva pública'}
+                      </span>
+                      <p>{detalleEvento(r.detalle, d?.mesas || [])}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <div className="tg-reservation-history-empty">
+                <strong>Aún no hay movimientos</strong>
+                <span>Los cambios de esta reserva aparecerán aquí.</span>
+              </div>
+            )}
+          </div>
+        </Modal>
+      )}
       <div className="tg-card tg-table-card">
         <div className="tg-toolbar">
           <FiltrosListado
@@ -92,6 +174,7 @@ export default function Reservas() {
             ['Confirmada', 'Confirmadas'],
             ['Atendida', 'Atendidas'],
             ['Cancelada', 'Canceladas'],
+            ['Ausente', 'Ausencias'],
             ['', 'Todas'],
           ].map(([valor, label]) => (
             <button
@@ -142,6 +225,18 @@ export default function Reservas() {
                     <td>{fechaLocal(item.fin)}</td>
                     <td>{item.estado}</td>
                     <td>
+                      <button
+                        onClick={async () => {
+                          try {
+                            const r = await api(`/salon/historial?id_reserva=${item.id}`);
+                            setHistorial(r.data);
+                          } catch (e) {
+                            setError(e.message);
+                          }
+                        }}
+                      >
+                        Ver historial
+                      </button>
                       {item.estado === 'Confirmada' && (
                         <div className="tg-row-actions">
                           <button disabled={ocupado} onClick={() => setEdicion(item)}>
@@ -151,7 +246,13 @@ export default function Reservas() {
                             disabled={ocupado}
                             onClick={() => accion(item, 'atender')}
                           >
-                            Atendida
+                            Registrar llegada
+                          </button>
+                          <button
+                            disabled={ocupado}
+                            onClick={() => accion(item, 'ausencia')}
+                          >
+                            No se presentó
                           </button>
                           <button
                             disabled={ocupado}

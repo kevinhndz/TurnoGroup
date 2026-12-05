@@ -153,7 +153,9 @@ def test_cobro_sin_caja_y_permisos_de_roles(client, db, datos, operacion):
     assert client.get("/suscripciones/actual").status_code == 403
 
 
-def test_cancelar_conserva_historial_y_libera_mesa(client, db, datos, operacion):
+def test_cancelar_conserva_historial_y_requiere_salida_y_limpieza(
+    client, db, datos, operacion
+):
     cuerpo = pedido(datos, operacion, id_mesa=operacion["mesa"])
     creado = client.post("/pedidos/", json=cuerpo).json()
     assert (
@@ -170,6 +172,24 @@ def test_cancelar_conserva_historial_y_libera_mesa(client, db, datos, operacion)
         == "Cancelado"
     )
     assert client.get(f'/pedidos/{creado["id"]}').status_code == 200
+    assert (
+        client.post(
+            "/pedidos/", json=pedido(datos, operacion, id_mesa=operacion["mesa"])
+        ).status_code
+        == 409
+    )
+    assert (
+        client.post(f'/salon/visitas/{creado["id_ocupacion"]}/salida').status_code
+        == 200
+    )
+    assert (
+        client.post(
+            f'/salon/mesas/{operacion["mesa"]}/estado',
+            json={"estado": "Libre", "motivo": "Limpieza terminada"},
+        ).status_code
+        == 200
+    )
+
     assert (
         client.post(
             "/pedidos/", json=pedido(datos, operacion, id_mesa=operacion["mesa"])

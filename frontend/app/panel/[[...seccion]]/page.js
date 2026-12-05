@@ -20,6 +20,7 @@ const secciones = new Set([
   'pedidos',
   'bitacora',
   'finanzas',
+  'asistencia',
   'encuestas',
   'administracion',
   'reservas',

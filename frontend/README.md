@@ -15,6 +15,11 @@ npm run dev
 Abre http://localhost:3000. Para usar el sistema con el backend encendido,
 ejecuta `./start.sh` desde la raiz del proyecto: compila primero y sirve la
 version optimizada, sin compilar cada pagina durante la navegacion.
+El arranque local usa `frontend/.next-local`, separado de las compilaciones y
+pruebas que usan `frontend/.next`. No recompiles la carpeta que esta sirviendo
+un proceso activo: sus referencias a CSS y JavaScript pueden quedar desfasadas.
+`./start.sh` comprueba que el puerto 3000 este libre antes de compilar.
+
 Usa `./start.sh --dev` cuando necesites recarga automatica al editar codigo;
 ese modo muestra el indicador de Next.js y puede tardar al abrir nuevas rutas.
 El modo compilado local permite HTTP solo con origen y backend de loopback;

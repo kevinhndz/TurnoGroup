@@ -1,4 +1,5 @@
 const config = {
+  distDir: process.env.TURNO_NEXT_DIR || '.next',
   poweredByHeader: false,
   async redirects() {
     if (process.env.NODE_ENV !== 'development') return [];

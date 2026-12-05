@@ -15,7 +15,7 @@ router = APIRouter(prefix="/reservas", tags=["Reservas"])
 @router.get("/")
 def listar(
     filtros=Depends(filtros_listado),
-    estado: Literal["Confirmada", "Atendida", "Cancelada"] | None = None,
+    estado: Literal["Confirmada", "Atendida", "Cancelada", "Ausente"] | None = None,
     pagina_actual: int = Query(1, ge=1),
     limite: int = Query(10, ge=1, le=100),
     contexto=Depends(obtener_contexto),
@@ -68,3 +68,12 @@ def atender(
     db: Session = Depends(abrir_puerta_bd),
 ):
     return service.accion_service(id, "Atendida", db, contexto)
+
+
+@router.post("/{id}/ausencia")
+def ausencia(
+    id: Annotated[int, Path(gt=0)],
+    contexto=Depends(obtener_contexto),
+    db: Session = Depends(abrir_puerta_bd),
+):
+    return service.accion_service(id, "Ausente", db, contexto)

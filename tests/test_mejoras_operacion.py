@@ -10,13 +10,21 @@ from tests.test_roles_empresas import usar_rol
 
 
 def test_preparar_mesas_sin_duplicar(client, db, datos):
-    respuesta = client.post("/mesas/preparar", json={"cantidad": 8})
+    respuesta = client.post("/mesas/preparar", json={"cantidad": 8, "capacidad": 2})
     assert respuesta.status_code == 200, respuesta.text
     assert respuesta.json()["creadas"] == 8
-    assert client.post("/mesas/preparar", json={"cantidad": 8}).json()["creadas"] == 0
+    assert (
+        client.post("/mesas/preparar", json={"cantidad": 8, "capacidad": 2}).json()[
+            "creadas"
+        ]
+        == 0
+    )
     assert db.query(Mesas).filter_by(id_sucursal=datos["sucursal"]).count() == 8
     usar_rol(client, db, datos, "Mesero")
-    assert client.post("/mesas/preparar", json={"cantidad": 9}).status_code == 403
+    assert (
+        client.post("/mesas/preparar", json={"cantidad": 9, "capacidad": 2}).status_code
+        == 403
+    )
 
 
 def test_disponibilidad_ocupada_y_reservada(client, db, datos, operacion):
@@ -29,6 +37,12 @@ def test_disponibilidad_ocupada_y_reservada(client, db, datos, operacion):
         == "Disponible"
     )
     client.post(f'/pedidos/{creada["id"]}/cancelar', json={"motivo": "Cliente cancelo"})
+    assert client.get("/pedidos/mesas").json()[0]["estado"] == "Ocupada"
+    client.post(f'/salon/visitas/{creada["id_ocupacion"]}/salida')
+    client.post(
+        f'/salon/mesas/{operacion["mesa"]}/estado',
+        json={"estado": "Libre", "motivo": "Limpieza terminada"},
+    )
     assert client.get("/pedidos/mesas").json()[0]["estado"] == "Disponible"
     db.add(
         Reservas(

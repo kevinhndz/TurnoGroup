@@ -9,6 +9,7 @@ explication.md
 # Archivos generados del frontend
 frontend/node_modules/
 frontend/.next/
+frontend/.next-local/
 frontend/out/
 frontend/.env*
 
@@ -29,3 +30,5 @@ details.md
 # Resultados locales del navegador
 frontend/test-results/
 frontend/playwright-report/
+
+security.md

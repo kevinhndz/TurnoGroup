@@ -27,18 +27,29 @@ const etiqueta = (fecha) =>
     timeZone: 'UTC',
   });
 
-export default function CalendarioFinanzas({ desde, hasta, zona, aplicar }) {
+export default function CalendarioFinanzas({
+  desde,
+  hasta,
+  zona,
+  aplicar,
+  titulo = 'Calendario de cobros',
+  etiquetaBoton = 'Elegir fecha de cobros',
+  soloDia = false,
+}) {
   const [abierto, setAbierto] = useState(false);
   return (
     <>
       <button
+        type="button"
         className="tg-button tg-finance-calendar-button"
         onClick={() => setAbierto(true)}
       >
-        <span aria-hidden="true">▦</span> Elegir fecha de cobros
+        <span aria-hidden="true">▦</span> {etiquetaBoton}
       </button>
       {abierto && (
         <Selector
+          titulo={titulo}
+          soloDia={soloDia}
           desde={desde}
           hasta={hasta}
           zona={zona}
@@ -53,7 +64,7 @@ export default function CalendarioFinanzas({ desde, hasta, zona, aplicar }) {
   );
 }
 
-function Selector({ desde, hasta, zona, aplicar, cerrar }) {
+function Selector({ desde, hasta, zona, aplicar, cerrar, titulo, soloDia }) {
   const partes = new Intl.DateTimeFormat('en', {
     timeZone: zona,
     year: 'numeric',
@@ -88,14 +99,16 @@ function Selector({ desde, hasta, zona, aplicar, cerrar }) {
     }
   }
   return (
-    <Modal titulo="Calendario de cobros" cerrar={cerrar}>
+    <Modal titulo={titulo} cerrar={cerrar}>
       <div className="tg-finance-calendar">
         <p className="tg-muted">
-          Elige qué día o período consultar. Se actualizará todo el dashboard en la zona
-          horaria de tu negocio.
+          {soloDia
+            ? 'Consulta la disponibilidad en la zona horaria del local.'
+            : 'Elige qué día o período consultar. Se actualizará todo el dashboard en la zona horaria de tu negocio.'}
         </p>
         <div className="tg-finance-segment" aria-label="Selección de fechas">
           <button
+            type="button"
             aria-pressed={modo === 'dia'}
             onClick={() => {
               setModo('dia');
@@ -104,19 +117,23 @@ function Selector({ desde, hasta, zona, aplicar, cerrar }) {
           >
             Un día
           </button>
-          <button
-            aria-pressed={modo === 'rango'}
-            onClick={() => {
-              setModo('rango');
-              setInicio(desde);
-              setFin(hasta);
-            }}
-          >
-            Un rango
-          </button>
+          {!soloDia && (
+            <button
+              type="button"
+              aria-pressed={modo === 'rango'}
+              onClick={() => {
+                setModo('rango');
+                setInicio(desde);
+                setFin(hasta);
+              }}
+            >
+              Un rango
+            </button>
+          )}
         </div>
         <div className="tg-finance-calendar-nav">
           <button
+            type="button"
             className="tg-icon-button"
             aria-label="Mes anterior"
             disabled={mes === '2000-01'}
@@ -151,6 +168,7 @@ function Selector({ desde, hasta, zona, aplicar, cerrar }) {
             </select>
           </label>
           <button
+            type="button"
             className="tg-icon-button"
             aria-label="Mes siguiente"
             disabled={mes === '2100-12'}
@@ -200,12 +218,14 @@ function Selector({ desde, hasta, zona, aplicar, cerrar }) {
         )}
         <div className="tg-finance-calendar-actions">
           <button
+            type="button"
             className="tg-button tg-secondary"
             onClick={() => aplicar({ desde: hoy, hasta: hoy })}
           >
             Ver hoy
           </button>
           <button
+            type="button"
             className="tg-button tg-primary"
             disabled={!fin || excesivo}
             onClick={() => aplicar({ desde: inicio, hasta: fin })}

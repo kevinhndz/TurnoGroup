@@ -1,6 +1,7 @@
 import { connection } from 'next/server';
 import './globals.css';
 import './sistema.css';
+import './salon.css';
 import './responsive.css';
 import './catalogo-animado.css';
 import './catalogo-mesa.css';

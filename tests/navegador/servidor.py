@@ -67,10 +67,12 @@ def preparar():
         servicio = TiposServicio(
             clave_concepto="para_llevar", nombre_visible="Para llevar"
         )
+        comer = TiposServicio(clave_concepto="comer_aqui", nombre_visible="Comer aqui")
         pago = MetodosPago(clave_concepto="efectivo", nombre_visible="Efectivo")
         db.add_all(
             [
                 servicio,
+                comer,
                 pago,
                 MetodosPago(
                     clave_concepto="transferencia", nombre_visible="Transferencia"
@@ -123,6 +125,13 @@ def preparar():
                         id_sucursal=sucursal.id,
                         id_tipo_servicio=servicio.id,
                         habilitado=True,
+                    ),
+                    ServiciosSucursales(
+                        id_sucursal=sucursal.id,
+                        id_tipo_servicio=comer.id,
+                        habilitado=True,
+                        mesas_habilitadas=True,
+                        reservas_habilitadas=True,
                     ),
                     PagosSucursales(
                         id_sucursal=sucursal.id, id_metodo_pago=pago.id, habilitado=True

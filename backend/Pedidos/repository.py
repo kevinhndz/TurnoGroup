@@ -314,17 +314,22 @@ class PedidoRepository:
 
     @staticmethod
     def listar_mesas_reservadas(db, empresa, sucursal, instante):
-        return (
-            db.query(Reservas.id_mesa)
-            .filter(
-                Reservas.id_empresa == empresa,
-                Reservas.id_sucursal == sucursal,
-                Reservas.estado == "Confirmada",
-                Reservas.inicio <= instante,
-                Reservas.fin > instante,
-            )
-            .all()
+        from backend.Salon.tabla import ReservaMesas
+
+        filtros = (
+            Reservas.id_empresa == empresa,
+            Reservas.id_sucursal == sucursal,
+            Reservas.estado == "Confirmada",
+            Reservas.inicio <= instante,
+            Reservas.fin > instante,
         )
+        principales = db.query(Reservas.id_mesa).filter(*filtros)
+        agrupadas = (
+            db.query(ReservaMesas.id_mesa)
+            .join(Reservas, Reservas.id == ReservaMesas.id_reserva)
+            .filter(*filtros)
+        )
+        return principales.union(agrupadas).all()
 
     @staticmethod
     def listar_mesas_activas(db, sucursal):

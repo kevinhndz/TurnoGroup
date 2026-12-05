@@ -12,6 +12,7 @@ const funciones = [
   ['reservas', 'Reservas'],
   ['encuestas', 'Encuestas'],
   ['finanzas', 'Finanzas'],
+  ['asistencia', 'Asistencia y horarios del equipo'],
 ];
 
 export default function Operacion() {
@@ -80,7 +81,11 @@ export default function Operacion() {
                 <input
                   type="checkbox"
                   name={clave}
-                  defaultChecked={d[alcance][clave] !== false}
+                  defaultChecked={
+                    clave === 'asistencia'
+                      ? d[alcance][clave] === true
+                      : d[alcance][clave] !== false
+                  }
                   disabled={ocupado}
                 />{' '}
                 {nombre}

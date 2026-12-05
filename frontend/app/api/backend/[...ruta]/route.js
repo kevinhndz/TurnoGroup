@@ -10,6 +10,8 @@ const colecciones = new Set([
   'usuarios',
   'pedidos',
   'reservas',
+  'salon',
+  'reservas-publicas',
   'cajas',
   'empresas',
   'categorias',

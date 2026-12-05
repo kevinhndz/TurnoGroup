@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import { Mensaje } from './Controles';
 
-export default function SelectorMesas({ valor, cambiar, editar }) {
+export default function SelectorMesas({ valor, cambiar, editar, visita }) {
   const [mesas, setMesas] = useState([]);
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(true);
@@ -57,9 +57,11 @@ export default function SelectorMesas({ valor, cambiar, editar }) {
         </button>
       </div>
       <Mensaje error={error} />
-      {seleccionada && seleccionada.estado !== 'Disponible' && (
-        <Mensaje error="Esta mesa ya no está disponible. Selecciona otra antes de registrar." />
-      )}
+      {seleccionada &&
+        seleccionada.estado !== 'Disponible' &&
+        seleccionada.id_ocupacion !== visita && (
+          <Mensaje error="Esta mesa ya no está disponible. Selecciona otra antes de registrar." />
+        )}
       {cargando ? (
         <p role="status">Consultando mesas…</p>
       ) : (
@@ -70,7 +72,10 @@ export default function SelectorMesas({ valor, cambiar, editar }) {
                 type="button"
                 key={mesa.id}
                 className={`tg-table-tile ${mesa.estado === 'Disponible' ? 'is-free' : mesa.estado === 'Ocupada' ? 'is-busy' : 'is-reserved'} ${String(valor) === String(mesa.id) ? 'is-selected' : ''}`}
-                disabled={mesa.estado !== 'Disponible' || !!error}
+                disabled={
+                  (mesa.estado !== 'Disponible' && mesa.id_ocupacion !== visita) ||
+                  !!error
+                }
                 aria-pressed={String(valor) === String(mesa.id)}
                 aria-label={`${mesa.nombre}, ${mesa.estado}`}
                 onClick={() => cambiar(String(mesa.id))}

@@ -12,7 +12,9 @@ Permiso = Literal[
     "catalogo",
     "finanzas",
 ]
-Modulo = Literal["ventas", "mesas", "reservas", "caja", "encuestas", "finanzas"]
+Modulo = Literal[
+    "ventas", "mesas", "reservas", "caja", "encuestas", "finanzas", "asistencia"
+]
 PERMISOS = (
     "vender",
     "cobrar",
@@ -23,7 +25,7 @@ PERMISOS = (
     "catalogo",
     "finanzas",
 )
-MODULOS = ("ventas", "mesas", "reservas", "caja", "encuestas", "finanzas")
+MODULOS = ("ventas", "mesas", "reservas", "caja", "encuestas", "finanzas", "asistencia")
 
 
 def permisos_efectivos(vinculo):
@@ -44,7 +46,9 @@ def permisos_efectivos(vinculo):
 def modulos_efectivos(empresa, sucursal):
     generales = empresa.modulos or {} if empresa else {}
     locales = sucursal.modulos or {} if sucursal else {}
-    efectivos = {m: generales.get(m, True) and locales.get(m, True) for m in MODULOS}
+    efectivos = {
+        m: generales.get(m, m != "asistencia") and locales.get(m, True) for m in MODULOS
+    }
     efectivos["reservas"] = efectivos["reservas"] and efectivos["mesas"]
     return efectivos
 

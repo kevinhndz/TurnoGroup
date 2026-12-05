@@ -171,7 +171,10 @@ class PedidoService:
                 cfg = salon.configuracion(db, sucursal)
                 exigir(
                     not salon.cruces(
-                        db, ids, ahora(), ahora() + timedelta(minutes=cfg.duracion)
+                        db,
+                        ids,
+                        ahora() - timedelta(minutes=cfg.limpieza),
+                        ahora() + timedelta(minutes=cfg.duracion + cfg.limpieza),
                     ),
                     "La estancia se cruza con una reserva",
                     409,

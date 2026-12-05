@@ -199,6 +199,11 @@ def validar_reserva(db, mesas, inicio, fin, personas, excluir=None, publica=Fals
     )
     for mid, visita in visitas(db, mesas[0].id_sucursal):
         if mid in ids:
+            exigir(
+                visita.fin_estimado > ahora(),
+                "La estancia supero su prevision; confirma la salida con el personal antes de reservar",
+                409,
+            )
             limite = max(
                 visita.fin_estimado + timedelta(minutes=cfg.limpieza),
                 ahora() + timedelta(minutes=cfg.limpieza),
@@ -276,7 +281,7 @@ def plano(db, contexto, fecha, minuto=None, minutos=None, personas=1, publico=Fa
             Reservas.id_empresa == negocio.id,
             Reservas.estado == "Confirmada",
             Reservas.inicio < fin_dia,
-            Reservas.fin > inicio_dia,
+            Reservas.fin > inicio_dia - timedelta(minutes=cfg.limpieza),
         )
         .all()
     )
@@ -306,9 +311,13 @@ def plano(db, contexto, fecha, minuto=None, minutos=None, personas=1, publico=Fa
         bloqueos[mid].append(
             {
                 "inicio": v.inicio,
-                "fin": max(
-                    v.fin_estimado + timedelta(minutes=cfg.limpieza),
-                    ahora() + timedelta(minutes=cfg.limpieza),
+                "fin": (
+                    fin_dia
+                    if v.fin_estimado <= ahora()
+                    else max(
+                        v.fin_estimado + timedelta(minutes=cfg.limpieza),
+                        ahora() + timedelta(minutes=cfg.limpieza),
+                    )
                 ),
                 "tipo": "Ocupacion",
                 "estimado": True,
@@ -364,7 +373,10 @@ def plano(db, contexto, fecha, minuto=None, minutos=None, personas=1, publico=Fa
                     "Ocupada"
                     if visita
                     and visita.inicio < consulta_fin
-                    and max(visita.fin_estimado, ahora()) >= consulta_inicio
+                    and (
+                        visita.fin_estimado <= ahora()
+                        or max(visita.fin_estimado, ahora()) >= consulta_inicio
+                    )
                     else "Reservada" if conflicto else "Libre"
                 )
             )
@@ -437,22 +449,17 @@ def guardar_plano(db, contexto, datos):
     for mesa in mesas:
         dato = cambios[mesa.id]
         if dato.grupo != mesa.grupo or dato.capacidad != mesa.capacidad:
-            exigir(
-                not visitas(db, contexto["id_sucursal"]),
-                "Termina las visitas antes de cambiar grupos o capacidades",
-                409,
-            )
-            exigir(
-                not db.query(Reservas.id)
+            nombres = [g for g in (mesa.grupo, dato.grupo) if g]
+            afectadas = (
+                db.query(Mesas)
                 .filter(
-                    Reservas.id_sucursal == contexto["id_sucursal"],
-                    Reservas.estado == "Confirmada",
-                    Reservas.fin > ahora(),
+                    Mesas.id_sucursal == contexto["id_sucursal"],
+                    or_(Mesas.id == mesa.id, Mesas.grupo.in_(nombres)),
                 )
-                .first(),
-                "Conserva los grupos y capacidades mientras hay reservas futuras",
-                409,
+                .all()
             )
+            for afectada in afectadas:
+                proteger_mesa(db, afectada)
         mesa.plano_x = dato.x
         mesa.plano_y = dato.y
         for campo in ("zona", "forma", "capacidad", "grupo", "publica"):
@@ -498,7 +505,8 @@ def entrada(db, contexto, datos, confirmar=True):
         409,
     )
     exigir(
-        datos.personas <= sum(m.capacidad or 0 for m in mesas),
+        any(m.capacidad is None for m in mesas)
+        or datos.personas <= sum(m.capacidad or 0 for m in mesas),
         "Supera la capacidad de la mesa o grupo",
     )
     reserva = None

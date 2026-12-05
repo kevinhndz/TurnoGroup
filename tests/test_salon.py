@@ -139,6 +139,15 @@ def test_fuera_de_servicio_y_estancia_vencida_no_liberan_automaticamente(
     db.get(OcupacionesSalon, v["id"]).fin_estimado = ahora() - timedelta(minutes=1)
     db.commit()
     assert client.get("/pedidos/mesas").json()[0]["estado"] == "Ocupada"
+    d = plano(
+        client,
+        (datetime.now(timezone.utc) + timedelta(days=1) - timedelta(hours=6))
+        .date()
+        .isoformat(),
+        minuto=720,
+    )
+    assert d["mesas"][0]["disponible"] is False
+    assert d["mesas"][0]["libres"] == []
     assert (
         client.post(
             f"/salon/mesas/{operacion['mesa']}/estado",
@@ -350,3 +359,66 @@ def test_plano_persistente_y_grupos_bloqueados_con_reservas(
     reserva(client, operacion)
     body["mesas"][0]["grupo"] = "Unir mesas"
     assert client.patch("/salon/plano", json=body).status_code == 409
+
+
+def test_editar_otra_mesa_libre_no_bloquea_el_salon_completo(
+    client, db, datos, operacion
+):
+    entrada(client, operacion)
+    otra = Mesas(id_sucursal=datos["sucursal"], nombre="Mesa sin visitas", capacidad=2)
+    db.add(otra)
+    db.commit()
+    r = client.patch(
+        "/salon/plano",
+        json={
+            "mesas": [
+                {"id": otra.id, "x": 0, "y": 0, "capacidad": 4, "grupo": "Grupo libre"}
+            ]
+        },
+    )
+    assert r.status_code == 200, r.text
+    assert (
+        client.patch(f"/mesas/{operacion['mesa']}", json={"capacidad": 10}).status_code
+        == 409
+    )
+    assert client.post(f"/mesas/{operacion['mesa']}/desactivar").status_code == 409
+
+
+def test_selector_de_pedidos_muestra_todas_las_mesas_reservadas_del_grupo(
+    client, db, datos, operacion
+):
+    db.get(Mesas, operacion["mesa"]).grupo = "Familia"
+    otra = Mesas(
+        id_sucursal=datos["sucursal"],
+        nombre="Mesa familiar",
+        capacidad=4,
+        grupo="Familia",
+    )
+    db.add(otra)
+    db.commit()
+    r = reserva(client, operacion)
+    fila = db.get(Reservas, r["id"])
+    fila.inicio = ahora() - timedelta(minutes=1)
+    fila.fin = ahora() + timedelta(hours=1)
+    db.commit()
+    listado = client.get("/pedidos/mesas").json()
+    assert {m["estado"] for m in listado} == {"Reservada"}
+
+
+def test_desactivar_reservas_no_oculta_horarios_ya_confirmados(
+    client, db, datos, operacion
+):
+    from backend.ServiciosSucursales.tabla import ServiciosSucursales
+
+    inicio = (datetime.now(timezone.utc) + timedelta(days=1)).replace(
+        hour=18, minute=0, second=0, microsecond=0
+    )
+    reserva(client, operacion, inicio)
+    db.query(ServiciosSucursales).filter_by(
+        id_sucursal=datos["sucursal"]
+    ).one().reservas_habilitadas = False
+    db.commit()
+    d = plano(client, (inicio - timedelta(hours=6)).date().isoformat(), minuto=720)
+    assert d["reservas_habilitadas"] is False
+    assert d["mesas"][0]["disponible"] is False
+    assert d["mesas"][0]["intervalos"]

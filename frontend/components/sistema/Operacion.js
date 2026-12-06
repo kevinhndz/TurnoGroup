@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import Link from 'next/link';
 import { api } from '../../lib/api';
 import { useDatos } from './Datos';
 import { usarSesion } from './Sesion';
@@ -32,7 +33,16 @@ function habilitado(configuracion, alcance, clave) {
     : true;
 }
 
-export default function Operacion() {
+const ajustes = {
+  mesas: ['/panel/mesas', 'Configurar salón y capacidades'],
+  reservas: ['/panel/reservas', 'Administrar reservas'],
+  asistencia: ['/panel/asistencia', 'Configurar horarios y auxiliares'],
+  bitacora: ['/panel/asistencia', 'Consultar historial y reportes'],
+  finanzas: ['/panel/finanzas', 'Abrir finanzas'],
+  encuestas: ['/panel/encuestas', 'Configurar encuestas'],
+};
+
+export default function Operacion({ configurar }) {
   const { sesion, actualizar } = usarSesion();
   const datos = useDatos(
     () => api('/operacion/actual'),
@@ -74,7 +84,7 @@ export default function Operacion() {
   const d = datos.datos;
   return (
     <section>
-      <h1>Módulos de tu negocio</h1>
+      <h2>Módulos y funciones del negocio</h2>
       <p>
         La empresa permite las funciones y cada sucursal elige cuáles utiliza. Mesas y
         reservas también requieren habilitar el servicio correspondiente. Finanzas
@@ -82,7 +92,7 @@ export default function Operacion() {
       </p>
       <Mensaje error={error || datos.error} aviso={aviso} />
       {d &&
-        ['empresa', ...(sesion.id_sucursal ? ['sucursal'] : [])].map((alcance) => (
+        [...(sesion.id_sucursal ? ['sucursal'] : []), 'empresa'].map((alcance) => (
           <form
             key={`${alcance}:${JSON.stringify(d)}`}
             className="tg-card tg-form tg-module-settings"
@@ -95,22 +105,43 @@ export default function Operacion() {
             </h2>
             <div className="tg-module-grid">
               {funciones.map(([clave, nombre, descripcion]) => (
-                <label key={clave} className="tg-module-choice">
-                  <div>
-                    <strong>{nombre}</strong>
-                    <p>{descripcion}</p>
-                    {alcance === 'sucursal' && d.empresa[clave] === false && (
-                      <small>Deshabilitado por la empresa</small>
-                    )}
-                  </div>
-                  <input
-                    type="checkbox"
-                    name={clave}
-                    aria-label={nombre}
-                    defaultChecked={habilitado(d, alcance, clave)}
-                    disabled={ocupado}
-                  />
-                </label>
+                <div key={clave} className="tg-module-card">
+                  <label className="tg-module-choice">
+                    <div>
+                      <strong>{nombre}</strong>
+                      <p>{descripcion}</p>
+                      {alcance === 'sucursal' && d.empresa[clave] === false && (
+                        <small>Deshabilitado por la empresa</small>
+                      )}
+                    </div>
+                    <input
+                      type="checkbox"
+                      name={clave}
+                      aria-label={nombre}
+                      defaultChecked={habilitado(d, alcance, clave)}
+                      disabled={ocupado}
+                    />
+                  </label>
+                  {ajustes[clave] && (
+                    <Link className="tg-module-configure" href={ajustes[clave][0]}>
+                      {ajustes[clave][1]} →
+                    </Link>
+                  )}
+                  {configurar && ['ventas', 'caja'].includes(clave) && (
+                    <button
+                      type="button"
+                      className="tg-module-configure"
+                      onClick={() =>
+                        configurar(clave === 'ventas' ? 'servicios' : 'pagos')
+                      }
+                    >
+                      {clave === 'ventas'
+                        ? 'Configurar servicios'
+                        : 'Configurar métodos de pago'}{' '}
+                      →
+                    </button>
+                  )}
+                </div>
               ))}
             </div>
             {alcance === 'sucursal' && (

@@ -147,7 +147,7 @@ test('configuracion de empresa y responsabilidades se administran en pantalla', 
   await entrar(page, 'gerente1@example.com');
   await page.goto('/panel/operacion');
   await expect(
-    page.getByRole('heading', { name: 'Módulos de tu negocio' }),
+    page.getByRole('heading', { name: 'Módulos y funciones del negocio' }),
   ).toBeVisible();
   const empresa = page.locator('form').filter({
     has: page.getByRole('heading', { name: 'Funciones permitidas en la empresa' }),

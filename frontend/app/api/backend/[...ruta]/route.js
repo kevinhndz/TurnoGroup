@@ -257,6 +257,7 @@ async function comunicar(request, { params }) {
 
 export const GET = comunicar;
 export const POST = comunicar;
+export const PUT = comunicar;
 export const PATCH = comunicar;
 export const DELETE = comunicar;
 

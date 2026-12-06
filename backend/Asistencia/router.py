@@ -1,6 +1,6 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from backend.Asistencia import service
@@ -56,7 +56,21 @@ def cambiar_estado(
 def panel(
     desde: date | None = None,
     hasta: date | None = None,
+    pagina: int = Query(1, ge=1),
+    por_pagina: int = Query(10, ge=1, le=50),
+    empleado: int | None = Query(None, gt=0),
+    estado: str | None = Query(None, max_length=40),
     ctx=Depends(obtener_contexto),
     db: Session = Depends(abrir_puerta_bd),
 ):
-    return service.panel(db, ctx, desde, hasta)
+    return service.panel(db, ctx, desde, hasta, pagina, por_pagina, empleado, estado)
+
+
+@router.post("/empleados/{id_vinculo}/estado")
+def cambiar_estado_empleado(
+    id_vinculo: int,
+    datos: Cambio,
+    ctx=Depends(obtener_contexto),
+    db: Session = Depends(abrir_puerta_bd),
+):
+    return service.cambiar_estado(db, ctx, datos, id_vinculo)

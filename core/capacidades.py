@@ -13,7 +13,14 @@ Permiso = Literal[
     "finanzas",
 ]
 Modulo = Literal[
-    "ventas", "mesas", "reservas", "caja", "encuestas", "finanzas", "asistencia"
+    "ventas",
+    "mesas",
+    "reservas",
+    "caja",
+    "encuestas",
+    "finanzas",
+    "asistencia",
+    "bitacora",
 ]
 PERMISOS = (
     "vender",
@@ -25,7 +32,16 @@ PERMISOS = (
     "catalogo",
     "finanzas",
 )
-MODULOS = ("ventas", "mesas", "reservas", "caja", "encuestas", "finanzas", "asistencia")
+MODULOS = (
+    "ventas",
+    "mesas",
+    "reservas",
+    "caja",
+    "encuestas",
+    "finanzas",
+    "asistencia",
+    "bitacora",
+)
 
 
 def permisos_efectivos(vinculo):
@@ -35,7 +51,7 @@ def permisos_efectivos(vinculo):
         return list(PERMISOS)
     if vinculo.permisos is not None:
         return [p for p in PERMISOS if p in vinculo.permisos]
-    # Los vinculos existentes conservan su acceso operativo.
+
     return [
         p
         for p in PERMISOS
@@ -49,6 +65,10 @@ def modulos_efectivos(empresa, sucursal):
     efectivos = {
         m: generales.get(m, m != "asistencia") and locales.get(m, True) for m in MODULOS
     }
+
+    efectivos["bitacora"] = generales.get(
+        "bitacora", generales.get("asistencia", False)
+    ) and locales.get("bitacora", True)
     efectivos["reservas"] = efectivos["reservas"] and efectivos["mesas"]
     return efectivos
 

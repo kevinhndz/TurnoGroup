@@ -18,6 +18,7 @@ RUTAS_CON_PERMISO = {
     ("GET", "/asistencia/mi-estado"),
     ("POST", "/asistencia/mi-estado"),
     ("GET", "/asistencia/panel"),
+    ("POST", "/asistencia/empleados/{id_vinculo}/estado"),
     ("GET", "/salon/plano"),
     ("PATCH", "/salon/plano"),
     ("GET", "/salon/configuracion"),

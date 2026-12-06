@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { POST } from '../app/api/backend/[...ruta]/route.js';
+import { POST, PUT } from '../app/api/backend/[...ruta]/route.js';
 
 const parametros = { params: Promise.resolve({ ruta: ['sesiones', 'iniciar'] }) };
 
@@ -37,6 +37,37 @@ test('el proxy envia HTTPS y su secreto sin confiar en cabeceras del cliente', a
     assert.equal(recibidas.get('X-Forwarded-Proto'), 'https');
     assert.equal(recibidas.get('X-TurnoGroup-Proxy-Secret'), 'clave-de-prueba');
     assert.equal(recibidas.get('origin'), 'https://turnos.example');
+  } finally {
+    globalThis.fetch = anterior;
+  }
+});
+
+test('el proxy reenvia PUT para guardar horarios y estados de asistencia', async () => {
+  process.env.PUBLIC_ORIGIN = 'https://turnos.example';
+  process.env.BACKEND_PROXY_SECRET = 'clave-de-prueba';
+  process.env.BACKEND_URL = 'http://127.0.0.1:8000';
+  const anterior = globalThis.fetch;
+  let metodo;
+  globalThis.fetch = async (_url, opciones) => {
+    metodo = opciones.method;
+    return Response.json({ guardado: true });
+  };
+  const peticion = new Request('https://turnos.example/api/backend/asistencia/politica', {
+    method: 'PUT',
+    headers: {
+      host: 'turnos.example',
+      origin: 'https://turnos.example',
+      'X-Solicitud': 'TurnoGroup',
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ pausas: { Lunch: 60 } }),
+  });
+  try {
+    const respuesta = await PUT(peticion, {
+      params: Promise.resolve({ ruta: ['asistencia', 'politica'] }),
+    });
+    assert.equal(respuesta.status, 200);
+    assert.equal(metodo, 'PUT');
   } finally {
     globalThis.fetch = anterior;
   }

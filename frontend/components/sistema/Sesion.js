@@ -1,5 +1,6 @@
 'use client';
 
+import { cuentaNueva, validarAcceso } from '../../lib/validaciones/acceso';
 import {
   createContext,
   useCallback,
@@ -172,7 +173,7 @@ export function ProveedorSesion({ children }) {
   const finalizarRegistro = async (datos) => {
     const respuesta = await api('/usuarios/registro-negocio', {
       method: 'POST',
-      body: datos,
+      body: { ...datos, cuenta: validarAcceso(cuentaNueva, datos.cuenta) },
     });
     solicitud.current += 1;
     setSesion(respuesta);

@@ -66,9 +66,15 @@ async function solicitar(
   if (!respuesta.ok) {
     if (respuesta.status === 401 && avisarSesion && typeof window !== 'undefined')
       window.dispatchEvent(new Event('sesion-vencida'));
+    const erroresValidacion = Array.isArray(datos?.errores)
+      ? datos.errores
+          .map((item) => [item.campo, item.mensaje].filter(Boolean).join(': '))
+          .filter(Boolean)
+          .join('. ')
+      : '';
     const fallo = new ErrorAPI(
       typeof datos?.detail === 'string'
-        ? datos.detail
+        ? [datos.detail, erroresValidacion].filter(Boolean).join('. ')
         : datos?.detail?.mensaje || 'No se pudo completar la solicitud.',
       respuesta.status,
       datos?.errores || [],

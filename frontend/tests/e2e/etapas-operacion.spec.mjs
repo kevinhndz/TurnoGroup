@@ -73,6 +73,12 @@ for (const [nombre, viewport] of [
             r.status() < 300,
         );
         await cobrar.click();
+        await expect(page.locator('.tg-register-stage')).toBeVisible();
+        await expect(
+          page.locator(
+            '.tg-register-stage .tg-dish-stage, .tg-register-stage .tg-coffee-detail',
+          ),
+        ).toBeVisible();
         const r = await respuesta;
         expect(r.status()).toBe(201);
         const d = await r.json();
@@ -141,7 +147,7 @@ test('configuracion de empresa y responsabilidades se administran en pantalla', 
   await entrar(page, 'gerente1@example.com');
   await page.goto('/panel/operacion');
   await expect(
-    page.getByRole('heading', { name: 'Operación del negocio' }),
+    page.getByRole('heading', { name: 'Módulos de tu negocio' }),
   ).toBeVisible();
   const empresa = page.locator('form').filter({
     has: page.getByRole('heading', { name: 'Funciones permitidas en la empresa' }),

@@ -2,9 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { api, fechaLocal, listarTodo } from '../../lib/api';
+import { api, listarTodo } from '../../lib/api';
 import { usarSesion } from './Sesion';
-import { Mensaje } from './Controles';
+import { Mensaje, Modal } from './Controles';
+import MiTurno from './MiTurno';
+import FiltroAsistencia from './FiltroAsistencia';
+import CalendarioFinanzas from './CalendarioFinanzas';
 
 const dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const fechaHoy = () => new Date().toISOString().slice(0, 10);
@@ -12,72 +15,28 @@ const fechaHoy = () => new Date().toISOString().slice(0, 10);
 export default function Asistencia() {
   const { sesion } = usarSesion();
   if (sesion.rol_empresa !== 'Gerente') return <MiTurno />;
-  return <PanelAsistencia activo={sesion.modulos?.asistencia === true} />;
-}
-
-function MiTurno() {
-  const [datos, setDatos] = useState(null);
-  const [error, setError] = useState('');
-  const [ocupado, setOcupado] = useState(false);
-  useEffect(() => {
-    api('/asistencia/mi-estado')
-      .then(setDatos)
-      .catch((e) => setError(e.message));
-  }, []);
-  async function cambiar(estado) {
-    setOcupado(true);
-    setError('');
-    try {
-      const respuesta = await api('/asistencia/mi-estado', {
-        method: 'POST',
-        body: { estado },
-      });
-      setDatos({ ...datos, ...respuesta });
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setOcupado(false);
-    }
-  }
   return (
-    <section className="tg-attendance">
-      <div className="tg-section-heading">
-        <div>
-          <span className="tg-eyebrow">MI JORNADA</span>
-          <h1>Mi turno</h1>
-          <p>Tu entrada se registra al iniciar sesión. Marca cada pausa y tu regreso.</p>
-        </div>
-      </div>
-      <Mensaje error={error} />
-      <div className="tg-card tg-attendance-state">
-        <span>Estado actual</span>
-        <strong>{datos?.estado || 'Cargando…'}</strong>
-        {datos?.desde && <small>Desde {fechaLocal(datos.desde)}</small>}
-        <div className="tg-attendance-actions">
-          {['En linea', ...Object.keys(datos?.pausas || {})].map((estado) => (
-            <button
-              className="tg-button tg-secondary"
-              key={estado}
-              disabled={ocupado || datos?.estado === estado}
-              onClick={() => cambiar(estado)}
-            >
-              {estado === 'En linea' ? 'Volver a estar en línea' : `Iniciar ${estado}`}
-            </button>
-          ))}
-        </div>
-        {Object.keys(datos?.pausas || {}).length === 0 && (
-          <p>Tu empresa aún no configuró pausas.</p>
-        )}
-      </div>
-    </section>
+    <PanelAsistencia
+      activo={sesion.modulos?.asistencia === true}
+      bitacora={sesion.modulos?.bitacora === true}
+    />
   );
 }
 
-function PanelAsistencia({ activo }) {
+function PanelAsistencia({ activo, bitacora }) {
   const [personal, setPersonal] = useState([]);
   const [horarios, setHorarios] = useState([]);
   const [pausas, setPausas] = useState({});
   const [marcas, setMarcas] = useState([]);
+  const [actuales, setActuales] = useState([]);
+  const [resumen, setResumen] = useState({ entradas: 0, a_tiempo: 0, tarde: 0 });
+  const [zona, setZona] = useState('America/Tegucigalpa');
+  const [total, setTotal] = useState(0);
+  const [pagina, setPagina] = useState(1);
+  const [empleado, setEmpleado] = useState('');
+  const [estadoFiltro, setEstadoFiltro] = useState('');
+  const [ajustar, setAjustar] = useState(null);
+  const [estadoNuevo, setEstadoNuevo] = useState('En linea');
   const [seleccion, setSeleccion] = useState(null);
   const [borrador, setBorrador] = useState({});
   const [nuevoNombre, setNuevoNombre] = useState('');
@@ -104,23 +63,30 @@ function PanelAsistencia({ activo }) {
     );
   }
   async function cargarMarcas() {
-    if (!activo) return;
-    const r = await api(`/asistencia/panel?desde=${desde}&hasta=${hasta}`, {
-      signal: new AbortController().signal,
-    });
-    setMarcas(r);
+    if (!activo && !bitacora) return;
+    const r = await api(
+      `/asistencia/panel?${new URLSearchParams({ desde, hasta, pagina, por_pagina: 10, ...(empleado ? { empleado } : {}), ...(estadoFiltro ? { estado: estadoFiltro } : {}) })}`,
+      {
+        signal: new AbortController().signal,
+      },
+    );
+    setZona(r.zona_horaria);
+    setMarcas(r.items);
+    setActuales(r.actuales);
+    setResumen(r.resumen);
+    setTotal(r.total);
   }
   useEffect(() => {
     cargar().catch((e) => setError(e.message));
   }, []);
   useEffect(() => {
-    if (!activo) return;
+    if (!activo && !bitacora) return;
     cargarMarcas().catch((e) => setError(e.message));
     const reloj = setInterval(() => {
       if (document.visibilityState === 'visible') cargarMarcas().catch(() => {});
     }, 15000);
     return () => clearInterval(reloj);
-  }, [activo, desde, hasta]);
+  }, [activo, bitacora, desde, hasta, pagina, empleado, estadoFiltro]);
   async function guardarPausas() {
     setOcupado(true);
     setError('');
@@ -162,11 +128,24 @@ function PanelAsistencia({ activo }) {
       setError(e.message);
     }
   }
-  const ultimas = new Map();
-  marcas.forEach((marca) => {
-    if (!ultimas.has(marca.id_vinculo)) ultimas.set(marca.id_vinculo, marca);
-  });
-  const entradas = marcas.filter((m) => m.tipo === 'Entrada');
+  const ultimas = new Map(actuales.map((m) => [m.id_vinculo, m]));
+  async function cambiarEmpleado() {
+    setOcupado(true);
+    setError('');
+    try {
+      await api(`/asistencia/empleados/${ajustar.id_vinculo}/estado`, {
+        method: 'POST',
+        body: { estado: estadoNuevo },
+      });
+      setAjustar(null);
+      await cargarMarcas();
+      setAviso('Estado actualizado. El cambio queda registrado en la bitácora.');
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setOcupado(false);
+    }
+  }
   return (
     <section className="tg-attendance">
       <div className="tg-section-heading">
@@ -180,6 +159,37 @@ function PanelAsistencia({ activo }) {
         </div>
       </div>
       <Mensaje error={error} aviso={aviso} />
+      {ajustar && (
+        <Modal
+          titulo={`Cambiar auxiliar de ${ajustar.nombre}`}
+          cerrar={() => !ocupado && setAjustar(null)}
+        >
+          <Mensaje error={error} />
+          <p>Este cambio afecta el punch aunque la persona haya cerrado sesión.</p>
+          <label className="tg-field">
+            Nuevo estado
+            <select value={estadoNuevo} onChange={(e) => setEstadoNuevo(e.target.value)}>
+              {[...new Set(['En linea', ...Object.keys(pausas), ajustar.tipo])]
+                .filter((s) => s !== 'Entrada')
+                .map((s) => (
+                  <option key={s} value={s}>
+                    {s === 'En linea' ? 'Disponible / En línea' : s}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <button
+            className="tg-button tg-primary"
+            disabled={
+              ocupado ||
+              estadoNuevo === (ajustar.tipo === 'Entrada' ? 'En linea' : ajustar.tipo)
+            }
+            onClick={cambiarEmpleado}
+          >
+            Confirmar cambio
+          </button>
+        </Modal>
+      )}
       {!activo && (
         <div className="tg-card">
           <strong>Módulo apagado</strong>
@@ -194,8 +204,12 @@ function PanelAsistencia({ activo }) {
       )}
       <div className="tg-attendance-grid">
         <section className="tg-card">
-          <h2>Tipos de pausa</h2>
-          <p>Cada empresa define sus propios nombres y minutos máximos.</p>
+          <h2>Estados disponibles para el punch</h2>
+          <p>
+            “En línea” viene incluido. Agrega estados como Lunch, Break o Meeting; los
+            empleados de esta empresa podrán elegirlos y cada uno tendrá un tiempo máximo.
+            Deja los minutos vacíos para un auxiliar sin límite.
+          </p>
           {Object.entries(pausas).map(([nombre, minutos]) => (
             <div className="tg-attendance-policy" key={nombre}>
               <strong>{nombre}</strong>
@@ -205,9 +219,13 @@ function PanelAsistencia({ activo }) {
                   type="number"
                   min="1"
                   max="720"
-                  value={minutos}
+                  value={minutos ?? ''}
+                  placeholder="Sin límite"
                   onChange={(e) =>
-                    setPausas({ ...pausas, [nombre]: Number(e.target.value) })
+                    setPausas({
+                      ...pausas,
+                      [nombre]: e.target.value === '' ? null : Number(e.target.value),
+                    })
                   }
                 />{' '}
                 min
@@ -238,16 +256,46 @@ function PanelAsistencia({ activo }) {
               type="number"
               min="1"
               max="720"
-              value={nuevaDuracion}
-              onChange={(e) => setNuevaDuracion(Number(e.target.value))}
+              value={nuevaDuracion ?? ''}
+              placeholder="Sin límite"
+              onChange={(e) =>
+                setNuevaDuracion(e.target.value === '' ? null : Number(e.target.value))
+              }
             />
             <button
               type="button"
               onClick={() => {
-                if (nuevoNombre.trim() && !pausas[nuevoNombre.trim()]) {
-                  setPausas({ ...pausas, [nuevoNombre.trim()]: nuevaDuracion });
-                  setNuevoNombre('');
+                const nombre = nuevoNombre.trim();
+                const repetido = Object.keys(pausas).some(
+                  (actual) => actual.toLocaleLowerCase() === nombre.toLocaleLowerCase(),
+                );
+                if (!nombre) {
+                  setError('Escribe el nombre del estado, por ejemplo Lunch o Meeting.');
+                  return;
                 }
+                if (repetido || ['Entrada', 'Salida', 'En linea'].includes(nombre)) {
+                  setError('Ese estado ya existe o está reservado por el sistema.');
+                  return;
+                }
+                if (Object.keys(pausas).length >= 12) {
+                  setError('Puedes configurar hasta 12 estados personalizados.');
+                  return;
+                }
+                if (
+                  nuevaDuracion !== null &&
+                  (!Number.isInteger(nuevaDuracion) ||
+                    nuevaDuracion < 1 ||
+                    nuevaDuracion > 720)
+                ) {
+                  setError('El tiempo máximo debe estar entre 1 y 720 minutos.');
+                  return;
+                }
+                setError('');
+                setAviso(
+                  `${nombre} está en la lista. Guarda los estados para aplicarlo.`,
+                );
+                setPausas({ ...pausas, [nombre]: nuevaDuracion });
+                setNuevoNombre('');
               }}
             >
               Agregar
@@ -258,15 +306,12 @@ function PanelAsistencia({ activo }) {
             disabled={ocupado}
             onClick={guardarPausas}
           >
-            Guardar pausas
+            Guardar estados
           </button>
         </section>
         <section className="tg-card">
           <h2>Horario de cada persona</h2>
-          <p>
-            La entrada abre 5 minutos antes del turno y cierra 5 minutos después del
-            inicio.
-          </p>
+          <p>El personal puede iniciar sesión durante todo su turno asignado.</p>
           <div className="tg-attendance-people">
             {personal.map((v) => (
               <button
@@ -349,100 +394,242 @@ function PanelAsistencia({ activo }) {
           )}
         </section>
       </div>
-      {activo && (
+      {(activo || bitacora) && (
         <>
-          <div className="tg-attendance-metrics">
-            <div>
-              <span>Entradas registradas</span>
-              <strong>{entradas.length}</strong>
+          {bitacora && (
+            <div className="tg-attendance-metrics">
+              <div>
+                <span>Entradas registradas</span>
+                <strong>{resumen.entradas}</strong>
+              </div>
+              <div>
+                <span>A tiempo</span>
+                <strong>{resumen.a_tiempo}</strong>
+              </div>
+              <div>
+                <span>Tarde</span>
+                <strong>{resumen.tarde}</strong>
+              </div>
             </div>
-            <div>
-              <span>A tiempo</span>
-              <strong>{entradas.filter((m) => !m.tarde).length}</strong>
-            </div>
-            <div>
-              <span>Tarde</span>
-              <strong>{entradas.filter((m) => m.tarde).length}</strong>
-            </div>
-          </div>
+          )}
           <div className="tg-attendance-live">
             {[...ultimas.values()]
-              .filter((m) => m.sesion_activa)
+              .filter((m) => m.turno_activo)
               .map((m) => (
                 <div className="tg-card" key={m.id_vinculo}>
-                  <span className="tg-status is-active">En vivo</span>
+                  <span className="tg-status is-active">Turno activo</span>
                   <strong>{m.nombre}</strong>
                   <small>{m.tipo === 'Entrada' ? 'En línea' : m.tipo}</small>
+                  <button
+                    className="tg-button tg-secondary"
+                    onClick={() => {
+                      setAjustar(m);
+                      setEstadoNuevo(m.tipo === 'Entrada' ? 'En linea' : m.tipo);
+                    }}
+                  >
+                    Cambiar auxiliar
+                  </button>
                   {m.exceso && (
                     <b>Pausa excedida por {m.duracion_minutos - m.limite_minutos} min</b>
                   )}
                 </div>
               ))}
           </div>
-          <section className="tg-card">
-            <div className="tg-attendance-heading">
-              <div>
-                <h2>Actividad e historial</h2>
-                <p>
-                  Las pausas largas quedan registradas; revisa contexto antes de sacar
-                  conclusiones.
-                </p>
+          {bitacora ? (
+            <section
+              className="tg-card tg-admin-logbook"
+              aria-label="Bitácora del equipo"
+            >
+              <div className="tg-attendance-heading">
+                <div>
+                  <h2>Actividad e historial</h2>
+                  <p>
+                    Las pausas largas quedan registradas; revisa contexto antes de sacar
+                    conclusiones.
+                  </p>
+                </div>
+                <CalendarioFinanzas
+                  desde={desde}
+                  hasta={hasta}
+                  zona={zona}
+                  titulo="Fechas de la bitácora"
+                  etiquetaBoton="Elegir fechas"
+                  aplicar={(rango) => {
+                    setDesde(rango.desde);
+                    setHasta(rango.hasta);
+                    setPagina(1);
+                  }}
+                />
               </div>
-              <div>
-                <label>
-                  Desde{' '}
-                  <input
-                    type="date"
-                    value={desde}
-                    onChange={(e) => setDesde(e.target.value)}
-                  />
-                </label>
-                <label>
-                  Hasta{' '}
-                  <input
-                    type="date"
-                    value={hasta}
-                    onChange={(e) => setHasta(e.target.value)}
-                  />
-                </label>
+              <div className="tg-logbook-filters">
+                <FiltroAsistencia
+                  label="Empleado"
+                  valor={empleado}
+                  buscar
+                  opciones={[
+                    {
+                      valor: '',
+                      nombre: 'Todo el equipo',
+                      detalle: `${personal.length} personas`,
+                    },
+                    ...personal.map((p) => ({
+                      valor: p.id,
+                      nombre: p.nombre_usuario,
+                      detalle: p.rol,
+                    })),
+                  ]}
+                  cambiar={(valor) => {
+                    setEmpleado(valor);
+                    setPagina(1);
+                  }}
+                />
+                <FiltroAsistencia
+                  label="Evento"
+                  valor={estadoFiltro}
+                  opciones={[
+                    { valor: '', nombre: 'Todos los eventos' },
+                    ...[
+                      ...new Set([
+                        'Entrada',
+                        'En linea',
+                        'Salida',
+                        ...Object.keys(pausas),
+                        ...marcas.map((m) => m.tipo),
+                      ]),
+                    ].map((valor) => ({
+                      valor,
+                      nombre: valor === 'En linea' ? 'En línea' : valor,
+                    })),
+                  ]}
+                  cambiar={(valor) => {
+                    setEstadoFiltro(valor);
+                    setPagina(1);
+                  }}
+                />
+                {(empleado || estadoFiltro) && (
+                  <button
+                    className="tg-logbook-clear"
+                    onClick={() => {
+                      setEmpleado('');
+                      setEstadoFiltro('');
+                      setPagina(1);
+                    }}
+                  >
+                    Ver todo el equipo
+                  </button>
+                )}
               </div>
-            </div>
-            <div className="tg-table-scroll">
-              <table className="tg-table">
-                <thead>
-                  <tr>
-                    <th>Empleado</th>
-                    <th>Evento</th>
-                    <th>Fecha y hora</th>
-                    <th>Resultado</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {marcas.map((m) => (
-                    <tr key={m.id}>
-                      <td>{m.nombre}</td>
-                      <td>{m.tipo === 'Entrada' ? 'Entrada al turno' : m.tipo}</td>
-                      <td>{fechaLocal(m.fecha)}</td>
-                      <td>
-                        {m.tipo === 'Entrada'
-                          ? m.tarde
-                            ? 'Llegó tarde'
-                            : 'A tiempo'
-                          : m.exceso
-                            ? `Excedió ${m.duracion_minutos - m.limite_minutos} min`
-                            : m.limite_minutos && m.duracion_minutos !== null
-                              ? `${m.duracion_minutos} de ${m.limite_minutos} min`
-                              : m.sesion_activa && ultimas.get(m.id_vinculo)?.id === m.id
-                                ? 'En curso'
-                                : 'Registrado'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {!marcas.length && <p>Sin movimientos en el rango elegido.</p>}
-          </section>
+              <div className="tg-logbook-caption">
+                <span>
+                  {desde === hasta ? desde : `${desde} — ${hasta}`} · {zona}
+                </span>
+                <span>{total} movimientos</span>
+              </div>
+              <ol className="tg-team-timeline" aria-label="Movimientos del equipo">
+                {marcas.map((m) => {
+                  const online = ['Entrada', 'En linea'].includes(m.tipo);
+                  const tono = online
+                    ? 'online'
+                    : m.tipo === 'Salida'
+                      ? 'ended'
+                      : /lunch|almuerzo/i.test(m.tipo)
+                        ? 'lunch'
+                        : 'aux';
+                  return (
+                    <li key={m.id} className={`tone-${tono}`}>
+                      <div className="tg-team-timeline-track">
+                        <i className="tg-punch-dot" />
+                      </div>
+                      <div className="tg-team-timeline-content">
+                        <div>
+                          <strong>{m.nombre}</strong>
+                          <time dateTime={`${m.fecha}Z`}>
+                            {new Date(`${m.fecha}Z`).toLocaleTimeString('es-HN', {
+                              timeZone: zona,
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </time>
+                        </div>
+                        <div>
+                          <span className="tg-logbook-state">
+                            {m.tipo === 'Entrada'
+                              ? 'Entrada · En línea'
+                              : m.tipo === 'En linea'
+                                ? 'En línea'
+                                : m.tipo}
+                          </span>
+                          <span>
+                            {m.duracion_minutos} min
+                            {m.turno_activo && ultimas.get(m.id_vinculo)?.id === m.id
+                              ? ' · En curso'
+                              : ''}
+                          </span>
+                        </div>
+                        <small className={m.exceso || m.tarde ? 'is-warning' : ''}>
+                          {new Date(`${m.fecha}Z`).toLocaleDateString('es-HN', {
+                            timeZone: zona,
+                          })}{' '}
+                          ·{' '}
+                          {m.tipo === 'Entrada'
+                            ? m.tarde
+                              ? 'Llegó tarde'
+                              : 'A tiempo'
+                            : m.exceso
+                              ? `Excedió ${m.duracion_minutos - m.limite_minutos} min`
+                              : m.limite_minutos
+                                ? `Máximo ${m.limite_minutos} min`
+                                : m.tipo === 'Salida'
+                                  ? 'Turno finalizado'
+                                  : online
+                                    ? 'Disponible para atender'
+                                    : 'Sin límite de pausa'}
+                        </small>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+              {!marcas.length && (
+                <div className="tg-logbook-empty">
+                  No hay movimientos con estos filtros. Prueba con otra persona o fecha.
+                </div>
+              )}
+              <nav
+                className="tg-attendance-pagination"
+                aria-label="Páginas del historial"
+              >
+                <button
+                  className="tg-button tg-secondary"
+                  disabled={pagina <= 1}
+                  onClick={() => setPagina(pagina - 1)}
+                >
+                  Anterior
+                </button>
+                <span>
+                  Página {pagina} de {Math.max(1, Math.ceil(total / 10))}
+                </span>
+                <button
+                  className="tg-button tg-secondary"
+                  disabled={pagina * 10 >= total}
+                  onClick={() => setPagina(pagina + 1)}
+                >
+                  Siguiente
+                </button>
+              </nav>
+            </section>
+          ) : (
+            <section className="tg-card tg-logbook-disabled">
+              <h2>Bitácora desactivada</h2>
+              <p>
+                El punch sigue funcionando. Puedes habilitar la consulta del historial
+                desde Configuración → Operación y módulos.
+              </p>
+              <Link href="/panel/configuracion" className="tg-button tg-secondary">
+                Configurar módulos
+              </Link>
+            </section>
+          )}
         </>
       )}
     </section>

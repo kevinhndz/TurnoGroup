@@ -6,14 +6,31 @@ import { usarSesion } from './Sesion';
 import { Mensaje } from './Controles';
 
 const funciones = [
-  ['ventas', 'Pedidos y ventas'],
-  ['caja', 'Caja'],
-  ['mesas', 'Mesas'],
-  ['reservas', 'Reservas'],
-  ['encuestas', 'Encuestas'],
-  ['finanzas', 'Finanzas'],
-  ['asistencia', 'Asistencia y horarios del equipo'],
+  ['ventas', 'Pedidos y ventas', 'Crea pedidos y organiza la atención de tus clientes.'],
+  ['caja', 'Caja', 'Gestiona aperturas, cierres y movimientos de efectivo.'],
+  ['mesas', 'Mesas', 'Consulta y organiza la ocupación de tu salón.'],
+  ['reservas', 'Reservas', 'Planifica visitas y disponibilidad. Requiere Mesas.'],
+  ['encuestas', 'Encuestas', 'Conoce la experiencia de tus clientes.'],
+  ['finanzas', 'Finanzas', 'Revisa ingresos y rendimiento. Requiere un plan compatible.'],
+  [
+    'asistencia',
+    'Punch y horarios',
+    'Permite marcar auxiliares y controla el acceso según el turno. Cerrar sesión no detiene el punch.',
+  ],
+  [
+    'bitacora',
+    'Bitácora del equipo',
+    'Consulta movimientos, pausas y llegadas con filtros. Puedes apagarla sin apagar el punch ni borrar datos.',
+  ],
 ];
+
+function habilitado(configuracion, alcance, clave) {
+  if (configuracion[alcance][clave] !== undefined) return configuracion[alcance][clave];
+  if (alcance === 'sucursal') return true;
+  return ['asistencia', 'bitacora'].includes(clave)
+    ? configuracion.empresa.asistencia === true
+    : true;
+}
 
 export default function Operacion() {
   const { sesion, actualizar } = usarSesion();
@@ -57,7 +74,7 @@ export default function Operacion() {
   const d = datos.datos;
   return (
     <section>
-      <h1>Operación del negocio</h1>
+      <h1>Módulos de tu negocio</h1>
       <p>
         La empresa permite las funciones y cada sucursal elige cuáles utiliza. Mesas y
         reservas también requieren habilitar el servicio correspondiente. Finanzas
@@ -68,7 +85,7 @@ export default function Operacion() {
         ['empresa', ...(sesion.id_sucursal ? ['sucursal'] : [])].map((alcance) => (
           <form
             key={`${alcance}:${JSON.stringify(d)}`}
-            className="tg-card tg-form"
+            className="tg-card tg-form tg-module-settings"
             onSubmit={(event) => guardar(event, alcance)}
           >
             <h2>
@@ -76,24 +93,26 @@ export default function Operacion() {
                 ? 'Funciones permitidas en la empresa'
                 : 'Funciones de la sucursal seleccionada'}
             </h2>
-            {funciones.map(([clave, nombre]) => (
-              <label key={clave} className="tg-check">
-                <input
-                  type="checkbox"
-                  name={clave}
-                  defaultChecked={
-                    clave === 'asistencia'
-                      ? d[alcance][clave] === true
-                      : d[alcance][clave] !== false
-                  }
-                  disabled={ocupado}
-                />{' '}
-                {nombre}
-                {alcance === 'sucursal' && d.empresa[clave] === false && (
-                  <small> · Deshabilitada por la empresa</small>
-                )}
-              </label>
-            ))}
+            <div className="tg-module-grid">
+              {funciones.map(([clave, nombre, descripcion]) => (
+                <label key={clave} className="tg-module-choice">
+                  <div>
+                    <strong>{nombre}</strong>
+                    <p>{descripcion}</p>
+                    {alcance === 'sucursal' && d.empresa[clave] === false && (
+                      <small>Deshabilitado por la empresa</small>
+                    )}
+                  </div>
+                  <input
+                    type="checkbox"
+                    name={clave}
+                    aria-label={nombre}
+                    defaultChecked={habilitado(d, alcance, clave)}
+                    disabled={ocupado}
+                  />
+                </label>
+              ))}
+            </div>
             {alcance === 'sucursal' && (
               <label className="tg-check">
                 <input

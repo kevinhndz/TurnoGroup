@@ -85,7 +85,7 @@ class SesionService:
                 )
         sesion = repo.guardar_nueva_sesion(db, nueva_sesion)
         if turno:
-            asistencia.marca(db, vinculo, sesion, "Entrada", turno)
+            asistencia.iniciar_turno(db, vinculo, sesion, turno)
         repo.guardar_cambios(db)
         db.commit()
         repo.actualizar(db, sesion)
@@ -205,16 +205,6 @@ class SesionService:
                 look_up = repo.buscar_sesion(db, proteger_token_sesion(token))
 
                 if look_up and not look_up.fecha_revocacion:
-                    if look_up.id_vinculo_laboral:
-                        vinculo = repo.buscar_vinculo_autorizado(
-                            db, look_up.id_usuario, look_up.id_vinculo_laboral
-                        )
-                        if asistencia.aplica(db, vinculo, look_up.id_sucursal):
-                            turno = asistencia.intervalo(
-                                db, vinculo, look_up.id_sucursal
-                            )
-                            if turno:
-                                asistencia.marca(db, vinculo, look_up, "Salida", turno)
                     look_up.fecha_revocacion = datetime.now(timezone.utc).replace(
                         tzinfo=None
                     )

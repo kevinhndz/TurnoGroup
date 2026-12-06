@@ -439,7 +439,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
     }
     setEnviando(true);
     setCreado(null);
-    setAnimacionLista(modoRapido);
+    setAnimacionLista(false);
     setProductosRegistro(lineas.map((item) => item.producto).filter(Boolean));
     setPaso('registrando');
     setError('');
@@ -1087,14 +1087,13 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
             </aside>
           </form>
         )}
-        {paso === 'registrando' && !modoRapido && (
+        {paso === 'registrando' && (
           <RegistroPedido
             productos={productosRegistro}
             moneda={moneda}
             terminar={terminarAnimacion}
           />
         )}
-        {paso === 'registrando' && modoRapido && <p role="status">Registrando venta…</p>}
         {paso === 'confirmado' && creado && (
           <ReciboPedido
             pedido={creado}

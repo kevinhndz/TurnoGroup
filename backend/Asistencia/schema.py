@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class Politica(BaseModel):
-    pausas: dict[str, int]
+    pausas: dict[str, int | None]
     model_config = ConfigDict(extra="forbid")
 
     @field_validator("pausas")
@@ -14,12 +14,11 @@ class Politica(BaseModel):
             not nombre.strip()
             or len(nombre) > 40
             or nombre in ("Entrada", "Salida", "En linea")
-            or minutos < 1
-            or minutos > 720
+            or (minutos is not None and (minutos < 1 or minutos > 720))
             for nombre, minutos in valor.items()
         ):
             raise ValueError(
-                "Configura hasta 12 pausas de 1 a 720 minutos con nombres distintos"
+                "Configura hasta 12 pausas de 1 a 720 minutos o sin limite, con nombres distintos"
             )
         return valor
 

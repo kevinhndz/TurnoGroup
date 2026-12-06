@@ -10,7 +10,6 @@ from backend.Asistencia.tabla import (
 )
 from backend.Asistencia.repository import AsistenciaRepository as repo
 from backend.Empresas.tabla import Empresas
-from backend.Sesiones.tabla import Sesiones
 from backend.Sucursales.tabla import Sucursales
 from core.capacidades import modulos_efectivos
 from core.exceptions import SolicitudError
@@ -54,7 +53,7 @@ def intervalo(db, vinculo, id_sucursal, instante=None):
             fin += timedelta(days=1)
         desde = inicio.astimezone(timezone.utc).replace(tzinfo=None)
         hasta = fin.astimezone(timezone.utc).replace(tzinfo=None)
-        if desde - timedelta(minutes=5) <= instante < hasta + timedelta(minutes=5):
+        if desde <= instante < hasta:
             return desde, hasta
     return None
 
@@ -63,9 +62,9 @@ def validar_entrada(db, vinculo, id_sucursal):
     if not aplica(db, vinculo, id_sucursal):
         return None
     turno = intervalo(db, vinculo, id_sucursal)
-    if not turno or utc_ahora() > turno[0] + timedelta(minutes=5):
+    if not turno:
         raise SolicitudError(
-            403, "Fuera del horario de entrada. Consulta tu turno con el gerente"
+            403, "Fuera de tu turno asignado. Consulta tu horario con el gerente"
         )
     return turno
 
@@ -76,7 +75,7 @@ def validar_sesion(db, sesion, vinculo):
     turno = intervalo(db, vinculo, sesion.id_sucursal)
     if not turno:
         raise SolicitudError(401, "Tu turno terminó o no tienes horario asignado")
-    if sesion.fecha_inicio < turno[0] - timedelta(minutes=5):
+    if sesion.fecha_inicio < turno[0]:
         raise SolicitudError(401, "Tu sesión fue iniciada antes del turno")
 
 
@@ -183,15 +182,46 @@ def guardar_horario(db, ctx, id_vinculo, datos):
     return {"guardado": True}
 
 
+def iniciar_turno(db, vinculo, sesion, turno):
+    """Un nuevo login recupera el punch de la jornada, sin reiniciar la pausa."""
+    repo.bloquear_empleado(db, vinculo.id_empresa, vinculo.id)
+    marcas = repo.marcas_turno(
+        db, vinculo.id_empresa, vinculo.id, sesion.id_sucursal, turno[0]
+    )
+    if not marcas or marcas[0].tipo == "Salida":
+        marca(db, vinculo, sesion, "Entrada", turno)
+
+
 def mi_estado(db, ctx):
-    from backend.Asistencia.repository import AsistenciaRepository as repo
     from core.operaciones import exigir
 
     exigir(
         aplica(db, ctx["vinculo"], ctx["id_sucursal"]), "Asistencia no habilitada", 403
     )
-    ultima = repo.ultima_marca(db, ctx["sesion"].id)
+    turno = intervalo(db, ctx["vinculo"], ctx["id_sucursal"])
+    exigir(turno is not None, "No hay un turno activo", 403)
+    marcas = repo.marcas_turno(
+        db, ctx["id_empresa"], ctx["vinculo"].id, ctx["id_sucursal"], turno[0]
+    )
+    ultima = marcas[0] if marcas else None
     politica = repo.politica(db, ctx["id_empresa"])
+    ahora = utc_ahora()
+    historial = []
+    fin = min(ahora, turno[1])
+    for evento in marcas:
+        historial.append(
+            {
+                "id": evento.id,
+                "tipo": evento.tipo,
+                "fecha": evento.fecha,
+                "segundos": (
+                    max(0, int((fin - evento.fecha).total_seconds()))
+                    if evento.tipo != "Salida"
+                    else 0
+                ),
+            }
+        )
+        fin = evento.fecha
     return {
         "estado": (
             ("En linea" if ultima.tipo == "Entrada" else ultima.tipo)
@@ -199,25 +229,51 @@ def mi_estado(db, ctx):
             else "Sin marca"
         ),
         "desde": ultima.fecha if ultima else None,
+        "limite_minutos": ultima.limite_minutos if ultima else None,
+        "fin_programado": turno[1],
+        "ahora": ahora,
+        "zona_horaria": db.get(Empresas, ctx["id_empresa"]).zona_horaria,
         "pausas": politica.pausas if politica else {},
+        "historial": historial,
     }
 
 
-def cambiar_estado(db, ctx, datos):
-    from backend.Asistencia.repository import AsistenciaRepository as repo
+def cambiar_estado(db, ctx, datos, id_vinculo=None):
     from core.operaciones import exigir
+    from types import SimpleNamespace
 
+    administrador = id_vinculo is not None
+    if administrador:
+        exigir_gerente(ctx)
+        vinculo = repo.empleado(db, ctx["id_empresa"], id_vinculo)
+        exigir(
+            vinculo and vinculo.rol in ("Administrador", "Mesero"),
+            "Empleado no disponible",
+            404,
+        )
+        horario = repo.horario(db, ctx["id_empresa"], id_vinculo)
+        exigir(horario is not None, "El empleado no tiene horario", 409)
+        id_sucursal = horario.id_sucursal
+        sesion = SimpleNamespace(id=ctx["sesion"].id, id_sucursal=id_sucursal)
+    else:
+        vinculo, id_sucursal, sesion = ctx["vinculo"], ctx["id_sucursal"], ctx["sesion"]
+    exigir(aplica(db, vinculo, id_sucursal), "Asistencia no habilitada", 403)
+    repo.bloquear_empleado(db, ctx["id_empresa"], vinculo.id)
+    turno = intervalo(db, vinculo, id_sucursal)
+    exigir(turno is not None, "No hay un turno activo", 409)
+    marcas = repo.marcas_turno(db, ctx["id_empresa"], vinculo.id, id_sucursal, turno[0])
+    ultima = marcas[0] if marcas else None
     exigir(
-        aplica(db, ctx["vinculo"], ctx["id_sucursal"]), "Asistencia no habilitada", 403
+        ultima is not None and ultima.tipo != "Salida",
+        "No hay una jornada iniciada",
+        409,
     )
-    # Serializa cambios del mismo turno para no duplicar marcas simultaneas.
-    db.query(Sesiones).filter_by(id=ctx["sesion"].id).with_for_update().one()
-    ultima = repo.ultima_marca(db, ctx["sesion"].id)
-    exigir(ultima is not None, "No hay entrada registrada", 409)
     politica = repo.politica(db, ctx["id_empresa"])
     pausas = politica.pausas if politica else {}
     exigir(
-        datos.estado == "En linea" or datos.estado in pausas, "Pausa no permitida", 422
+        datos.estado in ("En linea", "Salida") or datos.estado in pausas,
+        "Estado no permitido",
+        422,
     )
     exigir(
         ("En linea" if ultima.tipo == "Entrada" else ultima.tipo) != datos.estado,
@@ -226,75 +282,108 @@ def cambiar_estado(db, ctx, datos):
     )
     nueva = marca(
         db,
-        ctx["vinculo"],
-        ctx["sesion"],
+        vinculo,
+        sesion,
         datos.estado,
+        turno,
         limite_minutos=pausas.get(datos.estado),
     )
     db.commit()
     return {"estado": nueva.tipo, "desde": nueva.fecha}
 
 
-def panel(db, ctx, desde=None, hasta=None):
-    from backend.Asistencia.repository import AsistenciaRepository as repo
+def presentar_evento(evento, usuario, siguiente, ahora):
+    activa = (
+        siguiente is None and evento.tipo != "Salida" and evento.fin_programado > ahora
+    )
+    fin = min(siguiente or ahora, evento.fin_programado)
+    duracion = (
+        max(0, int((fin - evento.fecha).total_seconds() // 60))
+        if evento.tipo != "Salida"
+        else 0
+    )
+    return {
+        "id": evento.id,
+        "nombre": usuario.nombre,
+        "id_vinculo": evento.id_vinculo,
+        "id_sucursal": evento.id_sucursal,
+        "id_sesion": evento.id_sesion,
+        "fecha": evento.fecha,
+        "tipo": evento.tipo,
+        "inicio_programado": evento.inicio_programado,
+        "fin_programado": evento.fin_programado,
+        "tarde": evento.tipo == "Entrada" and evento.fecha > evento.inicio_programado,
+        "turno_activo": activa,
+        "limite_minutos": evento.limite_minutos,
+        "duracion_minutos": duracion,
+        "exceso": evento.limite_minutos is not None
+        and duracion > evento.limite_minutos,
+    }
+
+
+def panel(
+    db, ctx, desde=None, hasta=None, pagina=1, por_pagina=10, empleado=None, estado=None
+):
     from core.operaciones import exigir
 
     exigir_gerente(ctx)
-    exigir(ctx["modulos"]["asistencia"], "Asistencia no habilitada", 403)
+    exigir(
+        ctx["modulos"].get("asistencia") or ctx["modulos"].get("bitacora"),
+        "Asistencia y bitacora no habilitadas",
+        403,
+    )
+    ahora = utc_ahora()
     zona = ZoneInfo(db.get(Empresas, ctx["id_empresa"]).zona_horaria)
-    hoy = datetime.now(zona).date()
-    desde = desde or hoy - timedelta(days=7)
-    hasta = hasta or hoy
+    hoy = ahora.replace(tzinfo=timezone.utc).astimezone(zona).date()
+    desde, hasta = desde or hoy, hasta or hoy
     exigir(desde <= hasta and (hasta - desde).days <= 90, "Rango maximo de 90 dias")
-    inicio_utc = (
+    inicio = (
         datetime.combine(desde, time.min, zona)
         .astimezone(timezone.utc)
         .replace(tzinfo=None)
     )
-    fin_utc = (
+    fin = (
         datetime.combine(hasta + timedelta(days=1), time.min, zona)
         .astimezone(timezone.utc)
         .replace(tzinfo=None)
     )
-    filas = repo.marcas(db, ctx["id_empresa"], inicio_utc, fin_utc)
-    sesiones = repo.sesiones(db, [marca.id_sesion for marca, _ in filas])
-    ahora = utc_ahora()
-    resultado = []
-    siguiente_por_sesion = {}
-    for marca_actual, usuario in filas:
-        sesion = sesiones.get(marca_actual.id_sesion)
-        activa = bool(
-            sesion
-            and not sesion.fecha_revocacion
-            and sesion.vencimiento > ahora
-            and marca_actual.fin_programado + timedelta(minutes=5) > ahora
+    sucursal = ctx.get("id_sucursal")
+    bitacora = ctx["modulos"].get("bitacora", False)
+    filas, total = (
+        repo.historial(
+            db,
+            ctx["id_empresa"],
+            inicio,
+            fin,
+            pagina,
+            por_pagina,
+            empleado,
+            estado,
+            sucursal,
         )
-        siguiente = siguiente_por_sesion.get(marca_actual.id_sesion)
-        duracion = None
-        if marca_actual.limite_minutos is not None and (siguiente or activa):
-            duracion = max(
-                0,
-                int(((siguiente or ahora) - marca_actual.fecha).total_seconds() // 60),
+        if bitacora
+        else ([], 0)
+    )
+    return {
+        "zona_horaria": str(zona),
+        "bitacora_habilitada": bitacora,
+        "items": [
+            presentar_evento(m, u, siguiente, ahora) for m, u, siguiente in filas
+        ],
+        "total": total,
+        "pagina": pagina,
+        "por_pagina": por_pagina,
+        "actuales": [
+            presentar_evento(m, u, siguiente, ahora)
+            for m, u, siguiente in (
+                repo.actuales(db, ctx["id_empresa"], ahora, sucursal)
+                if ctx["modulos"].get("asistencia")
+                else []
             )
-        resultado.append(
-            {
-                "id": marca_actual.id,
-                "nombre": usuario.nombre,
-                "id_vinculo": marca_actual.id_vinculo,
-                "id_sucursal": marca_actual.id_sucursal,
-                "id_sesion": marca_actual.id_sesion,
-                "fecha": marca_actual.fecha,
-                "tipo": marca_actual.tipo,
-                "inicio_programado": marca_actual.inicio_programado,
-                "fin_programado": marca_actual.fin_programado,
-                "tarde": marca_actual.tipo == "Entrada"
-                and marca_actual.fecha > marca_actual.inicio_programado,
-                "sesion_activa": activa,
-                "limite_minutos": marca_actual.limite_minutos,
-                "duracion_minutos": duracion,
-                "exceso": duracion is not None
-                and duracion > marca_actual.limite_minutos,
-            }
-        )
-        siguiente_por_sesion[marca_actual.id_sesion] = marca_actual.fecha
-    return resultado
+        ],
+        "resumen": (
+            repo.resumen(db, ctx["id_empresa"], inicio, fin, empleado, sucursal)
+            if bitacora
+            else {"entradas": 0, "tarde": 0, "a_tiempo": 0}
+        ),
+    }

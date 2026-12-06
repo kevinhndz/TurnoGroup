@@ -5346,3 +5346,538 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
     flex-wrap: wrap;
   }
 }
+
+@font-face {
+  font-family: 'Turno Punch Sans';
+  src: url('/fonts/dm-sans.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Turno Punch Mono';
+  src: url('/fonts/jetbrains-mono.ttf') format('truetype');
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+/* Mi turno: tarjeta y cronometro del proyecto Stitch Call Center Punch. */
+.tg-punch {
+  width: min(100%, 576px);
+  margin: 0 auto;
+  padding: 8px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  font-family: var(--sans);
+  --sans: 'Turno Punch Sans', sans-serif;
+  --punch-line: #e4e2dd;
+  --punch-primary: #7a271a;
+}
+.tone-online {
+  --punch-tone: #15803d;
+}
+.tone-lunch {
+  --punch-tone: #b45309;
+}
+.tone-aux {
+  --punch-tone: #1d4ed8;
+}
+.tone-ended {
+  --punch-tone: #73716c;
+}
+.tg-punch-card {
+  border: 1px solid var(--punch-line);
+  border-radius: 12px;
+  padding: 32px;
+  background: var(--white);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.tg-punch h1,
+.tg-punch h2 {
+  font: 600 20px/1.3 var(--sans);
+  letter-spacing: -0.2px;
+  margin: 0;
+}
+.tg-punch h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tg-punch-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--punch-tone, #73716c);
+}
+.tg-punch-timer {
+  font:
+    600 40px/46px ui-monospace,
+    'Courier New',
+    monospace;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+  margin-top: 8px;
+}
+.tg-punch-card p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 8px 0 0;
+}
+.tg-punch-progress,
+.tg-punch-distribution {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--linen);
+  overflow: hidden;
+}
+.tg-punch-progress span {
+  display: block;
+  height: 100%;
+  background: var(--punch-tone);
+  border-radius: inherit;
+}
+.tg-punch-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tg-punch-actions > .tg-primary {
+  flex: 1;
+  min-height: 48px;
+  background: var(--punch-primary);
+  border-color: var(--punch-primary);
+  gap: 8px;
+}
+.tg-punch-finish {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: #b91c1c;
+  min-height: 48px;
+  padding: 0 12px;
+  font: 600 14px var(--sans);
+  cursor: pointer;
+}
+.tg-punch-aux {
+  border-top: 1px solid var(--punch-line);
+  padding-top: 16px;
+  font-size: 14px;
+}
+.tg-punch-aux > span {
+  color: var(--muted);
+}
+.tg-punch-aux > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+.tg-punch-aux button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font: 600 14px var(--sans);
+  border-radius: 8px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.tg-punch-aux button:hover,
+.tg-punch-finish:hover {
+  background: var(--linen);
+}
+.tg-punch button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.tg-punch-summary,
+.tg-punch-history {
+  border-top: 1px solid var(--punch-line);
+  padding-top: 12px;
+}
+.tg-punch-summary > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.tg-punch-summary strong {
+  font-family: 'Turno Punch Mono', monospace;
+  color: var(--ink);
+}
+.tg-punch-distribution {
+  display: flex;
+  gap: 2px;
+}
+.tg-punch-distribution span {
+  background: var(--punch-tone);
+}
+.tg-punch-history ul {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+.tg-punch-history li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+}
+.tg-punch-history li span {
+  overflow-wrap: anywhere;
+}
+.tg-punch-history time,
+.tg-punch-history strong {
+  font:
+    400 14px ui-monospace,
+    monospace;
+  white-space: nowrap;
+}
+.tg-punch-history time {
+  color: var(--muted);
+}
+.tg-punch .tg-punch-excess {
+  color: #b91c1c;
+}
+.tg-attendance-filters,
+.tg-attendance-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0;
+}
+.tg-attendance-filters label {
+  display: grid;
+  gap: 6px;
+}
+.tg-attendance-filters select {
+  min-height: 40px;
+  max-width: 240px;
+}
+.tg-attendance-filters > span {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 14px;
+}
+.tg-attendance-pagination {
+  justify-content: flex-end;
+}
+@media (max-width: 600px) {
+  .tg-punch {
+    padding-inline: 0;
+  }
+  .tg-punch-card {
+    padding: 24px;
+  }
+  .tg-punch-timer {
+    font-size: 32px;
+    line-height: 38px;
+  }
+  .tg-punch-history li {
+    gap: 10px;
+  }
+  .tg-punch-actions > .tg-primary {
+    min-width: 100%;
+  }
+}
+
+/* Seleccion del equipo y bitacora de supervision. */
+.tg-logbook-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 24px 0 16px;
+}
+.tg-staff-filter {
+  position: relative;
+  flex: 1;
+  min-width: 200px;
+  max-width: 360px;
+}
+.tg-staff-filter-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.tg-staff-filter-trigger {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 12px;
+  color: var(--ink);
+  font: 500 14px var(--sans);
+  text-align: left;
+  cursor: pointer;
+  min-height: 54px;
+}
+.tg-staff-filter-trigger > span:last-child {
+  margin-left: auto;
+  color: var(--clay);
+}
+.tg-staff-filter-trigger[aria-expanded='true'] {
+  border-color: #7a271a;
+  box-shadow: 0 0 0 3px #7a271a12;
+}
+.tg-staff-filter-avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #7a271a0d;
+  color: #7a271a;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tg-staff-filter-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  min-width: 240px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow: 0 14px 44px #2929241a;
+}
+.tg-staff-filter-menu input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  border-radius: 8px;
+  background: var(--linen);
+  border: 1px solid var(--line);
+  padding: 10px;
+  margin-bottom: 6px;
+  font: 14px var(--sans);
+}
+.tg-staff-filter-menu [role='listbox'] {
+  max-height: 260px;
+  overflow: auto;
+}
+.tg-staff-filter-menu [role='option'] {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 8px;
+  text-align: left;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: 500 14px var(--sans);
+}
+.tg-staff-filter-menu [role='option'] small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+  font-weight: 400;
+}
+.tg-staff-filter-menu [role='option'] svg {
+  margin-left: auto;
+  color: #7a271a;
+}
+.tg-staff-filter-menu [role='option'].is-focused,
+.tg-staff-filter-menu [aria-selected='true'] {
+  background: #7a271a0b;
+}
+.tg-logbook-clear {
+  background: none;
+  color: var(--clay);
+  border: none;
+  padding: 16px 8px;
+  cursor: pointer;
+  font: 600 13px var(--sans);
+}
+.tg-logbook-caption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.tg-team-timeline {
+  list-style: none;
+  padding: 8px 0 0;
+  margin: 0;
+}
+.tg-team-timeline > li {
+  display: flex;
+  gap: 16px;
+}
+.tg-team-timeline-track {
+  position: relative;
+  flex-shrink: 0;
+  width: 16px;
+  display: flex;
+  justify-content: center;
+  padding-top: 5px;
+}
+.tg-team-timeline-track::after {
+  position: absolute;
+  content: '';
+  top: 20px;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+.tg-team-timeline li:last-child .tg-team-timeline-track::after {
+  display: none;
+}
+.tg-team-timeline-content {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 18px;
+  margin-bottom: 18px;
+}
+.tg-team-timeline-content > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+.tg-team-timeline-content time {
+  color: var(--muted);
+  font:
+    12px 'Turno Punch Mono',
+    monospace;
+}
+.tg-team-timeline-content small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.tg-team-timeline-content .is-warning {
+  color: #b45309;
+}
+.tg-logbook-state {
+  color: var(--punch-tone);
+  font-weight: 600;
+}
+.tg-logbook-empty {
+  padding: 30px 14px;
+  text-align: center;
+  color: var(--muted);
+}
+.tg-module-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.tg-module-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  min-width: 0;
+  background: var(--white);
+}
+.tg-module-choice:has(input:checked) {
+  border-color: #7a271a55;
+  background: #7a271a04;
+}
+.tg-module-choice > div {
+  flex: 1;
+}
+.tg-module-choice p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 6px 0 0;
+}
+.tg-module-choice input {
+  appearance: none;
+  flex-shrink: 0;
+  width: 42px;
+  height: 24px;
+  border: 0;
+  border-radius: 99px;
+  background: #c5c0ba;
+  cursor: pointer;
+  position: relative;
+  padding: 0;
+  min-height: 0;
+  margin: 0;
+}
+.tg-module-choice input::before {
+  position: absolute;
+  content: '';
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  left: 3px;
+  top: 3px;
+  transition: transform 0.15s ease;
+  box-shadow: 0 1px 4px #0002;
+}
+.tg-module-choice input:checked {
+  background: #7a271a;
+}
+.tg-module-choice input:checked::before {
+  transform: translateX(18px);
+}
+.tg-module-choice input:focus-visible,
+.tg-staff-filter button:focus-visible {
+  outline: 2px solid #7a271a;
+  outline-offset: 3px;
+}
+.tg-module-settings > h2 {
+  font: 600 20px var(--sans);
+}
+@media (max-width: 650px) {
+  .tg-module-grid {
+    grid-template-columns: 1fr;
+  }
+  .tg-staff-filter {
+    max-width: none;
+    min-width: 100%;
+  }
+  .tg-staff-filter-menu {
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-module-choice input::before {
+    transition: none;
+  }
+}

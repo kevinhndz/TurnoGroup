@@ -1,4 +1,5 @@
 'use client';
+import SelectorTemporal from './SelectorTemporal';
 
 import Link from 'next/link';
 import { puede } from '../../lib/capacidades';
@@ -147,8 +148,10 @@ export default function Pedidos() {
             <div className="tg-order-period">
               <label className="tg-field tg-order-date">
                 <span>Fecha del pedido (Honduras)</span>
-                <input
-                  type="date"
+                <SelectorTemporal
+                  tipo="date"
+                  aria-label="Fecha del pedido"
+                  zona="America/Tegucigalpa"
                   value={fecha}
                   onChange={(event) => {
                     setFecha(event.target.value);

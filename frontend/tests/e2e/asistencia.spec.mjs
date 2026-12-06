@@ -30,8 +30,16 @@ test('gerente configura horario y estados disponibles para el punch', async ({
   await expect(page.getByRole('heading', { name: 'Asistencia y turnos' })).toBeVisible();
   await page.getByRole('button', { name: /Mesero E2E 1/ }).click();
   await page.getByLabel('Lunes').check();
-  await page.getByLabel('Inicio Lunes').fill('08:00');
-  await page.getByLabel('Fin Lunes').fill('16:00');
+  await page.getByRole('button', { name: /^Inicio Lunes:/ }).click();
+  await page
+    .locator('.tg-hora-reserva-panel:visible')
+    .getByRole('button', { name: '8:00 a. m.', exact: true })
+    .click();
+  await page.getByRole('button', { name: /^Fin Lunes:/ }).click();
+  await page
+    .locator('.tg-hora-reserva-panel:visible')
+    .getByRole('button', { name: '4:00 p. m.', exact: true })
+    .click();
   await page.getByRole('button', { name: 'Guardar horario' }).click();
   await expect(page.getByText('Horario guardado para Mesero E2E 1.')).toBeVisible();
 

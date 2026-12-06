@@ -1,4 +1,5 @@
 'use client';
+import SelectorTemporal from './SelectorTemporal';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -194,8 +195,9 @@ function PanelAsistencia({ activo, bitacora }) {
         <div className="tg-card">
           <strong>Módulo apagado</strong>
           <p>
-            Configura primero los horarios y después actívalo en Operación y módulos. Al
-            activarlo, el personal necesitará un horario para ingresar.
+            Configura primero los horarios y después actívalo en Configuración → Atención
+            por sucursal → Módulos y funciones. Al activarlo, el personal necesitará un
+            horario para ingresar.
           </p>
           <Link className="tg-button tg-primary" href="/panel/operacion">
             Abrir módulos
@@ -356,8 +358,9 @@ function PanelAsistencia({ activo, bitacora }) {
                   </label>
                   {borrador[i] && (
                     <>
-                      <input
-                        type="time"
+                      <SelectorTemporal
+                        required
+                        tipo="time"
                         aria-label={`Inicio ${dia}`}
                         value={borrador[i].inicio}
                         onChange={(e) =>
@@ -368,8 +371,9 @@ function PanelAsistencia({ activo, bitacora }) {
                         }
                       />
                       <span>a</span>
-                      <input
-                        type="time"
+                      <SelectorTemporal
+                        required
+                        tipo="time"
                         aria-label={`Fin ${dia}`}
                         value={borrador[i].fin}
                         onChange={(e) =>
@@ -623,7 +627,7 @@ function PanelAsistencia({ activo, bitacora }) {
               <h2>Bitácora desactivada</h2>
               <p>
                 El punch sigue funcionando. Puedes habilitar la consulta del historial
-                desde Configuración → Operación y módulos.
+                desde Configuración → Atención por sucursal → Módulos y funciones.
               </p>
               <Link href="/panel/configuracion" className="tg-button tg-secondary">
                 Configurar módulos

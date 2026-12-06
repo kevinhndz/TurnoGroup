@@ -355,7 +355,7 @@ export default function Configuracion({ pestañaInicial = 'cuenta' }) {
     ...(gerente
       ? [
           ['negocio', 'Negocio'],
-          ['operacion', 'Operación y módulos'],
+          ['operacion', 'Módulos y funciones'],
           ['servicios', 'Servicios'],
           ['pagos', 'Métodos de pago'],
           ['impuestos', 'Impuestos'],
@@ -369,8 +369,8 @@ export default function Configuracion({ pestañaInicial = 'cuenta' }) {
     ['Mi cuenta', ['cuenta']],
     ...(gerente
       ? [
-          ['Negocio y catálogo', ['negocio', 'operacion', 'impuestos', 'descuentos']],
-          ['Atención por sucursal', ['servicios', 'pagos']],
+          ['Negocio y catálogo', ['negocio', 'impuestos', 'descuentos']],
+          ['Atención por sucursal', ['operacion', 'servicios', 'pagos']],
           ['Plan y facturación', ['suscripcion', 'cancelacion']],
         ]
       : []),
@@ -419,7 +419,7 @@ export default function Configuracion({ pestañaInicial = 'cuenta' }) {
         ) : pestaña === 'cancelacion' ? (
           <DesactivarCuenta />
         ) : pestaña === 'operacion' ? (
-          <Operacion />
+          <Operacion configurar={setPestaña} />
         ) : pestaña === 'negocio' ? (
           <>
             <Negocio />

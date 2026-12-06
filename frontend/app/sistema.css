@@ -160,9 +160,9 @@
   flex-wrap: wrap;
   gap: clamp(18px, 4vw, 70px);
   padding: clamp(16px, 3vw, 34px);
-  border: 1px solid #613d49;
+  border: 1px solid transparent;
   border-radius: 34px;
-  background: #100d14;
+  background: transparent;
 }
 .tg-finance-peak-panel > .tg-finance-top {
   flex: 1 1 310px;
@@ -5880,4 +5880,32 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   .tg-module-choice input::before {
     transition: none;
   }
+}
+
+.tg-module-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--tg-border, #e8e0da);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.tg-module-card .tg-module-choice {
+  border: 0;
+  border-radius: 0;
+  flex: 1;
+}
+.tg-module-configure {
+  display: block;
+  padding: 12px 16px;
+  color: var(--tg-wine, #703442);
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--tg-border, #e8e0da);
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.tg-module-configure:hover {
+  background: #7034420d;
 }

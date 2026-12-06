@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { api } from '../lib/api';
+import { respuestaEncuesta } from '../lib/validaciones/encuesta';
 
 const opciones = [
   ['😠', 'Muy mala'],
@@ -41,13 +42,22 @@ export default function EncuestaCliente({ token }) {
 
   async function enviar(evento) {
     evento.preventDefault();
-    if (!calificacion || enviando) return;
+    if (enviando) return;
+    const resultado = respuestaEncuesta.safeParse({
+      calificacion,
+      motivos: seleccionados,
+      comentario,
+    });
+    if (!resultado.success) {
+      setError(resultado.error.issues[0].message);
+      return;
+    }
     setEnviando(true);
     setError('');
     try {
       await api(`/encuestas/invitacion/${encodeURIComponent(token)}`, {
         method: 'POST',
-        body: { calificacion, motivos: seleccionados, comentario: comentario.trim() },
+        body: resultado.data,
       });
       setFinalizada(true);
     } catch (fallo) {

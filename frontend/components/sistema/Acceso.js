@@ -8,6 +8,12 @@ import { Campo, Mensaje, Modal } from './Controles';
 import { api } from '../../lib/api';
 import Icon from '../Icon';
 import GoogleAcceso from './GoogleAcceso';
+import {
+  cuentaNueva,
+  inicioSesion,
+  confirmacionCorreo,
+  validarAcceso,
+} from '../../lib/validaciones/acceso';
 
 const textos = {
   login: [
@@ -111,7 +117,12 @@ export default function Acceso({ modo = 'login', modal = false, cerrar }) {
         setTerminado(true);
       } else {
         if (modo === 'registro') {
-          const correo = String(datos.get('correo')).trim().toLowerCase();
+          const cuenta = validarAcceso(cuentaNueva, {
+            nombre: datos.get('nombre'),
+            correo: datos.get('correo'),
+            clave: datos.get('clave'),
+          });
+          const correo = cuenta.correo;
           if (correoEnviado !== correo) {
             await api('/usuarios/verificacion/solicitar', {
               method: 'POST',
@@ -125,15 +136,14 @@ export default function Acceso({ modo = 'login', modal = false, cerrar }) {
           }
           const verificacion = await api('/usuarios/verificacion/confirmar', {
             method: 'POST',
-            body: { correo, codigo: datos.get('codigo_verificacion') },
+            body: validarAcceso(confirmacionCorreo, {
+              correo,
+              codigo: datos.get('codigo_verificacion'),
+            }),
           });
           setRegistro({
             comprobante_correo: verificacion.comprobante_correo,
-            cuenta: {
-              nombre: datos.get('nombre'),
-              correo: datos.get('correo'),
-              clave: datos.get('clave'),
-            },
+            cuenta,
             negocio: null,
             sucursales: [],
             categorias: [],
@@ -144,13 +154,15 @@ export default function Acceso({ modo = 'login', modal = false, cerrar }) {
           router.push('/configuracion-inicial');
           return;
         }
-        const sesion = await iniciar({
-          correo: datos.get('correo'),
-          clave: datos.get('clave'),
-          reactivar: confirmarReactivacion.current,
-          codigo_mfa: datos.get('codigo_mfa') || null,
-          codigo_recuperacion_mfa: datos.get('codigo_recuperacion_mfa') || null,
-        });
+        const sesion = await iniciar(
+          validarAcceso(inicioSesion, {
+            correo: datos.get('correo'),
+            clave: datos.get('clave'),
+            reactivar: confirmarReactivacion.current,
+            codigo_mfa: datos.get('codigo_mfa') || null,
+            codigo_recuperacion_mfa: datos.get('codigo_recuperacion_mfa') || null,
+          }),
+        );
         entrar(sesion);
       }
     } catch (fallo) {

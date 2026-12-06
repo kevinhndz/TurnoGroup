@@ -1,4 +1,5 @@
 'use client';
+import SelectorTemporal from './SelectorTemporal';
 
 import Link from 'next/link';
 import NuevaReservaSalon from './NuevaReservaSalon';
@@ -177,8 +178,10 @@ function AdministracionSalon() {
           Ahora
         </button>
         <Campo label="Hora de llegada">
-          <input
-            type="time"
+          <SelectorTemporal
+            tipo="time"
+            aria-label="Hora de llegada"
+            required
             value={horario(minuto ?? d?.minuto ?? 720)}
             onChange={(e) => {
               if (e.target.value) {
@@ -637,8 +640,9 @@ function AdministracionSalon() {
                   ['cierre', 'Cierre'],
                 ].map(([k, label]) => (
                   <Campo label={label} key={k}>
-                    <input
-                      type="time"
+                    <SelectorTemporal
+                      tipo="time"
+                      aria-label={label}
                       required
                       value={horario(config[k])}
                       onChange={(e) => {

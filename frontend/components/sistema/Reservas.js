@@ -1,4 +1,5 @@
 'use client';
+import SelectorTemporal from './SelectorTemporal';
 import NuevaReservaSalon from './NuevaReservaSalon';
 import FiltrosListado, { useFiltrosListado } from './FiltrosListado';
 
@@ -322,6 +323,10 @@ function FormularioReserva({ reserva, mesas, guardar }) {
       onSubmit={async (event) => {
         event.preventDefault();
         const datos = new FormData(event.currentTarget);
+        if (!datos.get('inicio') || !datos.get('fin')) {
+          setError('Elige la fecha y hora de inicio y de fin.');
+          return;
+        }
         setOcupado(true);
         setError('');
         try {
@@ -384,17 +389,19 @@ function FormularioReserva({ reserva, mesas, guardar }) {
           />
         </Campo>
         <Campo label="Inicio">
-          <input
+          <SelectorTemporal
             name="inicio"
-            type="datetime-local"
+            tipo="datetime-local"
+            aria-label="Inicio"
             required
             defaultValue={horaInput(reserva.inicio)}
           />
         </Campo>
         <Campo label="Fin">
-          <input
+          <SelectorTemporal
             name="fin"
-            type="datetime-local"
+            tipo="datetime-local"
+            aria-label="Fin"
             required
             defaultValue={horaInput(reserva.fin)}
           />

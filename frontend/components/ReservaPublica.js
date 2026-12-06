@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import { Campo, Mensaje } from './sistema/Controles';
 import CalendarioFinanzas from './sistema/CalendarioFinanzas';
+import HoraReserva from './sistema/HoraReserva';
 import PlanoSalon, { HorariosMesa, horaSalon } from './sistema/PlanoSalon';
 
 export default function ReservaPublica({ codigo }) {
@@ -99,22 +100,14 @@ export default function ReservaPublica({ codigo }) {
               soloDia
             />
             <strong>{fecha || d.fecha}</strong>
-            <Campo label="Hora de mi reserva">
-              <select value={minuto} onChange={(e) => setMinuto(Number(e.target.value))}>
-                {Array.from({ length: 96 }, (_, i) => i * 15)
-                  .filter(
-                    (m) => m >= d.apertura && m + d.duracion + d.limpieza <= d.cierre,
-                  )
-                  .concat(minuto % 15 ? [minuto] : [])
-                  .sort((a, b) => a - b)
-                  .map((m) => (
-                    <option key={m} value={m}>
-                      {String(Math.floor(m / 60)).padStart(2, '0')}:
-                      {String(m % 60).padStart(2, '0')}
-                    </option>
-                  ))}
-              </select>
-            </Campo>
+            <HoraReserva
+              label="Hora de mi reserva"
+              minuto={minuto}
+              apertura={d.apertura}
+              cierre={d.cierre}
+              duracion={d.duracion + d.limpieza}
+              cambiar={setMinuto}
+            />
             <Campo label="Personas en mi reserva">
               <input
                 type="number"

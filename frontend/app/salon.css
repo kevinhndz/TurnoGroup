@@ -529,3 +529,91 @@ html[data-tema='glass'] .tg-salon-seat .tg-salon-table-caption {
 .tg-reserva-confirmada button {
   margin: 8px;
 }
+
+.tg-hora-reserva-panel {
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+.tg-hora-exacta {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #e9deda;
+}
+.tg-hora-exacta label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: #826c68;
+  flex: 1;
+  min-width: 0;
+}
+.tg-hora-exacta input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 9px;
+  border: 1px solid #e9deda;
+  border-radius: 8px;
+  background: white;
+  color: #43322e;
+}
+.tg-hora-exacta .tg-button {
+  min-height: 40px;
+  margin: 0;
+}
+.tg-temporal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+.tg-temporal > .tg-hora-reserva {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.tg-temporal .tg-finance-calendar-button {
+  max-width: 100%;
+  text-align: left;
+}
+.tg-temporal-datetime-local {
+  align-items: stretch;
+  flex-direction: column;
+}
+.tg-temporal-clear {
+  border: 0;
+  background: transparent;
+  color: #783b4b;
+  padding: 8px;
+  cursor: pointer;
+  font-size: 18px;
+}
+.tg-temporal .is-disabled {
+  opacity: 0.5;
+}
+.tg-attendance-day > .tg-temporal {
+  flex: 0 1 140px;
+}
+.tg-attendance-day .tg-hora-reserva summary {
+  min-height: 38px;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+.tg-attendance-day {
+  flex-wrap: wrap;
+}
+.tg-attendance-day .tg-hora-exacta label {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .tg-attendance-day > label {
+    flex-basis: 100%;
+  }
+  .tg-attendance-day > .tg-temporal {
+    flex: 1;
+  }
+}

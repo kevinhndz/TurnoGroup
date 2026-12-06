@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Campo, Mensaje } from './Controles';
+import SelectorTemporal from './SelectorTemporal';
 
 export default function Formulario({
   campos,
@@ -39,6 +40,14 @@ export default function Formulario({
     const datos = {};
     for (const campo of campos) {
       const valor = valores[campo.clave];
+      if (
+        ['date', 'time', 'datetime-local'].includes(campo.type) &&
+        campo.required &&
+        !valor
+      ) {
+        setError(`Elige ${campo.label.toLocaleLowerCase()}.`);
+        return;
+      }
       if (campo.nullable && valor === '') datos[campo.clave] = null;
       else if (campo.type === 'number' || campo.fuente)
         datos[campo.clave] = valor === '' ? (campo.valor ?? 0) : Number(valor);
@@ -130,6 +139,8 @@ export default function Formulario({
                       </option>
                     )}
                 </select>
+              ) : ['date', 'time', 'datetime-local'].includes(campo.type) ? (
+                <SelectorTemporal {...props} tipo={campo.type} aria-label={campo.label} />
               ) : campo.type === 'textarea' ? (
                 <textarea {...props} rows={3} />
               ) : (

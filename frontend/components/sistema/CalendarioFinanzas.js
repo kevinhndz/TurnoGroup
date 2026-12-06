@@ -35,13 +35,18 @@ export default function CalendarioFinanzas({
   titulo = 'Calendario de cobros',
   etiquetaBoton = 'Elegir fecha de cobros',
   soloDia = false,
+  disabled = false,
+  min,
+  max,
 }) {
   const [abierto, setAbierto] = useState(false);
   return (
     <>
       <button
         type="button"
+        disabled={disabled}
         className="tg-button tg-finance-calendar-button"
+        aria-label={etiquetaBoton}
         onClick={() => setAbierto(true)}
       >
         <span aria-hidden="true">▦</span> {etiquetaBoton}
@@ -49,6 +54,8 @@ export default function CalendarioFinanzas({
       {abierto && (
         <Selector
           titulo={titulo}
+          min={min}
+          max={max}
           soloDia={soloDia}
           desde={desde}
           hasta={hasta}
@@ -64,7 +71,7 @@ export default function CalendarioFinanzas({
   );
 }
 
-function Selector({ desde, hasta, zona, aplicar, cerrar, titulo, soloDia }) {
+function Selector({ desde, hasta, zona, aplicar, cerrar, titulo, soloDia, min, max }) {
   const partes = new Intl.DateTimeFormat('en', {
     timeZone: zona,
     year: 'numeric',
@@ -199,6 +206,7 @@ function Selector({ desde, hasta, zona, aplicar, cerrar, titulo, soloDia }) {
                 type="button"
                 aria-label={etiqueta(fecha)}
                 aria-pressed={seleccionado}
+                disabled={(min && fecha < min) || (max && fecha > max)}
                 aria-current={fecha === hoy ? 'date' : undefined}
                 className={`${seleccionado ? 'is-selected' : ''} ${fin && fecha > inicio && fecha < fin ? 'is-in-range' : ''}`}
                 onClick={() => elegir(fecha)}
@@ -220,6 +228,7 @@ function Selector({ desde, hasta, zona, aplicar, cerrar, titulo, soloDia }) {
           <button
             type="button"
             className="tg-button tg-secondary"
+            disabled={(min && hoy < min) || (max && hoy > max)}
             onClick={() => aplicar({ desde: hoy, hasta: hoy })}
           >
             Ver hoy
@@ -227,7 +236,7 @@ function Selector({ desde, hasta, zona, aplicar, cerrar, titulo, soloDia }) {
           <button
             type="button"
             className="tg-button tg-primary"
-            disabled={!fin || excesivo}
+            disabled={!fin || excesivo || (min && inicio < min) || (max && fin > max)}
             onClick={() => aplicar({ desde: inicio, hasta: fin })}
           >
             Aplicar fechas

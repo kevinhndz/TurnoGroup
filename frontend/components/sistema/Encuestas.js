@@ -1,4 +1,5 @@
 'use client';
+import SelectorTemporal from './SelectorTemporal';
 
 import { useState } from 'react';
 import { usarSesion } from './Sesion';
@@ -71,16 +72,18 @@ export default function Encuestas() {
           </label>
           <label className="tg-field">
             <span>Desde</span>
-            <input
-              type="date"
+            <SelectorTemporal
+              tipo="date"
+              aria-label="Desde"
               value={desde}
               onChange={(e) => cambiar(() => setDesde(e.target.value))}
             />
           </label>
           <label className="tg-field">
             <span>Hasta</span>
-            <input
-              type="date"
+            <SelectorTemporal
+              tipo="date"
+              aria-label="Hasta"
               min={desde}
               value={hasta}
               onChange={(e) => cambiar(() => setHasta(e.target.value))}

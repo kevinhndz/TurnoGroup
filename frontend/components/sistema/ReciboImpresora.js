@@ -27,7 +27,10 @@ export default function ReciboImpresora({ pedido, empresa, fecha, imprimir }) {
           <div className="tg-receipt-rule" />
           <div className="tg-receipt-lines">
             {pedido.detalles.map((item, indice) => (
-              <div className="tg-receipt-line" key={`${item.id_producto || item.nombre}-${indice}`}>
+              <div
+                className="tg-receipt-line"
+                key={`${item.id_producto || item.nombre}-${indice}`}
+              >
                 <span>
                   <b>{item.cantidad} ×</b> {item.nombre}
                   {item.nota && <small>{item.nota}</small>}
@@ -65,7 +68,11 @@ export default function ReciboImpresora({ pedido, empresa, fecha, imprimir }) {
           <span className="tg-receipt-device-name">Turno Group</span>
         </div>
       </div>
-      <button type="button" className="tg-button tg-primary tg-receipt-print" onClick={iniciarImpresion}>
+      <button
+        type="button"
+        className="tg-button tg-primary tg-receipt-print"
+        onClick={iniciarImpresion}
+      >
         Imprimir recibo
       </button>
     </section>

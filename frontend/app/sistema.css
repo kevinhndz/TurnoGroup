@@ -6095,7 +6095,9 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   background: #fffefa;
   color: #302923;
   box-shadow: 0 7px 19px #30211626;
-  font: 11px/1.45 'Courier New', monospace;
+  font:
+    11px/1.45 'Courier New',
+    monospace;
   animation: tg-receipt-rise 900ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 @keyframes tg-receipt-rise {

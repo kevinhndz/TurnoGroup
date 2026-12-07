@@ -13,13 +13,39 @@ const enlaces = [
 
 function Icono({ nombre }) {
   const formas = {
-    home: <><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z" /></>,
-    profile: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
-    settings: <><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1-.1 1.8Z" /></>,
-    logout: <><path d="M10 4H5v16h5M14 16l4-4-4-4m4 4H9" /></>,
+    home: (
+      <>
+        <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z" />
+      </>
+    ),
+    profile: (
+      <>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </>
+    ),
+    settings: (
+      <>
+        <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" />
+        <path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1-.1 1.8Z" />
+      </>
+    ),
+    logout: (
+      <>
+        <path d="M10 4H5v16h5M14 16l4-4-4-4m4 4H9" />
+      </>
+    ),
   };
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       {formas[nombre]}
     </svg>
   );
@@ -49,7 +75,8 @@ export default function NavegacionLuz() {
     <div className="tg-light-nav-wrap">
       <nav className="tg-light-nav" aria-label="Navegación rápida">
         {enlaces.map(({ href, nombre, icono }) => {
-          const activo = pathname === href || (href !== '/panel' && pathname.startsWith(href));
+          const activo =
+            pathname === href || (href !== '/panel' && pathname.startsWith(href));
           return (
             <Link
               key={href}
@@ -77,7 +104,11 @@ export default function NavegacionLuz() {
           <span className="tg-light-nav-label">{saliendo ? 'Saliendo' : 'Salir'}</span>
         </button>
       </nav>
-      {error && <span className="tg-light-nav-error" role="alert">{error}</span>}
+      {error && (
+        <span className="tg-light-nav-error" role="alert">
+          {error}
+        </span>
+      )}
     </div>
   );
 }

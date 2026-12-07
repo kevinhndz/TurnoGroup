@@ -192,6 +192,11 @@ export default function Inicio() {
             </div>
             {!!tarjetas.length && (
               <aside className="tg-overview-ledger" aria-label="Registros de la empresa">
+                {!superadmin && puede(sesion, 'vender') && (
+                  <Link className="tg-button tg-primary tg-overview-new-order" href="/nuevo-pedido">
+                    + Nuevo pedido
+                  </Link>
+                )}
                 <header>
                   <span className="tg-eyebrow">
                     {superadmin ? 'PLATAFORMA' : 'TU EMPRESA'}

@@ -6016,6 +6016,10 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   font-size: 10px;
   line-height: 1.4;
 }
+.tg-overview-new-order {
+  width: 100%;
+  margin-bottom: 18px;
+}
 .tg-stitch .tg-header-actions > .tg-light-nav-wrap,
 .tg-order-header > .tg-light-nav-wrap {
   margin-left: auto;

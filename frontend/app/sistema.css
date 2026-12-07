@@ -6083,6 +6083,21 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   color: #302923;
   box-shadow: 0 7px 19px #30211626;
   font: 11px/1.45 'Courier New', monospace;
+  animation: tg-receipt-rise 900ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+@keyframes tg-receipt-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 48%) scaleY(0.16);
+  }
+  65% {
+    opacity: 1;
+    transform: translate(-50%, -3%) scaleY(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scaleY(1);
+  }
 }
 .tg-receipt-paper > header {
   display: grid;
@@ -6216,5 +6231,10 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   .tg-receipt-paper {
     width: min(290px, calc(100% - 16px));
     padding-inline: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-receipt-paper {
+    animation: none;
   }
 }

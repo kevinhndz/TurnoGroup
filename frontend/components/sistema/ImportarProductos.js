@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { api } from '../../lib/api';
 import { Mensaje } from './Controles';
+import SelectorArchivo from './SelectorArchivo';
 
 export default function ImportarProductos({
   categorias,
@@ -15,6 +16,54 @@ export default function ImportarProductos({
   const [ocupado, setOcupado] = useState(false);
   const [formato, setFormato] = useState('csv');
   const [leyendo, setLeyendo] = useState(false);
+
+  async function leerArchivo(archivo) {
+    setError('');
+    setFilas([]);
+    if (!archivo) return;
+    setLeyendo(true);
+    try {
+      if (archivo.size > 1000000) throw new Error('El archivo supera 1 MB.');
+      const extension = formato === 'excel' ? '.xlsx' : '.csv';
+      if (!archivo.name.toLowerCase().endsWith(extension))
+        throw new Error(`Selecciona un archivo ${extension}.`);
+      const contenido = await new Promise((resolve, reject) => {
+        const lector = new FileReader();
+        lector.onload = () => resolve(lector.result.split(',')[1]);
+        lector.onerror = () => reject(new Error('No se pudo leer el archivo.'));
+        lector.readAsDataURL(archivo);
+      });
+      const respuesta = await api('/productos/revisar-archivo', {
+        method: 'POST',
+        body: { formato, nombre_archivo: archivo.name, contenido },
+      });
+      const leidas = respuesta.productos;
+      const productos = leidas.map((fila) => {
+        const categoria = categorias.find(
+          (item) =>
+            item.activo &&
+            item.nombre.toLocaleLowerCase('es') ===
+              fila.categoria.toLocaleLowerCase('es'),
+        );
+        if (fila.categoria && !categoria)
+          throw new Error(
+            `No existe la categoría ${fila.categoria}. Créala antes de importar.`,
+          );
+        return {
+          nombre: fila.nombre,
+          precio: fila.precio,
+          descripcion: fila.descripcion,
+          id_categoria: categoria?.id || null,
+        };
+      });
+      setFilas(productos);
+    } catch (fallo) {
+      setError(fallo.message);
+    } finally {
+      setLeyendo(false);
+    }
+  }
+
   return (
     <div className="tg-form">
       <p>
@@ -52,66 +101,20 @@ export default function ImportarProductos({
           Descargar ejemplo CSV
         </a>
       )}
-      <label className="tg-field">
+      <div className="tg-field">
         <span>Archivo {formato === 'excel' ? 'Excel' : 'CSV'} · hasta 1 MB</span>
-        <input
+        <SelectorArchivo
           key={formato}
-          type="file"
           accept={
             formato === 'excel'
               ? '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
               : '.csv,text/csv'
           }
+          ayuda="CSV o Excel · máximo 1 MB"
           disabled={ocupado || leyendo}
-          onChange={async (event) => {
-            setError('');
-            setFilas([]);
-            const archivo = event.target.files[0];
-            if (!archivo) return;
-            setLeyendo(true);
-            try {
-              if (archivo.size > 1000000) throw new Error('El archivo supera 1 MB.');
-              const extension = formato === 'excel' ? '.xlsx' : '.csv';
-              if (!archivo.name.toLowerCase().endsWith(extension))
-                throw new Error(`Selecciona un archivo ${extension}.`);
-              const contenido = await new Promise((resolve, reject) => {
-                const lector = new FileReader();
-                lector.onload = () => resolve(lector.result.split(',')[1]);
-                lector.onerror = () => reject(new Error('No se pudo leer el archivo.'));
-                lector.readAsDataURL(archivo);
-              });
-              const respuesta = await api('/productos/revisar-archivo', {
-                method: 'POST',
-                body: { formato, nombre_archivo: archivo.name, contenido },
-              });
-              const leidas = respuesta.productos;
-              const productos = leidas.map((fila) => {
-                const categoria = categorias.find(
-                  (item) =>
-                    item.activo &&
-                    item.nombre.toLocaleLowerCase('es') ===
-                      fila.categoria.toLocaleLowerCase('es'),
-                );
-                if (fila.categoria && !categoria)
-                  throw new Error(
-                    `No existe la categoría ${fila.categoria}. Créala antes de importar.`,
-                  );
-                return {
-                  nombre: fila.nombre,
-                  precio: fila.precio,
-                  descripcion: fila.descripcion,
-                  id_categoria: categoria?.id || null,
-                };
-              });
-              setFilas(productos);
-            } catch (fallo) {
-              setError(fallo.message);
-            } finally {
-              setLeyendo(false);
-            }
-          }}
+          onFile={leerArchivo}
         />
-      </label>
+      </div>
       {leyendo && <p role="status">Leyendo archivo y preparando vista previa…</p>}
       <Mensaje error={error} />
       {!!filas.length && (
@@ -186,54 +189,57 @@ export function ImagenProducto({ producto, guardar }) {
   const [aviso, setAviso] = useState('');
   const [imagen, setImagen] = useState(producto.ruta_imagen);
   const [ocupado, setOcupado] = useState(false);
+
+  async function subirImagen(archivo) {
+    if (!archivo) return;
+    setError('');
+    setAviso('');
+    setOcupado(true);
+    try {
+      if (archivo.size > 5 * 1024 * 1024) throw new Error('La imagen supera 5 MB.');
+      if (!['image/jpeg', 'image/png'].includes(archivo.type))
+        throw new Error('Selecciona una imagen JPG o PNG.');
+      const contenido = await new Promise((resolve, reject) => {
+        const lector = new FileReader();
+        lector.onload = () => resolve(lector.result.split(',')[1]);
+        lector.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+        lector.readAsDataURL(archivo);
+      });
+      const actualizado = await api(`/productos/${producto.id}/imagen`, {
+        method: 'POST',
+        body: { contenido },
+      });
+      setImagen(actualizado.ruta_imagen);
+      setAviso(`Foto actualizada correctamente: ${archivo.name}`);
+      window.dispatchEvent(new Event('turno-datos'));
+      if (typeof BroadcastChannel === 'function') {
+        // Solo aviso del cambio; cada pestana vuelve a pedir su catalogo autorizado.
+        const canal = new BroadcastChannel('turno-catalogo');
+        canal.postMessage('foto-actualizada');
+        canal.close();
+      }
+      guardar();
+    } catch (fallo) {
+      setError(fallo.message);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
   return (
     <div className="tg-photo-field">
-      <label className="tg-field">
+      <div className="tg-field">
         <span>
-          {ocupado ? 'Guardando imagen…' : 'Cambiar foto JPG / PNG · hasta 5 MB'}
+          {ocupado ? 'Guardando imagen…' : 'Foto del producto · JPG o PNG · hasta 5 MB'}
         </span>
-        <input
-          type="file"
+        <SelectorArchivo
           accept="image/jpeg,image/png"
           disabled={ocupado}
-          onChange={async (event) => {
-            const archivo = event.target.files[0];
-            if (!archivo) return;
-            setError('');
-            setAviso('');
-            setOcupado(true);
-            try {
-              if (archivo.size > 5 * 1024 * 1024)
-                throw new Error('La imagen supera 5 MB.');
-              const contenido = await new Promise((resolve, reject) => {
-                const lector = new FileReader();
-                lector.onload = () => resolve(lector.result.split(',')[1]);
-                lector.onerror = () => reject(new Error('No se pudo leer la imagen.'));
-                lector.readAsDataURL(archivo);
-              });
-              const actualizado = await api(`/productos/${producto.id}/imagen`, {
-                method: 'POST',
-                body: { contenido },
-              });
-              setImagen(actualizado.ruta_imagen);
-              setAviso(`Foto actualizada correctamente: ${archivo.name}`);
-              window.dispatchEvent(new Event('turno-datos'));
-              if (typeof BroadcastChannel === 'function') {
-                // Solo aviso del cambio; cada pestana vuelve a pedir su catalogo autorizado.
-                const canal = new BroadcastChannel('turno-catalogo');
-                canal.postMessage('foto-actualizada');
-                canal.close();
-              }
-              guardar();
-            } catch (fallo) {
-              setError(fallo.message);
-            } finally {
-              setOcupado(false);
-              event.target.value = '';
-            }
-          }}
+          ayuda="JPG o PNG · máximo 5 MB"
+          compact
+          onFile={subirImagen}
         />
-      </label>
+      </div>
       {imagen && (
         <img
           className="tg-photo-preview"

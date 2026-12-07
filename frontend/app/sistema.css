@@ -576,11 +576,11 @@
   }
 }
 :root {
-  --tg-surface: #fffdfa;
-  --tg-panel: #ffffff;
-  --tg-canvas: #fbf8f3;
+  --tg-surface: #fbf7f0;
+  --tg-panel: #fffdf9;
+  --tg-canvas: #f7f3ec;
   --tg-ink: #292823;
-  --tg-border: #e9e2d9;
+  --tg-border: #e5dbcf;
 }
 .tg-app,
 .tg-auth,
@@ -760,8 +760,8 @@
   background: #edf3e7;
 }
 .tg-card {
-  background: white;
-  border: 1px solid #ece6df;
+  background: var(--tg-panel);
+  border: 1px solid var(--tg-border);
   border-radius: 7px;
   padding: 25px;
   min-width: 0;
@@ -1211,7 +1211,7 @@
   border: 1px solid #e7e0d7;
   border-radius: 8px;
   padding: 25px;
-  background: white;
+  background: var(--tg-panel);
   color: #292823;
   box-shadow: 0 24px 80px #20160e30;
   overflow: auto;
@@ -1851,7 +1851,7 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   gap: 26px;
   padding: 17px 35px;
   border-bottom: 1px solid #eee7dc;
-  background: #fffdfa;
+  background: var(--tg-surface);
 }
 .tg-header-business {
   display: flex;
@@ -3073,7 +3073,7 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
 /* Operacion de sala */
 .tg-orders {
   min-height: 100dvh;
-  background: #faf8f4;
+  background: var(--tg-canvas);
   color: #2d2925;
 }
 .tg-order-header {
@@ -3082,7 +3082,7 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   align-items: center;
   gap: 28px;
   padding: 16px 4vw;
-  background: #fff;
+  background: var(--tg-surface);
   border-bottom: 1px solid #e7e2da;
 }
 .tg-order-header h1 {

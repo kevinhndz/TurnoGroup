@@ -36,8 +36,7 @@ function Contenido({ seccion }) {
   const superadmin = sesion.usuario.rol_plataforma === 'Superadministrador';
   const gerente = sesion.rol_empresa === 'Gerente';
   if (seccion === 'cuenta') return <Configuracion pestañaInicial="cuenta" />;
-  if (seccion === 'configuracion')
-    return <Configuracion pestañaInicial="operacion" />;
+  if (seccion === 'configuracion') return <Configuracion pestañaInicial="operacion" />;
   if (seccion === 'suscripcion')
     return gerente ? <Configuracion pestañaInicial="suscripcion" /> : <SinPermiso />;
   if (!seccion) return <Inicio />;

@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { api, dinero } from '../../lib/api';
 import { Campo, Mensaje } from './Controles';
+import SelectorArchivo from './SelectorArchivo';
 
 const ruta = '/productos/menu-inteligente';
 
@@ -155,6 +156,29 @@ export default function MenuInteligente({
     );
     setConfirmado(false);
     if (revisar) setPendiente(true);
+  }
+
+  async function cargarFotoMenu(archivo) {
+    setFoto(null);
+    setError('');
+    if (!archivo) return;
+    ocupar('archivo');
+    try {
+      if (archivo.size > 3_000_000) throw new Error('La foto supera 3 MB.');
+      if (!['image/jpeg', 'image/png'].includes(archivo.type))
+        throw new Error('Selecciona una foto JPG o PNG.');
+      const contenido = await new Promise((resolve, reject) => {
+        const lector = new FileReader();
+        lector.onload = () => resolve(lector.result.split(',')[1]);
+        lector.onerror = () => reject(new Error('No se pudo leer la foto.'));
+        lector.readAsDataURL(archivo);
+      });
+      setFoto({ contenido, nombre: archivo.name });
+    } catch (fallo) {
+      setError(fallo.message);
+    } finally {
+      ocupar('');
+    }
   }
 
   async function preparar() {
@@ -312,34 +336,11 @@ export default function MenuInteligente({
               label="Foto del menú · JPG o PNG, hasta 3 MB"
               ayuda="Una foto nítida, hasta 12 megapíxeles. Puedes recortarla antes de subirla."
             >
-              <input
-                type="file"
+              <SelectorArchivo
                 accept="image/jpeg,image/png"
                 disabled={!!ocupado}
-                onChange={async (event) => {
-                  setFoto(null);
-                  setError('');
-                  const archivo = event.target.files[0];
-                  if (!archivo) return;
-                  ocupar('archivo');
-                  try {
-                    if (archivo.size > 3_000_000) throw new Error('La foto supera 3 MB.');
-                    if (!['image/jpeg', 'image/png'].includes(archivo.type))
-                      throw new Error('Selecciona una foto JPG o PNG.');
-                    const contenido = await new Promise((resolve, reject) => {
-                      const lector = new FileReader();
-                      lector.onload = () => resolve(lector.result.split(',')[1]);
-                      lector.onerror = () =>
-                        reject(new Error('No se pudo leer la foto.'));
-                      lector.readAsDataURL(archivo);
-                    });
-                    setFoto({ contenido, nombre: archivo.name });
-                  } catch (fallo) {
-                    setError(fallo.message);
-                  } finally {
-                    ocupar('');
-                  }
-                }}
+                ayuda="Foto JPG o PNG · máximo 3 MB"
+                onFile={cargarFotoMenu}
               />
             </Campo>
           )}

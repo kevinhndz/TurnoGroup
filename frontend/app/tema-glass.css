@@ -730,3 +730,15 @@ html[data-tema='glass'] .tg-light-nav-logout:hover {
   color: #fff6e9;
   background: #65463f;
 }
+html[data-tema='glass'] .tg-table tbody tr:nth-child(odd) {
+  background: #352a26;
+}
+html[data-tema='glass'] .tg-table tbody tr:nth-child(even) {
+  background: #3b2e2a;
+}
+html[data-tema='glass'] .tg-table tbody tr:hover {
+  background: #65463f;
+}
+html[data-tema='glass'] .tg-table td > small {
+  color: #d8c2b2;
+}

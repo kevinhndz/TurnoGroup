@@ -6232,6 +6232,24 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   font-size: 10px;
   font-weight: 700;
 }
+.tg-table td {
+  border-top-color: #e5dacd;
+}
+.tg-table tbody tr:nth-child(odd) {
+  background: #fffdf9;
+}
+.tg-table tbody tr:nth-child(even) {
+  background: #f8f3eb;
+}
+.tg-table tbody tr {
+  transition: background-color 140ms ease;
+}
+.tg-table tbody tr:hover {
+  background: #f0e6d9;
+}
+.tg-table td > small {
+  color: #74695f;
+}
 @media (max-width: 520px) {
   .tg-receipt-printer {
     padding-inline: 9px;

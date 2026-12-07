@@ -26,7 +26,7 @@ export default function ReciboImpresora({ pedido, empresa, fecha, imprimir }) {
           <p className="tg-receipt-date">{fecha}</p>
           <div className="tg-receipt-rule" />
           <div className="tg-receipt-lines">
-            {pedido.detalles.map((item, indice) => (
+            {(pedido.detalles || []).map((item, indice) => (
               <div
                 className="tg-receipt-line"
                 key={`${item.id_producto || item.nombre}-${indice}`}

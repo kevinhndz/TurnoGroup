@@ -30,7 +30,9 @@ export default function Pedidos() {
       ),
       listarTodo('/tipos-servicio/'),
       listarTodo('/metodos-pago/'),
-      api(`/empresas/${sesion.id_empresa}`).catch(() => null),
+      sesion.id_empresa
+        ? api(`/empresas/${sesion.id_empresa}`).catch(() => null)
+        : Promise.resolve(null),
     ]);
     return { lista, tipos, metodos, empresa };
   }, [pagina, estado, fecha, sesion.id_sucursal, filtros.parametros]);

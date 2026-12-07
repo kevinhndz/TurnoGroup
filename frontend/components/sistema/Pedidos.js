@@ -10,6 +10,7 @@ import { useDatos } from './Datos';
 import { Campo, Mensaje, Modal, Vacio } from './Controles';
 import { api, dinero, listarTodo, fechaLocal } from '../../lib/api';
 import ReciboImpresora from './ReciboImpresora';
+import EsqueletoCarga from './EsqueletoCarga';
 
 export default function Pedidos() {
   const { sesion } = usarSesion();
@@ -197,12 +198,12 @@ export default function Pedidos() {
               </button>
             </div>
           </div>
-          {datos.actualizando && <span role="status">Actualizando pedidos…</span>}
+          {datos.actualizando && !datos.cargando && (
+            <EsqueletoCarga tipo="barra" etiqueta="Actualizando pedidos…" />
+          )}
         </div>
-        {datos.cargando ? (
-          <p className="tg-loading-inline" role="status">
-            Cargando pedidos…
-          </p>
+        {datos.actualizando ? (
+          <EsqueletoCarga tipo="tabla" etiqueta="Cargando pedidos…" />
         ) : !filas.length ? (
           <Vacio
             titulo={
@@ -353,7 +354,6 @@ export default function Pedidos() {
             pedido={detalle}
             empresa={d?.empresa?.nombre || sesion.nombre_empresa}
             fecha={fechaLocal(detalle.fecha_registro)}
-            imprimir={() => window.print()}
           />
           {detalle.nota && <p>{detalle.nota}</p>}
           {detalle.motivo_cancelacion && (

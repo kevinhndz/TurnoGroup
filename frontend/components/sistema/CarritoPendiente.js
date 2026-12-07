@@ -6,6 +6,7 @@ import Icon from '../Icon';
 import { api, dinero } from '../../lib/api';
 import { Mensaje, Modal } from './Controles';
 import PedidoNuevo from './PedidoNuevo';
+import EsqueletoCarga from './EsqueletoCarga';
 
 export default function CarritoPendiente() {
   const { sesion } = usarSesion();
@@ -179,7 +180,7 @@ export default function CarritoPendiente() {
                 <p>Revisa tu pedido sin salir de esta página.</p>
                 <Mensaje error={error} />
                 {cargando ? (
-                  <p role="status">Cargando productos…</p>
+                  <EsqueletoCarga tipo="tabla" etiqueta="Cargando productos…" />
                 ) : (
                   catalogo && (
                     <>

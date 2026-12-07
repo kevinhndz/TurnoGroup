@@ -576,11 +576,11 @@
   }
 }
 :root {
-  --tg-surface: #fbf7f0;
-  --tg-panel: #fffdf9;
-  --tg-canvas: #f7f3ec;
+  --tg-surface: #f8f3ea;
+  --tg-panel: #fbf8f2;
+  --tg-canvas: #f4eee4;
   --tg-ink: #292823;
-  --tg-border: #e5dbcf;
+  --tg-border: #e5dbce;
 }
 .tg-app,
 .tg-auth,
@@ -738,6 +738,126 @@
 .tg-loading-inline {
   padding: 32px;
   color: #746c63;
+}
+.tg-skeleton {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  overflow: hidden;
+  padding: 20px;
+  border: 1px solid var(--tg-border, #e5dbce);
+  border-radius: 9px;
+  background: var(--tg-panel, #fbf8f2);
+}
+.tg-skeleton-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+.tg-skeleton-barra {
+  display: inline-flex;
+  width: 96px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  vertical-align: middle;
+}
+.tg-skeleton-inline-bar {
+  width: 88px;
+  height: 9px !important;
+}
+.tg-skeleton i,
+.tg-skeleton-block > i {
+  display: block;
+  height: 12px;
+  border-radius: 5px;
+  background: linear-gradient(100deg, #e9e1d6 25%, #f6f1e9 42%, #e9e1d6 62%);
+  background-size: 220% 100%;
+  animation: tg-skeleton-wave 1.55s ease-in-out infinite;
+}
+.tg-skeleton-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 0.8fr 0.55fr;
+  align-items: center;
+  gap: 18px;
+  min-height: 48px;
+  padding: 8px 4px;
+  border-bottom: 1px solid #eee8df;
+}
+.tg-skeleton-row i:nth-child(2) {
+  width: 78%;
+}
+.tg-skeleton-row i:nth-child(3) {
+  width: 64%;
+}
+.tg-skeleton-row i:nth-child(4) {
+  width: 56%;
+  justify-self: end;
+}
+.tg-skeleton-row.is-heading i {
+  height: 9px;
+  opacity: 0.65;
+}
+.tg-skeleton-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.tg-skeleton-cards i {
+  height: 92px;
+}
+.tg-skeleton-block {
+  display: grid;
+  gap: 14px;
+  min-height: 190px;
+  align-content: start;
+  padding: 22px;
+  border: 1px solid #eee8df;
+  border-radius: 8px;
+  background: #f8f4ed;
+}
+.tg-skeleton-block > i:nth-child(1) {
+  width: 42%;
+  height: 20px;
+}
+.tg-skeleton-block > i:nth-child(2) {
+  width: 88%;
+}
+.tg-skeleton-block > i:nth-child(3) {
+  width: 72%;
+}
+.tg-skeleton-block > i:nth-child(4) {
+  width: 56%;
+}
+@keyframes tg-skeleton-wave {
+  to {
+    background-position-x: -220%;
+  }
+}
+@media (max-width: 600px) {
+  .tg-skeleton-row {
+    grid-template-columns: 1fr 0.8fr;
+    gap: 10px;
+  }
+  .tg-skeleton-row i:nth-child(n + 3) {
+    display: none;
+  }
+  .tg-skeleton-cards {
+    grid-template-columns: 1fr;
+  }
+  .tg-skeleton-cards i {
+    height: 60px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-skeleton i,
+  .tg-skeleton-block > i {
+    animation: none;
+  }
 }
 .tg-message {
   margin: 16px 0;
@@ -6072,14 +6192,27 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   display: grid;
   justify-items: center;
   gap: 14px;
+  margin-block: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+}
+.tg-receipt-printer.is-revealed {
   margin-block: 22px;
   padding: 14px 16px 18px;
-  border: 1px solid #e8ded2;
-  border-radius: 14px;
-  background: #f5f0e9;
+  border: 1px solid #dfd1c1;
+  background: #f4eee4;
 }
 .tg-receipt-scene {
   position: relative;
+  width: min(100%, 300px);
+  min-height: 150px;
+  transition:
+    width 650ms ease,
+    min-height 650ms ease;
+}
+.tg-receipt-scene.is-revealed {
   width: min(100%, 420px);
   min-height: 440px;
 }
@@ -6092,22 +6225,22 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   padding: 22px 20px 18px;
   transform: translateX(-50%);
   transform-origin: 50% 100%;
-  background: #fffefa;
-  color: #302923;
+  background: #fffaf2;
+  color: #15100e !important;
   box-shadow: 0 7px 19px #30211626;
   font:
-    11px/1.45 'Courier New',
+    700 12px/1.5 'Courier New',
     monospace;
-  animation: tg-receipt-rise 900ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  animation: tg-receipt-rise 6000ms cubic-bezier(0.18, 0.55, 0.25, 1) both;
 }
 @keyframes tg-receipt-rise {
   0% {
     opacity: 0;
-    transform: translate(-50%, 48%) scaleY(0.16);
+    transform: translate(-50%, 76%) scaleY(0.08);
   }
-  65% {
+  72% {
     opacity: 1;
-    transform: translate(-50%, -3%) scaleY(1.02);
+    transform: translate(-50%, -2%) scaleY(1.01);
   }
   100% {
     opacity: 1;
@@ -6122,16 +6255,23 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   border-bottom: 1px dashed #a89a89;
   text-align: center;
 }
+.tg-receipt-paper :is(span, b, strong, dt, dd, p, small) {
+  color: #15100e !important;
+  opacity: 1 !important;
+  font-weight: 700;
+}
 .tg-receipt-paper > header strong {
   max-width: 100%;
   overflow-wrap: anywhere;
   font-size: 15px;
+  color: #581d2b !important;
+  font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .tg-receipt-date {
   margin: 8px 0 !important;
-  color: #71665b;
+  color: #17110f !important;
   text-align: center;
   font-size: 10px;
 }
@@ -6162,12 +6302,14 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   flex: 0 0 auto;
   margin: 0;
   white-space: nowrap;
-  font-weight: 400;
+  color: #15100e !important;
+  font-weight: 700;
 }
 .tg-receipt-line small {
   display: block;
-  color: #786c61;
+  color: #211916 !important;
   font-size: 9px;
+  font-weight: 700;
 }
 .tg-receipt-sums {
   display: grid;
@@ -6179,10 +6321,12 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   padding-top: 8px;
   border-top: 1px dashed #a89a89;
   font-size: 13px;
-  font-weight: 700;
+  color: #15100e !important;
+  font-weight: 800;
 }
 .tg-receipt-total dd {
-  font-weight: 700;
+  color: #15100e !important;
+  font-weight: 800;
 }
 .tg-receipt-thanks {
   margin: 13px 0 0 !important;
@@ -6190,6 +6334,22 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: #15100e !important;
+  font-weight: 800;
+}
+.tg-receipt-barcode {
+  display: block;
+  width: 76%;
+  height: 54px;
+  margin: 12px auto 0;
+  fill: #171311;
+}
+.tg-receipt-barcode text {
+  fill: #30231e;
+  font:
+    7px 'Courier New',
+    monospace;
+  letter-spacing: 1px;
 }
 .tg-receipt-device {
   position: absolute;
@@ -6197,6 +6357,7 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   bottom: 5px;
   left: 0;
   height: 127px;
+  min-width: 270px;
   border: 1px solid #d5cfc5;
   border-radius: 28px;
   background: linear-gradient(180deg, #f6f4ef, #e7e2d9);
@@ -6230,8 +6391,37 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   position: absolute;
   bottom: 20px;
   left: 24px;
-  color: #4c433a;
+  color: #581d2b;
   font: 700 13px/1 var(--sans);
+}
+.tg-receipt-reveal {
+  position: absolute;
+  right: 42px;
+  bottom: 28px;
+  display: grid;
+  width: 50px;
+  height: 50px;
+  place-items: center;
+  border: 4px solid #241b19;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #d96658, #a62f34 62%, #76202f);
+  box-shadow:
+    inset 0 2px 3px #ffffff66,
+    0 2px 4px #34231d55;
+  color: #fff8f0;
+  font: 700 9px/1 var(--sans);
+  letter-spacing: 0.04em;
+  transition:
+    transform 150ms ease,
+    filter 150ms ease;
+}
+.tg-receipt-reveal:hover {
+  filter: brightness(1.08);
+  transform: scale(1.06);
+}
+.tg-receipt-reveal:focus-visible {
+  outline: 3px solid #8a3547;
+  outline-offset: 3px;
 }
 .tg-receipt-print {
   min-width: 170px;
@@ -6270,6 +6460,9 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
     padding-inline: 9px;
   }
   .tg-receipt-scene {
+    min-height: 150px;
+  }
+  .tg-receipt-scene.is-revealed {
     min-height: 420px;
   }
   .tg-receipt-paper {

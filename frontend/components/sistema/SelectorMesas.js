@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import { Mensaje } from './Controles';
+import EsqueletoCarga from './EsqueletoCarga';
 
 export default function SelectorMesas({ valor, cambiar, editar, visita }) {
   const [mesas, setMesas] = useState([]);
@@ -63,7 +64,7 @@ export default function SelectorMesas({ valor, cambiar, editar, visita }) {
           <Mensaje error="Esta mesa ya no está disponible. Selecciona otra antes de registrar." />
         )}
       {cargando ? (
-        <p role="status">Consultando mesas…</p>
+        <EsqueletoCarga tipo="tarjetas" etiqueta="Consultando mesas…" />
       ) : (
         <>
           <div className="tg-table-grid">

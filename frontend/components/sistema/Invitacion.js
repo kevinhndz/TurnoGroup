@@ -7,10 +7,11 @@ import { api } from '../../lib/api';
 import { usarSesion } from './Sesion';
 import Espacio from './Espacio';
 import { Campo, Mensaje } from './Controles';
+import EsqueletoCarga from './EsqueletoCarga';
 
 export default function Invitacion() {
   const { sesion, cargando } = usarSesion();
-  if (cargando) return <p className="tg-loading">Preparando invitación…</p>;
+  if (cargando) return <EsqueletoCarga tipo="panel" etiqueta="Preparando invitación…" />;
   if (!sesion) return <RegistroInvitado />;
   return (
     <Espacio>

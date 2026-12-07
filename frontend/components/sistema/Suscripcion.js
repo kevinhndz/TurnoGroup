@@ -8,6 +8,7 @@ import { api, fechaLocal, dinero } from '../../lib/api';
 import TarjetaSuscripcion from './TarjetaSuscripcion';
 import SobreTarjetas from './SobreTarjetas';
 import DescargarComprobante from './DescargarComprobante';
+import EsqueletoCarga from './EsqueletoCarga';
 
 export default function Suscripcion() {
   const { actualizar, sesion } = usarSesion();
@@ -58,8 +59,8 @@ export default function Suscripcion() {
         </div>
       </div>
       <Mensaje error={error || datos.error} aviso={aviso} />
-      {datos.cargando ? (
-        <p role="status">Consultando plan…</p>
+      {datos.actualizando ? (
+        <EsqueletoCarga tipo="panel" etiqueta="Consultando plan…" />
       ) : (
         d && (
           <>

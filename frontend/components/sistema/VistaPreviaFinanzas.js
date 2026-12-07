@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Mensaje } from './Controles';
+import EsqueletoCarga from './EsqueletoCarga';
 
 export default function VistaPreviaFinanzas({ informe }) {
   const [documento, setDocumento] = useState(null);
@@ -40,7 +41,7 @@ export default function VistaPreviaFinanzas({ informe }) {
       </p>
       <Mensaje error={error} />
       {!documento && !error && (
-        <p role="status">Preparando el informe en segundo plano…</p>
+        <EsqueletoCarga tipo="panel" etiqueta="Preparando el informe…" />
       )}
       {documento && (
         <>

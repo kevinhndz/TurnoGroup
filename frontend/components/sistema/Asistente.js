@@ -9,6 +9,7 @@ import Crud from './Crud';
 import Disponibilidad from './Disponibilidad';
 import { Mensaje, Vacio } from './Controles';
 import { useDatos } from './Datos';
+import EsqueletoCarga from './EsqueletoCarga';
 import { api, listarTodo } from '../../lib/api';
 import Icon from '../Icon';
 import AltaInicial from './AltaInicial';
@@ -310,7 +311,8 @@ function Resumen({ editar }) {
     };
   }, [sesion.id_empresa, sesion.id_sucursal]);
   if (!sesion.id_empresa) return <Vacio titulo="Crea primero tu negocio" />;
-  if (datos.cargando) return <p role="status">Preparando resumen…</p>;
+  if (datos.cargando)
+    return <EsqueletoCarga tipo="tarjetas" etiqueta="Preparando resumen…" />;
   if (datos.error) return <Mensaje error={datos.error} />;
   const d = datos.datos;
   return (

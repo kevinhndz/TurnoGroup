@@ -5,6 +5,7 @@ import { api } from '../../lib/api';
 import { useDatos } from './Datos';
 import { usarSesion } from './Sesion';
 import { Mensaje } from './Controles';
+import EsqueletoCarga from './EsqueletoCarga';
 
 const funciones = [
   ['ventas', 'Pedidos y ventas', 'Crea pedidos y organiza la atención de tus clientes.'],
@@ -80,7 +81,10 @@ export default function Operacion({ configurar }) {
       setOcupado(false);
     }
   }
-  if (datos.cargando) return <p role="status">Cargando configuración de operación…</p>;
+  if (datos.actualizando)
+    return (
+      <EsqueletoCarga tipo="panel" etiqueta="Cargando configuración de operación…" />
+    );
   const d = datos.datos;
   return (
     <section>

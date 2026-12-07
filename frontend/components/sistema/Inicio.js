@@ -7,6 +7,7 @@ import { useDatos } from './Datos';
 import { api } from '../../lib/api';
 import { Mensaje, Vacio } from './Controles';
 import Icon from '../Icon';
+import EsqueletoCarga from './EsqueletoCarga';
 
 export default function Inicio() {
   const { sesion, mesasHabilitadas } = usarSesion();
@@ -134,7 +135,7 @@ export default function Inicio() {
                 )}
                 <Mensaje error={pedidos.error} />
                 {pedidos.cargando && !superadmin ? (
-                  <p role="status">Cargando pedidos…</p>
+                  <EsqueletoCarga tipo="tabla" etiqueta="Cargando pedidos…" />
                 ) : pedidos.error ? (
                   <button className="tg-button tg-secondary" onClick={pedidos.recargar}>
                     Volver a intentar

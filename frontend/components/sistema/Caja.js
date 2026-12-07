@@ -6,6 +6,7 @@ import { useDatos } from './Datos';
 import { Mensaje, Modal, Vacio } from './Controles';
 import Formulario from './Formulario';
 import { api, dinero, fechaLocal } from '../../lib/api';
+import EsqueletoCarga from './EsqueletoCarga';
 
 export default function Caja() {
   const { sesion } = usarSesion();
@@ -43,8 +44,8 @@ export default function Caja() {
         </button>
       </div>
       <Mensaje error={error || datos.error} aviso={aviso} />
-      {datos.cargando ? (
-        <p role="status">Consultando caja…</p>
+      {datos.actualizando ? (
+        <EsqueletoCarga tipo="tarjetas" etiqueta="Consultando caja…" />
       ) : actual ? (
         <>
           <div className="tg-stats">

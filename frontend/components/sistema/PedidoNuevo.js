@@ -17,6 +17,7 @@ import RegistroPedido from '../catalogo/RegistroPedido';
 import ReciboPedido from '../catalogo/ReciboPedido';
 import { fotoNoDisponible, fotoProducto } from '../catalogo/productos';
 import NavegacionLuz from './NavegacionLuz';
+import EsqueletoCarga from './EsqueletoCarga';
 
 function mensajeErrorPedido(fallo) {
   const primerError = fallo.errores?.[0];
@@ -348,11 +349,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
       </Vacio>
     );
   if (datos.cargando)
-    return (
-      <div className="tg-loading" role="status">
-        Abriendo catálogo…
-      </div>
-    );
+    return <EsqueletoCarga tipo="tarjetas" etiqueta="Abriendo catálogo…" />;
   if (datos.error)
     return (
       <main className="tg-loading">

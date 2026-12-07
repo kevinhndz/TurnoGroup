@@ -7,6 +7,7 @@ import { useDatos } from './Datos';
 import { Campo, Mensaje, Modal, Vacio } from './Controles';
 import Formulario from './Formulario';
 import { api, dinero, listarTodo } from '../../lib/api';
+import EsqueletoCarga from './EsqueletoCarga';
 
 export default function Disponibilidad() {
   const { sesion } = usarSesion();
@@ -161,10 +162,8 @@ export default function Disponibilidad() {
             Actualizar
           </button>
         </div>
-        {datos.cargando ? (
-          <p className="tg-loading-inline" role="status">
-            Cargando catálogo…
-          </p>
+        {datos.actualizando ? (
+          <EsqueletoCarga tipo="tabla" etiqueta="Cargando catálogo…" />
         ) : !filas.length ? (
           <Vacio
             titulo="No hay productos para mostrar"

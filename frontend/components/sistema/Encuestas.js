@@ -6,6 +6,7 @@ import { usarSesion } from './Sesion';
 import { useDatos } from './Datos';
 import { Mensaje, Vacio } from './Controles';
 import { api, listarTodo, fechaLocal } from '../../lib/api';
+import EsqueletoCarga from './EsqueletoCarga';
 
 export default function Encuestas() {
   const { sesion } = usarSesion();
@@ -102,8 +103,8 @@ export default function Encuestas() {
             Limpiar
           </button>
         </div>
-        {datos.cargando ? (
-          <p role="status">Cargando encuestas…</p>
+        {datos.actualizando ? (
+          <EsqueletoCarga tipo="tabla" etiqueta="Cargando encuestas…" />
         ) : !datos.datos?.data.length ? (
           <Vacio
             titulo="Todavía no hay respuestas para estos filtros"

@@ -6221,6 +6221,17 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
 .tg-receipt-print {
   min-width: 170px;
 }
+.tg-table-card {
+  border-color: #e1d6c9;
+  background: var(--tg-panel);
+}
+.tg-table th {
+  border-bottom: 1px solid #d8cabb;
+  background: #eee7dd;
+  color: #58483d;
+  font-size: 10px;
+  font-weight: 700;
+}
 @media (max-width: 520px) {
   .tg-receipt-printer {
     padding-inline: 9px;

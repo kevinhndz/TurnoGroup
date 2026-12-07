@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Mensaje, Modal } from './Controles';
 import { dinero, fechaLocal } from '../../lib/api';
+import EsqueletoCarga from './EsqueletoCarga';
 
 export default function DescargarComprobante({ comprobantes, individual = false }) {
   const [abierto, setAbierto] = useState(false);
@@ -82,7 +83,7 @@ function VistaPrevia({ formato, comprobantes, individual }) {
     <>
       <Mensaje error={error} />
       {!documento && !error && (
-        <p role="status">Preparando vista previa en segundo plano…</p>
+        <EsqueletoCarga tipo="panel" etiqueta="Preparando vista previa…" />
       )}
       {documento && (
         <>

@@ -9,6 +9,8 @@ import { usarSesion } from './Sesion';
 import { useDatos } from './Datos';
 import { Campo, Mensaje, Modal, Vacio } from './Controles';
 import { api, dinero, listarTodo, fechaLocal } from '../../lib/api';
+import ReciboImpresora from './ReciboImpresora';
+import EsqueletoCarga from './EsqueletoCarga';
 
 export default function Pedidos() {
   const { sesion } = usarSesion();
@@ -23,14 +25,17 @@ export default function Pedidos() {
   const [ocupado, setOcupado] = useState(false);
   const datos = useDatos(async () => {
     if (!sesion.id_sucursal) return null;
-    const [lista, tipos, metodos] = await Promise.all([
+    const [lista, tipos, metodos, empresa] = await Promise.all([
       api(
         `/pedidos/?pagina_actual=${pagina}&limite=10&${filtros.parametros}${estado ? `&${estado}` : ''}${fecha ? `&fecha=${fecha}` : ''}`,
       ),
       listarTodo('/tipos-servicio/'),
       listarTodo('/metodos-pago/'),
+      sesion.id_empresa
+        ? api(`/empresas/${sesion.id_empresa}`).catch(() => null)
+        : Promise.resolve(null),
     ]);
-    return { lista, tipos, metodos };
+    return { lista, tipos, metodos, empresa };
   }, [pagina, estado, fecha, sesion.id_sucursal, filtros.parametros]);
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('pedido');
@@ -193,12 +198,12 @@ export default function Pedidos() {
               </button>
             </div>
           </div>
-          {datos.actualizando && <span role="status">Actualizando pedidos…</span>}
+          {datos.actualizando && !datos.cargando && (
+            <EsqueletoCarga tipo="barra" etiqueta="Actualizando pedidos…" />
+          )}
         </div>
-        {datos.cargando ? (
-          <p className="tg-loading-inline" role="status">
-            Cargando pedidos…
-          </p>
+        {datos.actualizando ? (
+          <EsqueletoCarga tipo="tabla" etiqueta="Cargando pedidos…" />
         ) : !filas.length ? (
           <Vacio
             titulo={
@@ -345,41 +350,11 @@ export default function Pedidos() {
               </div>
             )}
           </dl>
-          <h3>Detalle de productos</h3>
-          <div className="tg-review-lines">
-            {detalle.detalles.map((item, indice) => (
-              <div key={indice}>
-                <span>
-                  {item.cantidad} × {item.nombre}
-                  <small>
-                    Precio unitario: {dinero(item.precio_unitario, detalle.moneda)}
-                  </small>
-                  <small>{item.nota}</small>
-                </span>
-                <strong>
-                  {dinero(Number(item.precio_unitario) * item.cantidad, detalle.moneda)}
-                </strong>
-              </div>
-            ))}
-          </div>
-          <div className="tg-order-totals">
-            <p>
-              <span>Subtotal</span>
-              <strong>{dinero(detalle.subtotal, detalle.moneda)}</strong>
-            </p>
-            <p>
-              <span>Descuento</span>
-              <strong>{dinero(detalle.descuento, detalle.moneda)}</strong>
-            </p>
-            <p>
-              <span>Impuesto {detalle.impuesto_incluido ? 'incluido' : ''}: </span>
-              <strong>{dinero(detalle.impuesto, detalle.moneda)}</strong>
-            </p>
-          </div>
-          <div className="tg-subtotal">
-            <span>Total</span>
-            <strong>{dinero(detalle.total, detalle.moneda)}</strong>
-          </div>
+          <ReciboImpresora
+            pedido={detalle}
+            empresa={d?.empresa?.nombre || sesion.nombre_empresa}
+            fecha={fechaLocal(detalle.fecha_registro)}
+          />
           {detalle.nota && <p>{detalle.nota}</p>}
           {detalle.motivo_cancelacion && (
             <Mensaje aviso={`Cancelado: ${detalle.motivo_cancelacion}`} />

@@ -7,6 +7,7 @@ import { useDatos } from './Datos';
 import { api } from '../../lib/api';
 import { Mensaje, Vacio } from './Controles';
 import Icon from '../Icon';
+import EsqueletoCarga from './EsqueletoCarga';
 
 export default function Inicio() {
   const { sesion, mesasHabilitadas } = usarSesion();
@@ -134,7 +135,7 @@ export default function Inicio() {
                 )}
                 <Mensaje error={pedidos.error} />
                 {pedidos.cargando && !superadmin ? (
-                  <p role="status">Cargando pedidos…</p>
+                  <EsqueletoCarga tipo="tabla" etiqueta="Cargando pedidos…" />
                 ) : pedidos.error ? (
                   <button className="tg-button tg-secondary" onClick={pedidos.recargar}>
                     Volver a intentar
@@ -192,6 +193,14 @@ export default function Inicio() {
             </div>
             {!!tarjetas.length && (
               <aside className="tg-overview-ledger" aria-label="Registros de la empresa">
+                {!superadmin && puede(sesion, 'vender') && (
+                  <Link
+                    className="tg-button tg-primary tg-overview-new-order"
+                    href="/nuevo-pedido"
+                  >
+                    + Nuevo pedido
+                  </Link>
+                )}
                 <header>
                   <span className="tg-eyebrow">
                     {superadmin ? 'PLATAFORMA' : 'TU EMPRESA'}

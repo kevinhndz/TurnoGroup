@@ -9,6 +9,7 @@ import { usarSesion } from './Sesion';
 import { useDatos } from './Datos';
 import { Campo, Mensaje, Modal, Vacio } from './Controles';
 import { api, listarTodo, fechaLocal } from '../../lib/api';
+import EsqueletoCarga from './EsqueletoCarga';
 
 function detalleEvento(detalle, mesas) {
   if (!detalle) return '';
@@ -190,10 +191,8 @@ export default function Reservas() {
             </button>
           ))}
         </nav>
-        {datos.cargando ? (
-          <p className="tg-loading-inline" role="status">
-            Cargando reservas…
-          </p>
+        {datos.actualizando ? (
+          <EsqueletoCarga tipo="tabla" etiqueta="Cargando reservas…" />
         ) : !d?.lista.data.length ? (
           <Vacio titulo="Sin reservas en esta página" />
         ) : (

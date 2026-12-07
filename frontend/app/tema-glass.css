@@ -701,3 +701,44 @@ html[data-tema='glass'] .tg-survey-card .button-primary {
     margin: 16px auto;
   }
 }
+
+html[data-tema='glass'] .tg-light-nav {
+  border-color: #f3ddca50;
+  background: #302522;
+  box-shadow: 0 8px 22px #140b0a55;
+}
+html[data-tema='glass'] .tg-light-nav-link {
+  color: #e5d5c7;
+}
+html[data-tema='glass'] .tg-light-nav-link:hover,
+html[data-tema='glass'] .tg-light-nav-link.is-active {
+  background: #49342f;
+  color: #fff6e9;
+}
+html[data-tema='glass'] .tg-light-nav-link.is-active::before {
+  background: #f3ddca;
+  box-shadow: 0 0 13px 4px #f3ddca55;
+}
+html[data-tema='glass'] .tg-light-nav-beam {
+  background: linear-gradient(180deg, #f3ddca42, #f3ddca00 92%);
+  filter: drop-shadow(0 7px 9px #f3ddca35);
+}
+html[data-tema='glass'] .tg-light-nav-logout {
+  color: #ffb59d;
+}
+html[data-tema='glass'] .tg-light-nav-logout:hover {
+  color: #fff6e9;
+  background: #65463f;
+}
+html[data-tema='glass'] .tg-table tbody tr:nth-child(odd) {
+  background: #352a26;
+}
+html[data-tema='glass'] .tg-table tbody tr:nth-child(even) {
+  background: #3b2e2a;
+}
+html[data-tema='glass'] .tg-table tbody tr:hover {
+  background: #65463f;
+}
+html[data-tema='glass'] .tg-table td > small {
+  color: #d8c2b2;
+}

@@ -8,6 +8,7 @@ import PrepararMesas from './PrepararMesas';
 import CalendarioFinanzas from './CalendarioFinanzas';
 import HoraReserva from './HoraReserva';
 import PlanoSalon, { HorariosMesa, horaSalon } from './PlanoSalon';
+import EsqueletoCarga from './EsqueletoCarga';
 
 export default function NuevaReservaSalon({ terminar }) {
   const { sesion } = usarSesion();
@@ -196,7 +197,7 @@ export default function NuevaReservaSalon({ terminar }) {
         </Modal>
       )}
       {!filtros ? (
-        <p role="status">Preparando la búsqueda…</p>
+        <EsqueletoCarga tipo="panel" etiqueta="Preparando la búsqueda…" />
       ) : !contexto.reservas_habilitadas ? (
         <p>Las reservas están deshabilitadas en este local.</p>
       ) : (

@@ -16,6 +16,8 @@ import MostradorPedido from '../catalogo/MostradorPedido';
 import RegistroPedido from '../catalogo/RegistroPedido';
 import ReciboPedido from '../catalogo/ReciboPedido';
 import { fotoNoDisponible, fotoProducto } from '../catalogo/productos';
+import NavegacionLuz from './NavegacionLuz';
+import EsqueletoCarga from './EsqueletoCarga';
 
 function mensajeErrorPedido(fallo) {
   const primerError = fallo.errores?.[0];
@@ -347,11 +349,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
       </Vacio>
     );
   if (datos.cargando)
-    return (
-      <div className="tg-loading" role="status">
-        Abriendo catálogo…
-      </div>
-    );
+    return <EsqueletoCarga tipo="tarjetas" etiqueta="Abriendo catálogo…" />;
   if (datos.error)
     return (
       <main className="tg-loading">
@@ -535,7 +533,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
                 : 'Nuevo pedido'}
         </h2>
         <span className="tg-badge">{d.sucursal.nombre}</span>
-        <span className="tg-order-attendant">Atendido por: {sesion.usuario.nombre}</span>
+        {!incrustado && <NavegacionLuz />}
       </header>
       {sesion.venta_rapida && !editar && paso !== 'confirmado' && (
         <div className="tg-card tg-choice-grid" role="group" aria-label="Tipo de venta">

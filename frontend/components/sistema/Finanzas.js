@@ -15,6 +15,7 @@ import {
   MapaCategorias,
   RadarVentas,
 } from './GraficosFinanzas';
+import EsqueletoCarga from './EsqueletoCarga';
 
 const periodos = [
   ['dia', 'Diario'],
@@ -136,9 +137,7 @@ export default function Finanzas() {
         </Modal>
       )}
       {datos.cargando ? (
-        <div className="tg-finance-skeleton" role="status">
-          Preparando tu dashboard de ventas…
-        </div>
+        <EsqueletoCarga tipo="tarjetas" etiqueta="Preparando tu dashboard de ventas…" />
       ) : (
         d && (
           <>

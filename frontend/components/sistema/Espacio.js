@@ -11,6 +11,7 @@ import { Mensaje } from './Controles';
 import { api } from '../../lib/api';
 import CarritoPendiente from './CarritoPendiente';
 import { etiquetaSucursal } from '../../lib/sucursales';
+import NavegacionLuz from './NavegacionLuz';
 
 export function SelectorContexto() {
   const { sesion, cambiarContexto, version } = usarSesion();
@@ -405,11 +406,7 @@ function Interior({ children }) {
               <SelectorContexto />
             </section>
             {!superadmin && accesoRuta(sesion, '/nuevo-pedido') && <CarritoPendiente />}
-            {!superadmin && accesoRuta(sesion, '/nuevo-pedido') && (
-              <Link href="/nuevo-pedido" className="tg-button tg-primary">
-                + Nuevo pedido
-              </Link>
-            )}
+            <NavegacionLuz />
           </div>
         </header>
         <main

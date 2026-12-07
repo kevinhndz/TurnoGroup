@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react';
 import Link from 'next/link';
+import EsqueletoCarga from './EsqueletoCarga';
 import { usePathname, useRouter } from 'next/navigation';
 import { api, limpiarCache } from '../../lib/api';
 
@@ -238,7 +239,7 @@ export function AccesoPrivado({ children }) {
   if (cargando)
     return (
       <div className="tg-loading" role="status">
-        Preparando tu espacio…
+        <EsqueletoCarga tipo="panel" etiqueta="Preparando tu espacio…" />
       </div>
     );
   if (!sesion && fallo)
@@ -269,7 +270,7 @@ export function AccesoPrivado({ children }) {
   if (!sesion)
     return (
       <div className="tg-loading" role="status">
-        Abriendo acceso…
+        <EsqueletoCarga tipo="panel" etiqueta="Abriendo acceso…" />
       </div>
     );
   return children;

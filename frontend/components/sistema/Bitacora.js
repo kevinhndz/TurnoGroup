@@ -5,6 +5,7 @@ import { usarSesion } from './Sesion';
 import { useDatos } from './Datos';
 import { api, fechaLocal } from '../../lib/api';
 import { Mensaje, Vacio } from './Controles';
+import EsqueletoCarga from './EsqueletoCarga';
 export default function Bitacora() {
   const { sesion } = usarSesion();
   const [soloSucursal, setSoloSucursal] = useState(true);
@@ -55,8 +56,8 @@ export default function Bitacora() {
         </label>
       )}
       <section className="tg-card tg-table-card">
-        {datos.cargando ? (
-          <p role="status">Consultando actividad…</p>
+        {datos.actualizando ? (
+          <EsqueletoCarga tipo="tabla" etiqueta="Consultando actividad…" />
         ) : !lista?.data.length ? (
           <Vacio
             titulo="Todavía no hay actividad registrada"

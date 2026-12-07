@@ -12,6 +12,7 @@ import PrepararMesas from './PrepararMesas';
 import ImportarProductos, { ImagenProducto } from './ImportarProductos';
 import MenuInteligente from './MenuInteligente';
 import FiltrosListado, { useFiltrosListado } from './FiltrosListado';
+import EsqueletoCarga from './EsqueletoCarga';
 
 export default function Crud({ modulo, compacto = false, alGuardar, configuracion }) {
   const config = configuracion || modulos[modulo];
@@ -220,10 +221,8 @@ export default function Crud({ modulo, compacto = false, alGuardar, configuracio
             Actualizar
           </button>
         </div>
-        {datos.cargando ? (
-          <p className="tg-loading-inline" role="status">
-            Cargando registros…
-          </p>
+        {datos.actualizando ? (
+          <EsqueletoCarga tipo="tabla" etiqueta="Cargando registros…" />
         ) : !filas.length ? (
           <Vacio
             titulo={
@@ -304,14 +303,14 @@ export default function Crud({ modulo, compacto = false, alGuardar, configuracio
           <div>
             <button
               className="tg-button tg-secondary"
-              disabled={pagina === 1 || datos.cargando}
+              disabled={pagina === 1 || datos.actualizando}
               onClick={() => setPagina(pagina - 1)}
             >
               Anterior
             </button>
             <button
               className="tg-button tg-secondary"
-              disabled={!lista || pagina >= lista.total_paginas || datos.cargando}
+              disabled={!lista || pagina >= lista.total_paginas || datos.actualizando}
               onClick={() => setPagina(pagina + 1)}
             >
               Siguiente

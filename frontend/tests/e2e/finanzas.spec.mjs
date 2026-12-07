@@ -104,8 +104,6 @@ for (const [nombre, viewport] of [
       const cobros = page.getByRole('region', { name: 'Cobros por método de pago' });
       await expect(cobros).not.toContainText('Anterior:');
       await expect(page.locator('input[type="date"]')).toHaveCount(0);
-      if (nombre === 'computadora')
-        await page.getByRole('button', { name: 'Color vino', exact: true }).click();
       await cobros.getByRole('button', { name: 'Elegir fecha de cobros' }).click();
       let calendario = page.getByRole('dialog', { name: 'Calendario de cobros' });
       const acciones = await calendario

@@ -12,6 +12,7 @@ import { usarSesion } from './Sesion';
 import GafeteEmpleado from './GafeteEmpleado';
 
 import Responsabilidades from './Responsabilidades';
+import EsqueletoCarga from './EsqueletoCarga';
 
 const roles = ['Gerente', 'Administrador', 'Mesero'];
 
@@ -112,10 +113,8 @@ export default function Equipo() {
             Actualizar
           </button>
         </div>
-        {datos.cargando ? (
-          <p className="tg-loading-inline" role="status">
-            Cargando equipo…
-          </p>
+        {datos.actualizando ? (
+          <EsqueletoCarga tipo="tabla" etiqueta="Cargando equipo…" />
         ) : !datos.datos?.vinculos.data.length ? (
           <Vacio titulo="Todavía no hay vínculos" />
         ) : (
@@ -235,14 +234,14 @@ export default function Equipo() {
         <div>
           <button
             className="tg-button tg-secondary"
-            disabled={pagina === 1 || datos.cargando}
+            disabled={pagina === 1 || datos.actualizando}
             onClick={() => setPagina(pagina - 1)}
           >
             Anterior
           </button>
           <button
             className="tg-button tg-secondary"
-            disabled={pagina >= paginas || datos.cargando}
+            disabled={pagina >= paginas || datos.actualizando}
             onClick={() => setPagina(pagina + 1)}
           >
             Siguiente

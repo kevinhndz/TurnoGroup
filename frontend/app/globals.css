@@ -13,16 +13,16 @@
   font-display: swap;
 }
 :root {
-  --paper: #fcf9f4;
-  --linen: #f6f3ee;
-  --white: #fff;
+  --paper: #f4eee4;
+  --linen: #eee7dc;
+  --white: #fbf8f2;
   --ink: #292924;
   --muted: #70665e;
   --clay: #9a4023;
   --clay-hover: #7e311b;
   --sage: #54634a;
   --sage-light: #e8eddf;
-  --line: #e6ded4;
+  --line: #e5dbce;
   --serif: Newsreader, Georgia, serif;
   --sans: Jakarta, Arial, sans-serif;
 }

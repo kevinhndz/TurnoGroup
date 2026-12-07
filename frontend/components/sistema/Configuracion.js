@@ -11,6 +11,7 @@ import Crud from './Crud';
 import Icon from '../Icon';
 import PrepararMesas from './PrepararMesas';
 import DesactivarCuenta from './DesactivarCuenta';
+import EsqueletoCarga from './EsqueletoCarga';
 import Cuenta from './Cuenta';
 import Operacion from './Operacion';
 import Suscripcion from './Suscripcion';
@@ -25,7 +26,8 @@ export function Negocio({ crear = false, despues }) {
         : api(`/empresas/${sesion.id_empresa}`),
     [crear, sesion.id_empresa],
   );
-  if (datos.cargando) return <p role="status">Cargando negocio…</p>;
+  if (datos.actualizando)
+    return <EsqueletoCarga tipo="panel" etiqueta="Cargando negocio…" />;
   if (datos.error) return <Mensaje error={datos.error} />;
   return (
     <section className="tg-card">
@@ -161,8 +163,8 @@ export function OpcionesSucursal({ pagos = false, lectura = false }) {
         </div>
       </div>
       <Mensaje error={error || datos.error} aviso={aviso} />
-      {datos.cargando ? (
-        <p role="status">Cargando opciones…</p>
+      {datos.actualizando ? (
+        <EsqueletoCarga tipo="panel" etiqueta="Cargando opciones…" />
       ) : (
         <div className="tg-option-list">
           {datos.datos?.opciones.map((opcion) => {
@@ -289,8 +291,8 @@ export function Impuestos() {
         </div>
       </div>
       <Mensaje error={error || datos.error} aviso={aviso} />
-      {datos.cargando ? (
-        <p role="status">Cargando configuración…</p>
+      {datos.actualizando ? (
+        <EsqueletoCarga tipo="panel" etiqueta="Cargando configuración…" />
       ) : (
         <>
           <p>

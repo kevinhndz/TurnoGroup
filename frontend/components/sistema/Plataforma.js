@@ -7,6 +7,7 @@ import { useDatos } from './Datos';
 import Crud from './Crud';
 import { Mensaje, Modal } from './Controles';
 import Formulario from './Formulario';
+import EsqueletoCarga from './EsqueletoCarga';
 
 const camposUsuario = [
   { clave: 'nombre', label: 'Nombre', required: true, maxLength: 100 },
@@ -142,8 +143,8 @@ export function AsignarGerente() {
       </div>
       <Mensaje error={datos.error} aviso={aviso} />
       <section className="tg-card">
-        {datos.cargando ? (
-          <p role="status">Cargando empresas y usuarios…</p>
+        {datos.actualizando ? (
+          <EsqueletoCarga tipo="tabla" etiqueta="Cargando empresas y usuarios…" />
         ) : (
           <Formulario
             campos={[

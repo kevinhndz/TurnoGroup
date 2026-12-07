@@ -10,6 +10,7 @@ import { Campo, Mensaje } from './Controles';
 import PrepararMesas from './PrepararMesas';
 import CalendarioFinanzas from './CalendarioFinanzas';
 import PlanoSalon, { HorariosMesa } from './PlanoSalon';
+import EsqueletoCarga from './EsqueletoCarga';
 
 const horario = (m) =>
   `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -229,7 +230,7 @@ function AdministracionSalon() {
         ))}
       </nav>
       {!d ? (
-        <p role="status">Preparando el salón…</p>
+        <EsqueletoCarga tipo="tarjetas" etiqueta="Preparando el salón…" />
       ) : panel === 'plano' ? (
         <>
           <div className="tg-salon-summary">

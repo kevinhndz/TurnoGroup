@@ -9,6 +9,135 @@
 .tg-modal:has(.tg-inline-checkout) {
   width: min(860px, 100vw);
 }
+.tg-file-picker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 78px;
+  padding: 12px 14px;
+  border: 1px dashed #cdbdaf;
+  border-radius: 12px;
+  background: #fffdfa;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+.tg-file-picker:hover,
+.tg-file-picker.is-dragging {
+  border-color: var(--clay, #9a4023);
+  background: #fff8f3;
+  box-shadow: 0 0 0 3px #9a402310;
+}
+.tg-file-picker.is-dragging {
+  border-style: solid;
+}
+.tg-file-picker.is-disabled {
+  opacity: 0.62;
+}
+.tg-file-picker-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+.tg-file-picker-input:focus-visible + .tg-file-picker-icon {
+  outline: 2px solid var(--clay, #9a4023);
+  outline-offset: 3px;
+}
+.tg-file-picker-icon {
+  display: grid;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--clay, #9a4023);
+  background: #f5ebe3;
+}
+.tg-file-picker-icon svg {
+  width: 21px;
+  height: 21px;
+}
+.tg-file-picker-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+.tg-file-picker-copy strong,
+.tg-file-picker-copy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tg-file-picker-copy strong {
+  font-size: 12px;
+}
+.tg-file-picker-copy span {
+  color: var(--muted, #70665e);
+  font-size: 11px;
+}
+.tg-file-picker-button {
+  flex: 0 0 auto;
+  padding: 7px 10px;
+  border: 1px solid #e5dbce;
+  border-radius: 8px;
+  color: var(--ink, #292924);
+  background: white;
+  font-size: 11px;
+}
+.tg-file-picker-button:hover:not(:disabled) {
+  border-color: var(--clay, #9a4023);
+  color: var(--clay, #9a4023);
+}
+.tg-file-picker-button:focus-visible {
+  outline: 2px solid var(--clay, #9a4023);
+  outline-offset: 2px;
+}
+.tg-file-picker-button:disabled {
+  cursor: not-allowed;
+}
+.tg-file-picker.is-compact {
+  min-height: 46px;
+  padding: 6px 8px;
+  gap: 8px;
+  border-style: solid;
+  border-radius: 8px;
+}
+.tg-file-picker.is-compact .tg-file-picker-icon {
+  flex-basis: 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+}
+.tg-file-picker.is-compact .tg-file-picker-icon svg {
+  width: 17px;
+  height: 17px;
+}
+.tg-file-picker.is-compact .tg-file-picker-copy strong {
+  font-size: 10px;
+}
+.tg-file-picker.is-compact .tg-file-picker-copy span,
+.tg-file-picker.is-compact .tg-file-picker-button {
+  font-size: 10px;
+}
+@media (max-width: 600px) {
+  .tg-file-picker {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .tg-file-picker-copy {
+    flex-basis: calc(100% - 60px);
+  }
+  .tg-file-picker-button {
+    margin-left: 48px;
+  }
+}
 .tg-inline-checkout.tg-orders {
   min-height: 0;
   background: white;

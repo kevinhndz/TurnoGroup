@@ -7349,3 +7349,77 @@ body:has(.tg-app.tg-stitch) {
 .tg-stitch.tg-orders .tg-order-header > .tg-light-nav-wrap {
   display: none;
 }
+
+/* Los accesos de la pantalla de pedido permanecen en el encabezado, no como sidebar. */
+.tg-stitch.tg-orders > .tg-order-header {
+  background: #222226;
+  border-color: #3b3c41;
+}
+.tg-stitch.tg-orders .tg-order-header > .tg-light-nav-wrap {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  display: flex;
+  width: auto;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+}
+.tg-stitch.tg-orders .tg-order-header > .tg-light-nav-wrap::before {
+  display: none;
+}
+.tg-stitch.tg-orders .tg-order-header .tg-light-nav {
+  display: flex;
+  width: auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #4b4c53;
+  border-radius: 14px;
+  background: #35363b;
+  box-shadow: none;
+}
+.tg-stitch.tg-orders .tg-order-header .tg-light-nav-link {
+  display: flex;
+  width: 42px;
+  min-height: 42px;
+  height: 42px;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border-radius: 10px;
+  color: #d1d2d6;
+}
+.tg-stitch.tg-orders .tg-order-header .tg-light-nav-link:hover {
+  color: #ffffff;
+  background: #42434a;
+  transform: none;
+}
+.tg-stitch.tg-orders .tg-order-header .tg-light-nav-link.is-active {
+  color: #ffffff;
+  background: #42434a;
+}
+.tg-stitch.tg-orders .tg-order-header .tg-light-nav-link.is-active::before {
+  inset: -1px 8px auto;
+  width: auto;
+  height: 3px;
+  border-radius: 999px;
+  background: #D7F45B;
+  box-shadow: 0 0 8px #D7F45B55;
+  transform: none;
+}
+.tg-stitch.tg-orders .tg-order-header .tg-light-nav-beam {
+  display: none;
+}
+.tg-stitch.tg-orders .tg-order-header .tg-light-nav-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

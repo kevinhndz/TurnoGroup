@@ -6,7 +6,7 @@ export const metadata = { title: 'Funciones | Turno Group' };
 
 export default function Page() {
   return (
-    <>
+    <div className="tg-stitch-landing">
       <Header />
       <main id="contenido">
         <section className="tg-functions-hero container">
@@ -24,6 +24,6 @@ export default function Page() {
         <Features />
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

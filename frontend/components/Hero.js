@@ -85,16 +85,6 @@ export default function Hero() {
           </div>
         </div>
       </div>
-      <div className="container hero-bottom">
-        <span>Para restaurantes y cafeterías</span>
-        <div>
-          <Icon name="coffee" size={16} /> Cafeterías
-          <span className="separator-dot">·</span>
-          <Icon name="table" size={16} /> Restaurantes
-          <span className="separator-dot">·</span>
-          <Icon name="store" size={16} /> Varias sucursales
-        </div>
-      </div>
     </section>
   );
 }

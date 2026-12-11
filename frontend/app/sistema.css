@@ -1800,7 +1800,7 @@
   border: 1px solid #D1D2D5;
   border-left: 0;
   border-radius: 0 10px 10px 0;
-  background: #E5E6E8;
+  background: #fff;
 }
 .tg-back {
   width: fit-content;
@@ -1831,6 +1831,21 @@
 }
 .tg-auth .tg-field input {
   min-height: 48px;
+  background-color: #fff;
+  color: #202124;
+  -webkit-text-fill-color: #202124;
+}
+.tg-auth .tg-field input:focus {
+  background-color: #fff;
+}
+.tg-auth .tg-field input:-webkit-autofill,
+.tg-auth .tg-field input:-webkit-autofill:hover,
+.tg-auth .tg-field input:-webkit-autofill:focus,
+.tg-auth .tg-field input:-webkit-autofill:active {
+  -webkit-text-fill-color: #202124;
+  -webkit-box-shadow: 0 0 0 1000px #fff inset;
+  box-shadow: 0 0 0 1000px #fff inset;
+  caret-color: #202124;
 }
 .tg-password {
   position: relative;
@@ -1897,7 +1912,7 @@
   overflow: auto;
   border: 1px solid #D1D2D5;
   border-radius: 20px;
-  background: #E5E6E8;
+  background: #fff;
   color: #202124;
   box-shadow: 0 30px 100px #202124cc;
 }
@@ -1910,7 +1925,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
   min-height: 0;
   padding: 0;
-  background: transparent;
+  background: #fff;
 }
 .tg-auth-modal .tg-auth-form {
   position: relative;
@@ -1918,7 +1933,7 @@
   padding: clamp(24px, 4vw, 42px);
   border: 0;
   border-radius: 20px;
-  background: transparent;
+  background: #fff;
 }
 .tg-auth-modal .tg-auth-inner {
   padding-block: 12px 24px;
@@ -1998,7 +2013,7 @@ html[data-tema='glass'] .tg-landing-login {
   border-color: #292A2E;
 }
 html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
-  background: transparent;
+  background: #fff;
 }
 @media (max-width: 720px) {
   .tg-auth.tg-auth-modal {
@@ -6916,6 +6931,9 @@ body:has(.tg-app.tg-stitch) {
   background: #e5e6e8;
 }
 .tg-stitch .tg-main {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
   padding: 28px;
 }
 .tg-stitch .tg-app-footer {
@@ -7422,4 +7440,101 @@ body:has(.tg-app.tg-stitch) {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Rellena de carbon la esquina redondeada donde se unen el lateral y el top bar. */
+.tg-stitch .tg-workspace {
+  background: #222226;
+}
+.tg-stitch .tg-main,
+.tg-stitch .tg-app-footer {
+  background: #e5e6e8;
+}
+
+/* Inicio de sesión público: página propia inspirada en la pantalla de Stitch. */
+.tg-stitch-login-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: #1a1c19;
+}
+.tg-auth.tg-auth-stitch {
+  width: min(960px, 100%);
+  min-height: min(680px, calc(100dvh - 56px));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.94fr);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #dfddd4;
+  border-radius: 16px;
+  background: #f3f2ec;
+  box-shadow: 0 24px 72px #0005;
+}
+.tg-auth.tg-auth-stitch .tg-auth-form {
+  justify-content: center;
+  padding: clamp(28px, 4vw, 48px);
+  border: 0;
+  border-radius: 0;
+  background: #f3f2ec;
+}
+.tg-auth.tg-auth-stitch .tg-auth-inner {
+  width: min(100%, 390px);
+  padding-block: 24px;
+}
+.tg-auth.tg-auth-stitch .tg-auth-inner h1 {
+  color: #1a1c19;
+  font-size: clamp(32px, 3.2vw, 42px);
+  line-height: 1.08;
+}
+.tg-auth.tg-auth-stitch .tg-auth-inner > p,
+.tg-auth.tg-auth-stitch .tg-auth-switch,
+.tg-auth.tg-auth-stitch .tg-auth-form > footer {
+  color: #52544f;
+}
+.tg-auth.tg-auth-stitch .tg-auth-form > footer {
+  margin-top: 18px;
+}
+.tg-auth.tg-auth-stitch .tg-badge {
+  background: #e8e7e0;
+  color: #1a1c19;
+}
+.tg-auth.tg-auth-stitch .tg-field input {
+  border-color: #dfddd4;
+  border-radius: 8px;
+  background-color: #fff;
+}
+.tg-auth.tg-auth-stitch .tg-primary {
+  border-radius: 8px;
+  background: #d5ef41;
+  color: #191e00;
+}
+.tg-auth.tg-auth-stitch .tg-primary:hover {
+  background: #e3fe4f;
+}
+.tg-auth.tg-auth-stitch .tg-auth-preview {
+  min-height: 100%;
+  padding: 34px;
+  background:
+    linear-gradient(180deg, #1a1c1940 0%, #1a1c1912 38%, #1a1c19e8 100%),
+    url('/images/cafe-turno.webp') center / cover;
+}
+.tg-auth.tg-auth-stitch .tg-auth-preview-brand {
+  color: #fff;
+}
+.tg-auth.tg-auth-stitch .tg-auth-preview-copy h2 {
+  font-size: clamp(34px, 3.8vw, 46px);
+}
+@media (max-width: 720px) {
+  .tg-stitch-login-page {
+    place-items: start center;
+    padding: 14px;
+  }
+  .tg-auth.tg-auth-stitch {
+    min-height: calc(100dvh - 28px);
+    border-radius: 12px;
+  }
+  .tg-auth.tg-auth-stitch .tg-auth-form {
+    min-height: calc(100dvh - 30px);
+    padding: 24px 20px;
+  }
 }

@@ -6749,8 +6749,8 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
 
 /* Marco y paneles inspirados en el dashboard de referencia. */
 .tg-stitch {
-  --tg-canvas: #e5e6e8;
-  --tg-surface: #e5e6e8;
+  --tg-canvas: #f2f3f5;
+  --tg-surface: #f2f3f5;
   --tg-panel: #f8f8fa;
   --tg-ink: #202124;
   --tg-border: #d1d2d5;
@@ -6762,7 +6762,7 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   min-height: 100dvh;
   padding: 0;
   overflow-x: clip;
-  background: #e5e6e8;
+  background: #f2f3f5;
   color: #202124;
   font-family: 'DM Sans', Arial, sans-serif;
 }
@@ -6770,10 +6770,10 @@ html[data-tema='glass'] .tg-auth-modal .tg-auth-form {
   display: none;
 }
 body:has(.tg-app.tg-stitch) {
-  background: #e5e6e8 !important;
+  background: #f2f3f5 !important;
 }
 .tg-app.tg-stitch {
-  background: #e5e6e8 !important;
+  background: #f2f3f5 !important;
 }
 .tg-stitch .tg-sidebar {
   inset: 0 auto 0 0;
@@ -6793,13 +6793,13 @@ body:has(.tg-app.tg-stitch) {
   overflow: hidden;
   border: 1px solid #cdced1;
   border-radius: 0;
-  background: #e5e6e8;
+  background: #f2f3f5;
   box-shadow: 0 12px 30px #17171b12;
 }
 .tg-stitch.tg-orders {
   min-height: 100dvh;
   padding: 0;
-  background: #e5e6e8;
+  background: #f2f3f5;
 }
 .tg-stitch.tg-orders > .tg-order-header,
 .tg-stitch.tg-orders > .tg-order-main {
@@ -6807,7 +6807,7 @@ body:has(.tg-app.tg-stitch) {
   z-index: 21;
   margin-right: 0;
   margin-left: 272px;
-  background: #e5e6e8;
+  background: #f2f3f5;
 }
 .tg-stitch.tg-orders > .tg-order-header {
   min-height: 72px;
@@ -6928,7 +6928,7 @@ body:has(.tg-app.tg-stitch) {
   min-height: 70px;
   padding: 12px 28px;
   border-bottom: 1px solid #d1d2d5;
-  background: #e5e6e8;
+  background: #f2f3f5;
 }
 .tg-stitch .tg-main {
   width: 100%;
@@ -7167,7 +7167,7 @@ body:has(.tg-app.tg-stitch) {
 @media (max-width: 760px) {
   .tg-stitch {
     padding: 0;
-    background: #e5e6e8;
+    background: #f2f3f5;
   }
   .tg-stitch::before {
     display: none;
@@ -7185,7 +7185,7 @@ body:has(.tg-app.tg-stitch) {
   }
   .tg-stitch.tg-orders {
     padding: 0;
-    background: #e5e6e8;
+    background: #f2f3f5;
   }
   .tg-stitch.tg-orders::before {
     display: none;
@@ -7217,7 +7217,7 @@ body:has(.tg-app.tg-stitch) {
     padding: 5px;
     border: 1px solid #d1d2d5;
     border-radius: 16px;
-    background: #e5e6e8;
+    background: #f2f3f5;
     box-shadow: 0 5px 18px #20212412;
   }
   .tg-stitch.tg-orders .tg-light-nav-link {
@@ -7448,7 +7448,7 @@ body:has(.tg-app.tg-stitch) {
 }
 .tg-stitch .tg-main,
 .tg-stitch .tg-app-footer {
-  background: #e5e6e8;
+  background: #f2f3f5;
 }
 
 /* Inicio de sesión público: página propia inspirada en la pantalla de Stitch. */

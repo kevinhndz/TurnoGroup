@@ -1,6 +1,6 @@
 .tg-salon {
   --salon-vino: #202124;
-  --salon-borde: #A99EEA40;
+  --salon-borde: #D7F45B40;
 }
 .tg-salon-toolbar {
   display: flex;
@@ -181,8 +181,8 @@
 }
 .tg-salon-estimate {
   padding: 14px;
-  background: #A99EEA12;
-  border: 1px solid #A99EEA40;
+  background: #D7F45B12;
+  border: 1px solid #D7F45B40;
   border-radius: 12px;
   font-size: 13px;
   line-height: 1.7;
@@ -248,7 +248,7 @@
 }
 .tg-hora-reserva summary:focus-visible,
 .tg-hora-reserva-lista button:focus-visible {
-  outline: 3px solid #A99EEA;
+  outline: 3px solid #87964D;
   outline-offset: 2px;
 }
 .tg-hora-reserva-panel {
@@ -503,7 +503,7 @@ html[data-tema='glass'] .tg-salon-seat .tg-salon-table-caption {
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 1px solid #A99EEA;
+  border: 1px solid #D7F45B;
   border-radius: 50%;
 }
 .tg-reserva-pasos [aria-current='step'] {
@@ -516,7 +516,7 @@ html[data-tema='glass'] .tg-salon-seat .tg-salon-table-caption {
 }
 .tg-reserva-horarios {
   margin-top: 24px;
-  border-top: 1px solid #A99EEA40;
+  border-top: 1px solid #D7F45B40;
   padding-top: 16px;
 }
 .tg-reserva-horarios summary {

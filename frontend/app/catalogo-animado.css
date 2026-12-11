@@ -11,12 +11,12 @@
   --color-border: #D1D2D5;
   --color-muted: #E5E6E8;
   --color-muted-foreground: #6B6C72;
-  --color-ring: #A99EEA;
-  --color-chart-1: #A99EEA;
+  --color-ring: #D7F45B;
+  --color-chart-1: #D7F45B;
   --color-chart-2: #6B6C72;
-  --color-chart-3: #A99EEA;
+  --color-chart-3: #D7F45B;
   --color-chart-4: #202124;
-  --color-chart-5: #A99EEA;
+  --color-chart-5: #D7F45B;
 }
 
 /* Catalogo integrado con la paleta oscura de Turno Group. */
@@ -339,9 +339,9 @@
   justify-content: center;
   padding: 8px;
   border-radius: 7px;
-  background: repeating-linear-gradient(90deg, #A99EEA 0, #A99EEA 4px, #A99EEA 7px);
+  background: repeating-linear-gradient(90deg, #D7F45B 0, #D7F45B 4px, #D7F45B 7px);
   box-shadow:
-    0 5px 0 #A99EEA,
+    0 5px 0 #D7F45B,
     0 12px 14px #FFFFFF29;
   transform: perspective(500px) rotateX(16deg);
 }
@@ -479,15 +479,15 @@
   height: 15px;
   border-radius: 50% 50% 20% 20%;
   transform: translateX(-50%);
-  background: #A99EEA;
+  background: #D7F45B;
 }
 .tg-dish-dome {
   position: absolute;
   inset: 15px 0 0;
   border-radius: 50% 50% 8px 8px / 90% 90% 8px 8px;
   background: linear-gradient(135deg, #E5E6E8, #E5E6E8 65%, #E5E6E8);
-  border-bottom: 10px solid #A99EEA;
-  box-shadow: 0 8px 15px #A99EEA30;
+  border-bottom: 10px solid #D7F45B;
+  box-shadow: 0 8px 15px #D7F45B30;
 }
 .tg-dish-plate {
   position: absolute;
@@ -498,7 +498,7 @@
   border: 6px solid #D1D2D5;
   border-radius: 50%;
   background: #E5E6E8;
-  box-shadow: 0 13px 20px #A99EEA30;
+  box-shadow: 0 13px 20px #D7F45B30;
 }
 .tg-order-receipt {
   max-width: 850px;
@@ -506,7 +506,7 @@
   padding: clamp(18px, 4vw, 40px);
   background: #E5E6E8;
   border: 1px solid #D1D2D5;
-  border-top: 8px solid #A99EEA;
+  border-top: 8px solid #D7F45B;
   border-radius: 24px;
 }
 .tg-order-receipt > header {
@@ -690,7 +690,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #A99EEA5e;
+  color: #D7F45B5e;
   font: 700 clamp(15px, 1.4vw, 20px)/1.1 var(--sans);
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -770,7 +770,7 @@
   color: #f9f3e9;
 }
 .tg-counter-board .tg-subtotal {
-  border-top: 1px solid #A99EEA;
+  border-top: 1px solid #D7F45B;
   padding-top: 10px;
 }
 .tg-counter-board .tg-subtotal span {
@@ -787,7 +787,7 @@
   justify-self: start;
 }
 .tg-counter-board header {
-  border-bottom: 1px solid #A99EEA;
+  border-bottom: 1px solid #D7F45B;
   padding-bottom: 9px;
 }
 .tg-counter-board header h2 {
@@ -965,7 +965,7 @@
 }
 .tg-orders .tg-catalog-quantity button {
   border-radius: 50%;
-  background: #A99EEA;
+  background: #D7F45B;
   color: #202124;
 }
 .tg-orders .tg-counter {
@@ -979,7 +979,7 @@
 }
 .tg-orders .tg-counter-backdrop {
   inset: 34px 12px auto;
-  color: #A99EEA9c;
+  color: #D7F45B9c;
   font: 700 clamp(24px, 3vw, 50px)/1.15 var(--serif);
   letter-spacing: -0.035em;
   text-align: center;
@@ -1037,7 +1037,7 @@
   max-height: 205px;
 }
 .tg-orders .tg-counter-board .tg-button {
-  background: #A99EEA;
+  background: #D7F45B;
   color: #202124;
 }
 .tg-orders .tg-counter-front {
@@ -1254,7 +1254,7 @@
   max-height: calc(100% - 140px);
   grid-template-rows: auto minmax(0, 1fr) auto auto auto auto;
   overflow: hidden;
-  border: 2px solid #A99EEA;
+  border: 2px solid #D7F45B;
   background: linear-gradient(145deg, #302925, #FFFFFF);
   box-shadow: 0 16px 30px #FFFFFF35;
 }
@@ -1295,7 +1295,7 @@
   background: repeating-linear-gradient(
     135deg,
     transparent 0 5px,
-    #A99EEA 6px 8px,
+    #D7F45B 6px 8px,
     transparent 9px 12px
   );
   background-size: 17px 17px;
@@ -1305,7 +1305,7 @@
   touch-action: none;
 }
 .tg-orders .tg-counter-board .tg-button {
-  background: #A99EEA;
+  background: #D7F45B;
 }
 .tg-shopping-cart {
   left: 5%;
@@ -1323,7 +1323,7 @@
   height: 6px;
   margin: 22px auto 0;
   border-radius: 10px;
-  background: #A99EEA;
+  background: #D7F45B;
   opacity: 0.65;
 }
 .tg-cancel-actions {
@@ -1364,7 +1364,7 @@
   bottom: 170px;
   width: 34%;
   aspect-ratio: 4 / 3;
-  filter: drop-shadow(0 22px 14px #A99EEA45);
+  filter: drop-shadow(0 22px 14px #D7F45B45);
   pointer-events: none;
 }
 .tg-basket svg {

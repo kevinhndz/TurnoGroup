@@ -10,19 +10,19 @@
   min-height: 580px;
   margin: 22px auto 0;
   padding: 74px 48px 54px;
-  border: 11px solid #A99EEA;
+  border: 11px solid #D7F45B;
   border-radius: 42% / 5%;
   background:
-    radial-gradient(ellipse at 50% 32%, #A99EEAa6, transparent 60%),
+    radial-gradient(ellipse at 50% 32%, #D7F45Ba6, transparent 60%),
     repeating-linear-gradient(
       98deg,
       transparent 0 72px,
       #20212424 73px 75px,
       transparent 76px 153px
     ),
-    linear-gradient(115deg, #A99EEA, #A99EEA 45%, #A99EEA);
+    linear-gradient(115deg, #D7F45B, #D7F45B 45%, #D7F45B);
   box-shadow:
-    inset 0 0 0 2px #A99EEA70,
+    inset 0 0 0 2px #D7F45B70,
     inset 0 25px 45px #20212455,
     0 32px 55px #20212430;
 }
@@ -62,7 +62,7 @@
   aspect-ratio: 1;
   border: 14px solid #D1D2D5;
   border-radius: 50%;
-  background: radial-gradient(circle at 45% 45%, #A99EEA, #202124 68%);
+  background: radial-gradient(circle at 45% 45%, #D7F45B, #202124 68%);
   box-shadow:
     0 7px 0 #ddc9b2,
     0 17px 20px #20212450;
@@ -177,7 +177,7 @@
 }
 .tg-catalog-menu-page {
   left: 7%;
-  background: repeating-linear-gradient(#E5E6E8 0 32px, #A99EEA 33px 34px);
+  background: repeating-linear-gradient(#E5E6E8 0 32px, #D7F45B 33px 34px);
   border: 5px solid #D1D2D5;
   box-shadow: 5px 5px 0 #202124;
 }
@@ -188,10 +188,10 @@
   justify-content: space-between;
   padding: 34px 12px 28px;
   color: #ffe9d2;
-  border: 1px solid #A99EEA;
+  border: 1px solid #D7F45B;
   border-left: 11px solid #202124;
   background: linear-gradient(145deg, #202124, #202124 58%, #E5E6E8);
-  box-shadow: inset 3px 0 8px #A99EEA70;
+  box-shadow: inset 3px 0 8px #D7F45B70;
   transform-origin: left center;
   transition: transform 400ms ease;
 }
@@ -208,7 +208,7 @@
 .tg-catalog-menu-cover i {
   width: 55px;
   height: 2px;
-  background: #A99EEA;
+  background: #D7F45B;
 }
 .tg-catalog-object--productos.is-opening .tg-catalog-menu-cover {
   transform: rotateY(-72deg);
@@ -222,7 +222,7 @@
   position: absolute;
   inset: 17px 3px 3px;
   border-radius: 5px;
-  border: 1px solid #A99EEA;
+  border: 1px solid #D7F45B;
 }
 .tg-catalog-index-art > i {
   background: #E5E6E8;
@@ -242,7 +242,7 @@
   padding: 30px 19px;
   color: #202124;
   background:
-    linear-gradient(90deg, #A99EEA 0 8px, transparent 8px),
+    linear-gradient(90deg, #D7F45B 0 8px, transparent 8px),
     repeating-linear-gradient(#E5E6E8 0 34px, #E5E6E8 35px 36px);
 }
 .tg-catalog-index-art b {
@@ -264,7 +264,7 @@
   height: 245px;
   border: 11px solid #202124;
   border-radius: 12px;
-  background: #A99EEA;
+  background: #D7F45B;
   transform: rotate(-5deg);
 }
 .tg-catalog-ticket-art > i {
@@ -309,14 +309,14 @@
 html[data-tema='glass'] .tg-catalog-table {
   border-color: #202124;
   background:
-    radial-gradient(ellipse at 50% 30%, #A99EEA98, transparent 65%),
+    radial-gradient(ellipse at 50% 30%, #D7F45B98, transparent 65%),
     repeating-linear-gradient(
       98deg,
       transparent 0 72px,
       #20212442 73px 75px,
       transparent 76px 153px
     ),
-    linear-gradient(115deg, #A99EEA, #A99EEA 45%, #202124);
+    linear-gradient(115deg, #D7F45B, #D7F45B 45%, #202124);
 }
 html[data-tema='glass'] .tg-catalog-entry .tg-section-heading p {
   color: #e5d5c7;

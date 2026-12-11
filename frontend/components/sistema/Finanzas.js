@@ -184,11 +184,11 @@ export default function Finanzas() {
                     <p>Distribución por hora de cobro</p>
                     <div className="tg-finance-legend">
                       <span>
-                        <i style={{ background: '#ff8a22' }} />
+                        <i style={{ background: '#D7F45B' }} />
                         Actual
                       </span>
                       <span>
-                        <i style={{ background: '#8b3dff' }} />
+                        <i style={{ background: '#BEDA4E' }} />
                         Anterior
                       </span>
                     </div>

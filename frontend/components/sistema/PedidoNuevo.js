@@ -498,7 +498,7 @@ function Contenido({ editar, incrustado, alCerrar, alOcupado }) {
   const Contenedor = incrustado ? 'div' : 'main';
   return (
     <div
-      className={`tg-wizard tg-orders ${modoRapido ? 'tg-quick-sale' : ''} ${incrustado ? 'tg-inline-checkout' : ''}`}
+      className={`tg-wizard tg-orders ${!incrustado ? 'tg-stitch' : ''} ${modoRapido ? 'tg-quick-sale' : ''} ${incrustado ? 'tg-inline-checkout' : ''}`}
     >
       {productoDetalle && (
         <DetalleProducto

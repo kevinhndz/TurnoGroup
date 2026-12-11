@@ -18,8 +18,8 @@
   --white: #FFFFFF;
   --ink: #202124;
   --muted: #6B6C72;
-  --clay: #A99EEA;
-  --clay-hover: #9588D8;
+  --clay: #D7F45B;
+  --clay-hover: #BEDA4E;
   --sage: #202124;
   --sage-light: #ECEDEF;
   --line: #D1D2D5;
@@ -977,10 +977,10 @@ svg {
 }
 .closing-card .button {
   margin-top: 28px;
-  background: #A99EEA;
+  background: #D7F45B;
 }
 .closing-card .button:hover {
-  background: #A99EEA;
+  background: #D7F45B;
 }
 .closing-note {
   display: block;
@@ -1934,7 +1934,7 @@ main:focus {
   place-items: center;
   padding: 48px 20px;
   background:
-    radial-gradient(circle at 20% 10%, #A99EEA, transparent 45%),
+    radial-gradient(circle at 20% 10%, #D7F45B, transparent 45%),
     linear-gradient(135deg, #202124, #1e171a);
 }
 .tg-survey-card {
@@ -1990,7 +1990,7 @@ main:focus {
 .tg-survey-ratings label.is-selected {
   border-color: var(--clay);
   background: #E5E6E8;
-  box-shadow: 0 0 0 2px #A99EEA20;
+  box-shadow: 0 0 0 2px #D7F45B20;
 }
 .tg-survey-ratings label:focus-within {
   outline: 2px solid var(--clay);

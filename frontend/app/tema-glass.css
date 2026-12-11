@@ -7,7 +7,7 @@
   display: flex;
   gap: 4px;
   padding: 5px;
-  border: 1px solid #A99EEA66;
+  border: 1px solid #D7F45B66;
   border-radius: 999px;
   background: #202124;
   box-shadow: 0 8px 28px #20212477;
@@ -21,22 +21,22 @@
   font: 600 11px/1.2 var(--sans);
 }
 .tg-theme-switcher button[aria-pressed='true'] {
-  background: #A99EEA;
+  background: #D7F45B;
   color: #202124;
 }
 .tg-theme-switcher button:focus-visible {
-  outline: 2px solid #A99EEA;
+  outline: 2px solid #87964D;
   outline-offset: 2px;
 }
 
 html[data-tema='glass'] {
   color-scheme: dark;
   --paper: #E5E6E8;
-  --linen: #A99EEA;
+  --linen: #D7F45B;
   --white: #FFFFFF;
   --ink: #202124;
   --muted: #6B6C72;
-  --clay: #A99EEA;
+  --clay: #D7F45B;
   --clay-hover: #e6a92b;
   --line: #D1D2D5;
   --tg-surface: #FFFFFF;
@@ -44,7 +44,7 @@ html[data-tema='glass'] {
   --tg-canvas: #E5E6E8;
   --tg-ink: #202124;
   --tg-border: #E5DED1;
-  --tg-primary: #A99EEA;
+  --tg-primary: #D7F45B;
   background: #202124;
 }
 html[data-tema='glass'] body {
@@ -107,7 +107,7 @@ html[data-tema='glass']
   ) {
   color: #ffffff;
   background: #202124;
-  border-color: #A99EEA4f;
+  border-color: #D7F45B4f;
   box-shadow: 0 8px 24px #20212440;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -146,7 +146,7 @@ html[data-tema='glass']
   ) {
   color: #ffffff;
   background: #202124;
-  border: 1px solid #A99EEA4f;
+  border: 1px solid #D7F45B4f;
   box-shadow: 0 6px 18px #20212433;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -163,7 +163,7 @@ html[data-tema='glass']
   ) {
   background: #202124;
   color: #ffffff;
-  border-color: #A99EEA42;
+  border-color: #D7F45B42;
   box-shadow: inset 1px 1px #fff4e72b;
   backdrop-filter: none;
 }
@@ -182,7 +182,7 @@ html[data-tema='glass']
   ) {
   background: #202124;
   color: #ffffff;
-  border-color: #A99EEA42;
+  border-color: #D7F45B42;
 }
 html[data-tema='glass'] :is(input, textarea)::placeholder {
   color: #c9b5a7;
@@ -223,7 +223,7 @@ html[data-tema='glass']
 }
 html[data-tema='glass'] :is(.tg-primary, .tg-button.tg-primary) {
   color: #202124;
-  background: #A99EEA;
+  background: #D7F45B;
   border-color: #292A2E;
 }
 html[data-tema='glass']
@@ -235,7 +235,7 @@ html[data-tema='glass']
   ) {
   color: #ffffff;
   background: #202124;
-  border-color: #A99EEA42;
+  border-color: #D7F45B42;
 }
 html[data-tema='glass']
   :is(
@@ -244,7 +244,7 @@ html[data-tema='glass']
     .tg-orders .tg-choice-grid button.is-selected,
     .tg-orders .tg-payment-option.is-selected
   ) {
-  background: #A99EEA;
+  background: #D7F45B;
   color: #202124;
   border-color: #292A2E;
 }
@@ -256,7 +256,7 @@ html[data-tema='glass'] .tg-finance .tg-finance-radar circle {
 }
 html[data-tema='glass'] .tg-finance .tg-finance-line {
   background: #202124;
-  border-color: #A99EEA42;
+  border-color: #D7F45B42;
 }
 html[data-tema='glass'] .tg-finance :is(.tg-finance-line, .tg-finance-radar) text {
   fill: #6B6C72;
@@ -291,7 +291,7 @@ html[data-tema='glass']
   color: #292A2E;
 }
 html[data-tema='glass'] .tg-auth .tg-auth-switch {
-  border-color: #A99EEA42;
+  border-color: #D7F45B42;
 }
 html[data-tema='glass'] .tg-auth .tg-field > span:first-child {
   color: #6B6C72;
@@ -309,7 +309,7 @@ html[data-tema='glass'] .catalogo-lista li small {
 }
 html[data-tema='glass'] .catalogo-form button,
 html[data-tema='glass'] .acceso-formulario button {
-  background: #A99EEA;
+  background: #D7F45B;
   color: #202124;
 }
 html[data-tema='glass'] .acceso-formulario [role='alert'] {
@@ -366,13 +366,13 @@ html[data-tema='glass'] .hero h1 span {
 html[data-tema='glass'] .hero .button-secondary {
   background: #202124;
   color: #ffffff;
-  border-color: #A99EEA42;
+  border-color: #D7F45B42;
 }
 html[data-tema='glass'] .hero .pill,
 html[data-tema='glass'] :is(.base-plan, .finance-plan) .plan-tag {
   background: #202124;
   color: #ffffff;
-  border: 1px solid #A99EEA42;
+  border: 1px solid #D7F45B42;
 }
 html[data-tema='glass'] .hero .photo-caption {
   color: #ffffff;
@@ -381,7 +381,7 @@ html[data-tema='glass'] .ticket :is(.ticket-item, .ticket-total, .ticket-foot) {
   color: #ffffff;
 }
 html[data-tema='glass'] .button-primary {
-  background: #A99EEA;
+  background: #D7F45B;
   color: #202124;
 }
 html[data-tema='glass']
@@ -402,7 +402,7 @@ html[data-tema='glass']
   color: #6B6C72;
 }
 html[data-tema='glass'] .finance-plan .plan-button {
-  background: #A99EEA;
+  background: #D7F45B;
   color: #202124;
 }
 html[data-tema='glass'] :is(.base-plan, .finance-plan) :is(.badge, .plan-badge) {
@@ -419,13 +419,13 @@ html[data-tema='glass'] .finance-note :is(p, span, small) {
 /* El espacio de trabajo se acerca al marco y al carril del ejemplo. */
 html[data-tema='glass'] .tg-stitch .tg-sidebar {
   background: #202124;
-  border: 1px solid #A99EEA4f;
+  border: 1px solid #D7F45B4f;
   box-shadow: 0 8px 24px #20212440;
   backdrop-filter: none;
 }
 html[data-tema='glass'] .tg-stitch .tg-app-header {
   background: #202124;
-  border: 1px solid #A99EEA4f;
+  border: 1px solid #D7F45B4f;
   box-shadow: 0 8px 24px #20212440;
   backdrop-filter: none;
 }
@@ -444,7 +444,7 @@ html[data-tema='glass']
 html[data-tema='glass']
   .tg-stitch
   :is(.tg-nav-group-button.is-active, .tg-sidebar nav a.is-current) {
-  background: #A99EEA;
+  background: #D7F45B;
   color: #202124;
   border-radius: 10px;
 }
@@ -464,7 +464,7 @@ html[data-tema='glass']
     .tg-sidebar-bottom > a,
     .tg-sidebar-bottom > button
 ):hover {
-  background: #A99EEA;
+  background: #D7F45B;
   color: #202124;
 }
 html[data-tema='glass']
@@ -501,7 +501,7 @@ html[data-tema='glass']
   .tg-sidebar
   :is(.tg-nav-group-button.is-active, .tg-sidebar nav a.is-current):hover
   :is(span, small) {
-  background: #A99EEA;
+  background: #D7F45B;
   color: #202124;
 }
 html[data-tema='glass'] .tg-stitch .tg-app-header :is(a, button, span, small, label) {
@@ -514,7 +514,7 @@ html[data-tema='glass']
   :is(select, .tg-sidebar-collapse, .tg-sidebar-session > button) {
   background: #202124;
   color: #ffffff;
-  border-color: #A99EEA42;
+  border-color: #D7F45B42;
 }
 html[data-tema='glass'] .tg-stitch .tg-app-header .tg-primary {
   color: #202124;
@@ -524,7 +524,7 @@ html[data-tema='glass']
   :is(.tg-overview-ledger, .tg-overview-primary > .tg-card, .tg-finance-card) {
   border-radius: 22px;
   background: #202124;
-  border: 1px solid #A99EEA4f;
+  border: 1px solid #D7F45B4f;
   box-shadow: 0 6px 18px #20212433;
   backdrop-filter: none;
 }
@@ -536,23 +536,23 @@ html[data-tema='glass'] :is(.tg-stitch, .tg-orders, .tg-wizard) :is(h1, h2, h3) 
 /* El catalogo y el carrito comparten una escena compacta y legible. */
 html[data-tema='glass'] .tg-orders .tg-counter-scene {
   background:
-    radial-gradient(ellipse at 26% 64%, #A99EEA55, transparent 47%),
+    radial-gradient(ellipse at 26% 64%, #D7F45B55, transparent 47%),
     linear-gradient(155deg, #202124, #202124 76%, #202124);
-  border-color: #A99EEA42;
+  border-color: #D7F45B42;
 }
 html[data-tema='glass'] .tg-orders .tg-counter {
   background: #202124;
-  border-color: #A99EEA42;
+  border-color: #D7F45B42;
 }
 html[data-tema='glass'] .tg-orders .tg-catalog-views {
   background: #202124;
-  border-color: #A99EEA42;
+  border-color: #D7F45B42;
 }
 html[data-tema='glass'] .tg-orders .tg-catalog-views button {
   color: #6B6C72;
 }
 html[data-tema='glass'] .tg-orders .tg-catalog-views button[aria-pressed='true'] {
-  background: #A99EEA;
+  background: #D7F45B;
   color: #202124;
 }
 html[data-tema='glass']
@@ -571,17 +571,17 @@ html[data-tema='glass'] .tg-orders .tg-product-body footer strong {
 html[data-tema='glass'] .tg-table th {
   background: #202124;
   color: #6B6C72;
-  border-color: #A99EEA30;
+  border-color: #D7F45B30;
 }
 html[data-tema='glass'] .tg-table td {
-  border-color: #A99EEA30;
+  border-color: #D7F45B30;
   color: #6B6C72;
 }
 html[data-tema='glass'] .tg-table td:first-child {
   color: #ffffff;
 }
 html[data-tema='glass'] .tg-table tbody tr:hover {
-  background: #A99EEA;
+  background: #D7F45B;
 }
 html[data-tema='glass']
   .tg-table
@@ -606,7 +606,7 @@ html[data-tema='glass'] .tg-overview-ledger .tg-stat small {
 }
 html[data-tema='glass'] .tg-overview-ledger .tg-stat {
   padding-inline: 12px;
-  border-bottom-color: #A99EEA30;
+  border-bottom-color: #D7F45B30;
 }
 html[data-tema='glass'] .tg-overview-ledger .tg-stat-label {
   font-size: 13px;
@@ -621,7 +621,7 @@ html[data-tema='glass'] .tg-modal .tg-menu-ia textarea {
   background: #202124;
   color: #ffffff;
   caret-color: #ffffff;
-  border: 1px solid #A99EEA;
+  border: 1px solid #D7F45B;
   -webkit-text-fill-color: #ffffff;
 }
 html[data-tema='glass'] .tg-modal .tg-menu-ia textarea::placeholder {
@@ -683,14 +683,14 @@ html[data-tema='glass'] .tg-survey-card {
   --paper: #E5E6E8;
   --ink: #202124;
   --muted: #6B6C72;
-  --clay: #A99EEA;
+  --clay: #D7F45B;
   --line: #D1D2D5;
   background: #E5E6E8;
   color: #202124;
   color-scheme: light;
 }
 html[data-tema='glass'] .tg-survey-card .button-primary {
-  background: #A99EEA;
+  background: #D7F45B;
   color: #202124;
 }
 
@@ -703,7 +703,7 @@ html[data-tema='glass'] .tg-survey-card .button-primary {
 }
 
 html[data-tema='glass'] .tg-light-nav {
-  border-color: #A99EEA50;
+  border-color: #D7F45B50;
   background: #202124;
   box-shadow: 0 8px 22px #20212455;
 }
@@ -716,19 +716,19 @@ html[data-tema='glass'] .tg-light-nav-link.is-active {
   color: #ffffff;
 }
 html[data-tema='glass'] .tg-light-nav-link.is-active::before {
-  background: #A99EEA;
-  box-shadow: 0 0 13px 4px #A99EEA55;
+  background: #D7F45B;
+  box-shadow: 0 0 13px 4px #D7F45B55;
 }
 html[data-tema='glass'] .tg-light-nav-beam {
-  background: linear-gradient(180deg, #A99EEA42, #A99EEA00 92%);
-  filter: drop-shadow(0 7px 9px #A99EEA35);
+  background: linear-gradient(180deg, #D7F45B42, #D7F45B00 92%);
+  filter: drop-shadow(0 7px 9px #D7F45B35);
 }
 html[data-tema='glass'] .tg-light-nav-logout {
   color: #292A2E;
 }
 html[data-tema='glass'] .tg-light-nav-logout:hover {
   color: #202124;
-  background: #A99EEA;
+  background: #D7F45B;
 }
 html[data-tema='glass'] .tg-table tbody tr:nth-child(odd) {
   background: #202124;
@@ -737,7 +737,7 @@ html[data-tema='glass'] .tg-table tbody tr:nth-child(even) {
   background: #202124;
 }
 html[data-tema='glass'] .tg-table tbody tr:hover {
-  background: #A99EEA;
+  background: #D7F45B;
 }
 html[data-tema='glass'] .tg-table td > small {
   color: #d8c2b2;

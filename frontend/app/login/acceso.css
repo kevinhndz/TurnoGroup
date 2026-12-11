@@ -2,17 +2,17 @@
   min-height: 100svh;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: #fcf9f4;
+  background: #E5E6E8;
 }
 .acceso-historia {
   padding: clamp(28px, 6vw, 90px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: #eee6da;
+  background: #E5E6E8;
 }
 .acceso-historia h2 {
-  font-family: Georgia, serif;
+  font-family: Newsreader, Georgia, serif;
   font-size: clamp(32px, 4vw, 58px);
   line-height: 1.15;
   font-weight: 400;
@@ -23,7 +23,7 @@
   align-self: center;
 }
 .acceso-formulario h1 {
-  font-family: Georgia, serif;
+  font-family: Newsreader, Georgia, serif;
   font-size: clamp(28px, 3vw, 42px);
   font-weight: 400;
 }
@@ -38,7 +38,7 @@
   max-width: 560px;
 }
 .acceso-formulario input:focus-visible {
-  outline: 2px solid #a74027;
+  outline: 2px solid #A99EEA;
   outline-offset: 3px;
 }
 .acceso-formulario button:disabled {
@@ -48,11 +48,11 @@
 .acceso-formulario input {
   width: 100%;
   min-width: 0;
-  border: 1px solid #d8cbbd;
+  border: 1px solid #D1D2D5;
   padding: 14px;
   border-radius: 5px;
-  background: white;
-  color: #302c27;
+  background: #FFFFFF;
+  color: #202124;
   font: inherit;
   font-size: 16px;
 }
@@ -60,7 +60,7 @@
   margin-top: 12px;
 }
 .acceso-formulario [role='alert'] {
-  color: #9c3524;
+  color: #202124;
 }
 .acceso-resumen {
   display: grid;
@@ -69,9 +69,9 @@
   max-width: 560px;
 }
 .acceso-resumen p {
-  border-left: 3px solid #b0472f;
+  border-left: 3px solid #A99EEA;
   padding: 12px 16px;
-  background: #f2ebe2;
+  background: #E5E6E8;
 }
 .panel-enlaces {
   display: flex;
@@ -80,10 +80,10 @@
   margin-top: 28px;
 }
 .panel-enlaces a {
-  border: 1px solid #d8cbbd;
+  border: 1px solid #D1D2D5;
   border-radius: 5px;
   padding: 12px 16px;
-  background: #fff;
+  background: #FFFFFF;
 }
 .catalogo-lista {
   display: grid;
@@ -97,13 +97,13 @@
   justify-content: space-between;
   gap: 16px;
   padding: 16px;
-  border: 1px solid #e0d5c8;
-  background: #fff;
+  border: 1px solid #D1D2D5;
+  background: #FFFFFF;
 }
 .catalogo-lista li small {
   display: block;
   margin-top: 5px;
-  color: #6f665d;
+  color: #6B6C72;
 }
 .catalogo-form {
   display: grid;
@@ -111,23 +111,23 @@
   max-width: 620px;
   margin: 24px 0;
   padding: 18px;
-  border: 1px solid #e0d5c8;
-  background: #fff;
+  border: 1px solid #D1D2D5;
+  background: #FFFFFF;
 }
 .catalogo-form input,
 .catalogo-form select {
-  border: 1px solid #d8cbbd;
+  border: 1px solid #D1D2D5;
   border-radius: 5px;
   padding: 12px;
-  background: #fff;
+  background: #ECEDEF;
   font: inherit;
 }
 .catalogo-lista button {
   margin-left: 8px;
-  border: 1px solid #d8cbbd;
+  border: 1px solid #D1D2D5;
   border-radius: 4px;
   padding: 5px 8px;
-  background: #fcf9f4;
+  background: #E5E6E8;
   cursor: pointer;
 }
 .fila-edicion {
@@ -138,13 +138,13 @@
 }
 .fila-edicion input {
   min-width: 120px;
-  border: 1px solid #d8cbbd;
+  border: 1px solid #D1D2D5;
   border-radius: 4px;
   padding: 7px;
 }
 .catalogo-lista button:focus-visible,
 .fila-edicion input:focus-visible {
-  outline: 2px solid #a74027;
+  outline: 2px solid #A99EEA;
   outline-offset: 2px;
 }
 @media (max-width: 700px) {

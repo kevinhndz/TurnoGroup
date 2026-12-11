@@ -14,9 +14,9 @@ export const metadata = {
     'Organiza los pedidos, el catálogo y las sucursales de tu restaurante o cafetería con Turno Group. Empieza con un mes de prueba gratis.',
   applicationName: 'Turno Group',
   openGraph: {
-    title: 'Turno Group | Más tiempo para tus clientes',
+  title: 'Turno Group | Pedidos y sucursales',
     description:
-      'Pedidos, sucursales y equipo en un solo lugar. Gestión presencial para restaurantes y cafeterías.',
+      'Registra pedidos, administra el catálogo y consulta sucursales desde una cuenta para tu restaurante o cafetería.',
     siteName: 'Turno Group',
     locale: 'es_HN',
     type: 'website',
@@ -32,7 +32,7 @@ export const metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Turno Group | Pedidos y sucursales en orden',
-    description: 'Un espacio para organizar tu restaurante o cafetería.',
+    description: 'Pedidos, catálogo y sucursales para restaurantes y cafeterías.',
     images: ['/images/cafe-turno.webp'],
   },
 };
@@ -40,7 +40,7 @@ export const metadata = {
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#f4eee4',
+  themeColor: '#E5E6E8',
 };
 
 export default async function RootLayout({ children }) {

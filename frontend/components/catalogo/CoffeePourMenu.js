@@ -1592,7 +1592,7 @@ function Defs({ id }) {
       {rad(
         'saucerCream',
         [
-          [0, '#fffefb'],
+          [0, '#FFFFFF'],
           [0.5, '#f6f0e7'],
           [0.8, '#e9e0d3'],
           [0.93, '#ddd1c0'],

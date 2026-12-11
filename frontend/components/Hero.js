@@ -12,13 +12,12 @@ export default function Hero() {
             <span className="dot" /> Operación presencial · Primer mes gratis
           </span>
           <h1 id="hero-title">
-            Organiza tus pedidos y sucursales en un solo sistema,{' '}
-            <span>sin papeles ni complicaciones.</span>
+            Registra pedidos y administra las sucursales de tu restaurante desde un mismo
+            sistema.
           </h1>
           <p>
-            Turno Group centraliza la operación de tu restaurante o cafetería. Configura
-            tus sucursales, empleados y menú a tu medida, y dedica más tiempo a tus
-            clientes.
+            Configura el menú, invita a tu equipo y consulta los pedidos de cada local desde tu
+            cuenta.
           </p>
           <div className="hero-actions">
             <ActionButton arrow />
@@ -31,7 +30,7 @@ export default function Hero() {
             <span className="note-check">
               <Icon name="check" size={12} />
             </span>
-            Un mes para conocerlo. A tu ritmo.
+            Prueba las funciones durante un mes.
           </div>
         </div>
         <div className="hero-visual">
@@ -49,7 +48,7 @@ export default function Hero() {
               <span>
                 <i /> Servicio de sala activo
               </span>
-              <span>Turno almuerzo</span>
+              <span>Turno de almuerzo</span>
             </div>
           </div>
           <div className="ticket" aria-label="Ejemplo de pedido de la mesa 4">
@@ -78,16 +77,16 @@ export default function Hero() {
             </div>
             <div className="ticket-foot">
               <span className="dot" />
-              Todo en orden, listo para servir.
+              Pedido registrado.
             </div>
           </div>
           <div className="hero-annotation">
-            <span className="annotation-line" /> Menos pendientes. Más sobremesas.
+            <span className="annotation-line" /> Pedidos del salón y del mostrador.
           </div>
         </div>
       </div>
       <div className="container hero-bottom">
-        <span>Hecho para el ritmo de tu negocio</span>
+        <span>Para restaurantes y cafeterías</span>
         <div>
           <Icon name="coffee" size={16} /> Cafeterías
           <span className="separator-dot">·</span>

@@ -3,45 +3,45 @@ import Icon from './Icon';
 const features = [
   {
     icon: 'receipt',
-    title: 'Cada pedido, en su lugar.',
-    text: 'Registra pedidos en sala o mostrador y consulta su estado e historial sin perder el hilo del servicio.',
+    title: 'Pedidos y su estado',
+    text: 'Registra pedidos en sala o mostrador y consulta su estado e historial.',
     tag: 'Pedidos',
     className: 'feature-main',
   },
   {
     icon: 'book',
-    title: 'Una carta a tu medida.',
-    text: 'Organiza productos, categorías, fotos y complementos para que tu equipo encuentre todo a la primera.',
+    title: 'Catálogo de productos',
+    text: 'Edita productos, categorías, fotos y complementos del menú.',
     tag: 'Tu catálogo',
   },
   {
     icon: 'store',
-    title: 'Un negocio. Varias sucursales.',
-    text: 'Mantén cada local organizado y consulta tus sucursales desde una misma cuenta empresarial.',
+    title: 'Varias sucursales',
+    text: 'Consulta cada sucursal desde la cuenta de tu empresa.',
     tag: 'Sucursales',
   },
   {
     icon: 'team',
-    title: 'El equipo conectado.',
+    title: 'Empleados y permisos',
     text: 'Invita a tus empleados y asigna a cada persona las sucursales y los permisos que necesita.',
     tag: 'Personas y roles',
   },
   {
     icon: 'table',
-    title: 'Un sitio para cada cliente.',
-    text: 'Activa mesas y reservas si las utilizas, o trabaja solo con pedidos para llevar. Tú eliges.',
+    title: 'Mesas y reservas',
+    text: 'Activa mesas y reservas por local o trabaja con pedidos para llevar.',
     tag: 'Mesas y reservas',
   },
   {
     icon: 'money',
-    title: 'Tus reglas, tus cuentas.',
+    title: 'Moneda, impuestos y descuentos',
     text: 'Configura la moneda, los impuestos y los descuentos que aplica tu empresa al registrar pedidos.',
     tag: 'Pagos y ajustes',
   },
   {
     icon: 'upload',
-    title: 'Tu menú, listo para empezar.',
-    text: 'Importa tus productos desde un archivo CSV o Excel y ahorra tiempo al preparar tu catálogo inicial.',
+    title: 'Importa tu catálogo',
+    text: 'Carga productos desde archivos CSV o Excel para preparar el catálogo.',
     tag: 'Importación',
     className: 'feature-import',
   },
@@ -54,13 +54,10 @@ export default function Features() {
         <div className="section-intro">
           <p className="eyebrow">Herramientas para el día a día</p>
           <h2 id="features-title">
-            Todo lo que tu equipo necesita.
-            <br />
-            Justo donde lo necesita.
+            Pedidos, catálogo, equipo y sucursales.
           </h2>
           <p>
-            Del primer café al último pedido. Un espacio para coordinar tu salón, tu carta
-            y a las personas que hacen que todo funcione.
+            Consulta los pedidos, actualiza el menú y administra los empleados de cada local.
           </p>
         </div>
         <div className="features-grid">

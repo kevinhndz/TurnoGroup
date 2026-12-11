@@ -7335,3 +7335,17 @@ body:has(.tg-app.tg-stitch) {
     border-top-left-radius: 0;
   }
 }
+
+/* La pantalla de pedido usa el ancho completo y no reserva una columna lateral. */
+.tg-stitch.tg-orders > .tg-order-header {
+  margin-left: 0;
+  margin-right: 0;
+  border-radius: 28px 28px 0 0;
+}
+.tg-stitch.tg-orders > .tg-order-main {
+  width: 100%;
+  margin: 0 auto;
+}
+.tg-stitch.tg-orders .tg-order-header > .tg-light-nav-wrap {
+  display: none;
+}

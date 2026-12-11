@@ -2,6 +2,7 @@
 .venv/
 .env.loadtest
 .auditoria.log
+.auditoria.log.*
 api-loadtest.log
 api-pool80.log
 resultados_pool80.json

@@ -23,8 +23,8 @@ export function CurvaVentas({ series, moneda }) {
     >
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#25a46b" stopOpacity=".22" />
-          <stop offset="100%" stopColor="#25a46b" stopOpacity="0" />
+          <stop offset="0%" stopColor="#D7F45B" stopOpacity=".22" />
+          <stop offset="100%" stopColor="#D7F45B" stopOpacity="0" />
         </linearGradient>
       </defs>
       {[35, 75, 115].map((y) => (
@@ -36,12 +36,12 @@ export function CurvaVentas({ series, moneda }) {
       <polyline
         points={linea}
         fill="none"
-        stroke="#25a46b"
+        stroke="#D7F45B"
         strokeWidth="3"
         strokeLinejoin="round"
       />
       {coords.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={series.length > 45 ? 1.5 : 3} fill="#25a46b">
+        <circle key={i} cx={x} cy={y} r={series.length > 45 ? 1.5 : 3} fill="#D7F45B">
           <title>
             {series[i].periodo}: {dinero(series[i].ventas, moneda)}
           </title>
@@ -75,13 +75,13 @@ export function HorasPedidos({ horas }) {
             points={puntos(horas[clave], max)
               .map((p) => p.join(','))
               .join(' ')}
-            stroke={i ? '#ff8a22' : '#8b3dff'}
+            stroke={i ? '#BEDA4E' : '#D7F45B'}
             fill="none"
             strokeWidth="2.5"
             strokeLinejoin="round"
           />
           {puntos(horas[clave], max).map(([x, y], hora) => (
-            <circle key={hora} cx={x} cy={y} r="3" fill={i ? '#ff8a22' : '#8b3dff'}>
+            <circle key={hora} cx={x} cy={y} r="3" fill={i ? '#BEDA4E' : '#D7F45B'}>
               <title>
                 {hora}:00 · {horas[clave][hora]} pedidos ·{' '}
                 {clave === 'actual' ? 'Actual' : 'Anterior'}

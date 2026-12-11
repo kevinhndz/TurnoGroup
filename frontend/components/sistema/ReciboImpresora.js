@@ -34,7 +34,7 @@ export default function ReciboImpresora({ pedido, empresa, fecha }) {
           <style>
             @page { size: 80mm auto; margin: 4mm; }
             * { box-sizing: border-box; }
-            body { margin: 0; padding: 16px; background: #f4eee4; color: #111; }
+            body { margin: 0; padding: 16px; background: #FFFFFF; color: #111; }
             .tg-receipt-paper {
               position: static; width: 72mm; max-width: 100%; margin: 0 auto;
               padding: 5mm; background: #fff; color: #111; box-shadow: none;
@@ -42,7 +42,7 @@ export default function ReciboImpresora({ pedido, empresa, fecha }) {
             }
             .tg-receipt-paper * { color: #111 !important; opacity: 1 !important; }
             .tg-receipt-paper > header { display: grid; justify-items: center; gap: 4px; padding-bottom: 12px; border-bottom: 1px dashed #333; text-align: center; }
-            .tg-receipt-paper > header strong { color: #581d2b !important; font-size: 16px; font-weight: 800; }
+            .tg-receipt-paper > header strong { color: #202124 !important; font-size: 16px; font-weight: 800; }
             .tg-receipt-date, .tg-receipt-thanks { text-align: center; }
             .tg-receipt-rule { margin: 9px 0; border-top: 1px dashed #333; }
             .tg-receipt-lines, .tg-receipt-sums { display: grid; gap: 6px; }

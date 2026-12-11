@@ -42,7 +42,12 @@ const textos = {
   ],
 };
 
-export default function Acceso({ modo = 'login', modal = false, cerrar }) {
+export default function Acceso({
+  modo = 'login',
+  modal = false,
+  cerrar,
+  paginaCompleta = false,
+}) {
   const router = useRouter();
   const { iniciar, iniciarGoogle, setRegistro } = usarSesion();
   const [visible, setVisible] = useState(false);
@@ -181,8 +186,8 @@ export default function Acceso({ modo = 'login', modal = false, cerrar }) {
 
   return (
     <main
-      id={modal ? undefined : 'contenido'}
-      className={`tg-auth${modal ? ' tg-auth-modal' : ''}`}
+      id={modal && !paginaCompleta ? undefined : 'contenido'}
+      className={`tg-auth${modal ? ' tg-auth-modal' : ''}${paginaCompleta ? ' tg-auth-stitch' : ''}`}
     >
       {reactivacion && (
         <Modal
@@ -244,7 +249,7 @@ export default function Acceso({ modo = 'login', modal = false, cerrar }) {
           <button
             type="button"
             className="tg-auth-close"
-            onClick={cerrar}
+            onClick={cerrar || (() => router.replace('/'))}
             aria-label="Cerrar acceso"
           >
             <Icon name="close" />

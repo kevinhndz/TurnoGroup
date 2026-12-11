@@ -10,21 +10,21 @@
   min-height: 580px;
   margin: 22px auto 0;
   padding: 74px 48px 54px;
-  border: 11px solid #614238;
+  border: 11px solid #d7f45b;
   border-radius: 42% / 5%;
   background:
-    radial-gradient(ellipse at 50% 32%, #b99076a6, transparent 60%),
+    radial-gradient(ellipse at 50% 32%, #d7f45ba6, transparent 60%),
     repeating-linear-gradient(
       98deg,
       transparent 0 72px,
-      #44271e24 73px 75px,
+      #20212424 73px 75px,
       transparent 76px 153px
     ),
-    linear-gradient(115deg, #8f614e, #ae8167 45%, #825543);
+    linear-gradient(115deg, #d7f45b, #d7f45b 45%, #d7f45b);
   box-shadow:
-    inset 0 0 0 2px #d3ab8c70,
-    inset 0 25px 45px #4b2b2555,
-    0 32px 55px #3b211e30;
+    inset 0 0 0 2px #d7f45b70,
+    inset 0 25px 45px #20212455,
+    0 32px 55px #20212430;
 }
 
 .tg-catalog-table::before {
@@ -32,7 +32,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: radial-gradient(ellipse at center, transparent 25%, #3c201c36 100%);
+  background: radial-gradient(ellipse at center, transparent 25%, #20212436 100%);
   pointer-events: none;
 }
 
@@ -42,7 +42,7 @@
   color: #fff0d6;
   font: 700 10px/1.2 var(--sans);
   letter-spacing: 0.22em;
-  text-shadow: 0 1px 2px #32170f;
+  text-shadow: 0 1px 2px #202124;
 }
 .tg-catalog-table-mark {
   top: 27px;
@@ -60,12 +60,12 @@
   right: 7%;
   width: 175px;
   aspect-ratio: 1;
-  border: 14px solid #f3e4d2;
+  border: 14px solid #d1d2d5;
   border-radius: 50%;
-  background: radial-gradient(circle at 45% 45%, #654135, #30201e 68%);
+  background: radial-gradient(circle at 45% 45%, #d7f45b, #202124 68%);
   box-shadow:
     0 7px 0 #ddc9b2,
-    0 17px 20px #2e171850;
+    0 17px 20px #20212450;
   pointer-events: none;
 }
 
@@ -110,7 +110,7 @@
 }
 
 .tg-catalog-object:focus-visible {
-  outline: 3px solid #fff4df;
+  outline: 3px solid #d1d2d5;
   outline-offset: 8px;
   border-radius: 12px;
 }
@@ -124,11 +124,11 @@
   transition:
     transform 320ms ease,
     filter 320ms ease;
-  filter: drop-shadow(10px 18px 11px #351b1a70);
+  filter: drop-shadow(10px 18px 11px #20212470);
 }
 .tg-catalog-object:is(:hover, :focus-visible) .tg-catalog-prop {
   transform: translateY(-13px) rotate(-2deg);
-  filter: drop-shadow(13px 24px 13px #351b1a80);
+  filter: drop-shadow(13px 24px 13px #20212480);
 }
 .tg-catalog-object.is-opening .tg-catalog-prop {
   transform: translateY(-23px) scale(1.04);
@@ -141,7 +141,7 @@
   gap: 6px;
   min-height: 108px;
   padding: 17px 12px 8px;
-  text-shadow: 0 1px 3px #351b1a;
+  text-shadow: 0 1px 3px #202124;
 }
 .tg-catalog-object-caption strong {
   font: 600 clamp(19px, 2vw, 25px)/1.2 var(--serif, Georgia, serif);
@@ -152,7 +152,7 @@
 }
 .tg-catalog-object-caption > span {
   margin-top: 4px;
-  color: #ffe1bf;
+  color: #292a2e;
   font: 700 10px/1.3 var(--sans);
   letter-spacing: 0.06em;
 }
@@ -177,9 +177,9 @@
 }
 .tg-catalog-menu-page {
   left: 7%;
-  background: repeating-linear-gradient(#f5eadb 0 32px, #d7b89d 33px 34px);
-  border: 5px solid #f5eadb;
-  box-shadow: 5px 5px 0 #5c2c29;
+  background: repeating-linear-gradient(#e5e6e8 0 32px, #d7f45b 33px 34px);
+  border: 5px solid #d1d2d5;
+  box-shadow: 5px 5px 0 #202124;
 }
 .tg-catalog-menu-cover {
   display: flex;
@@ -188,10 +188,10 @@
   justify-content: space-between;
   padding: 34px 12px 28px;
   color: #ffe9d2;
-  border: 1px solid #b97968;
-  border-left: 11px solid #6b3131;
-  background: linear-gradient(145deg, #a44d46, #6b3137 58%, #45242b);
-  box-shadow: inset 3px 0 8px #d4877870;
+  border: 1px solid #d7f45b;
+  border-left: 11px solid #202124;
+  background: linear-gradient(145deg, #202124, #202124 58%, #e5e6e8);
+  box-shadow: inset 3px 0 8px #d7f45b70;
   transform-origin: left center;
   transition: transform 400ms ease;
 }
@@ -208,7 +208,7 @@
 .tg-catalog-menu-cover i {
   width: 55px;
   height: 2px;
-  background: #e8bda4;
+  background: #d7f45b;
 }
 .tg-catalog-object--productos.is-opening .tg-catalog-menu-cover {
   transform: rotateY(-72deg);
@@ -222,10 +222,10 @@
   position: absolute;
   inset: 17px 3px 3px;
   border-radius: 5px;
-  border: 1px solid #d4b793;
+  border: 1px solid #d7f45b;
 }
 .tg-catalog-index-art > i {
-  background: #ead7bb;
+  background: #e5e6e8;
   transition: transform 350ms ease;
 }
 .tg-catalog-index-art > i:first-child {
@@ -240,10 +240,10 @@
   align-items: flex-start;
   justify-content: space-between;
   padding: 30px 19px;
-  color: #4a2a29;
+  color: #202124;
   background:
-    linear-gradient(90deg, #d78b69 0 8px, transparent 8px),
-    repeating-linear-gradient(#f7ead6 0 34px, #e2ccb1 35px 36px);
+    linear-gradient(90deg, #d7f45b 0 8px, transparent 8px),
+    repeating-linear-gradient(#e5e6e8 0 34px, #e5e6e8 35px 36px);
 }
 .tg-catalog-index-art b {
   font: 600 24px/1.1 var(--serif, Georgia, serif);
@@ -262,9 +262,9 @@
 
 .tg-catalog-ticket-art {
   height: 245px;
-  border: 11px solid #5c3930;
+  border: 11px solid #202124;
   border-radius: 12px;
-  background: #6a4538;
+  background: #d7f45b;
   transform: rotate(-5deg);
 }
 .tg-catalog-ticket-art > i {
@@ -274,7 +274,7 @@
   left: 50%;
   width: 62px;
   height: 27px;
-  border: 5px solid #b9b1a4;
+  border: 5px solid #d1d2d5;
   border-radius: 10px;
   background: #363536;
   transform: translateX(-50%);
@@ -286,8 +286,8 @@
   gap: 18px;
   height: 100%;
   padding: 35px 17px 20px;
-  color: #45302b;
-  background: #f4eadb;
+  color: #202124;
+  background: #e5e6e8;
   transition: transform 350ms ease;
 }
 .tg-catalog-ticket-art b {
@@ -297,7 +297,7 @@
 .tg-catalog-ticket-art em {
   width: 100%;
   padding-bottom: 6px;
-  border-bottom: 1px solid #d2bca7;
+  border-bottom: 1px solid #d1d2d5;
   font: 600 11px/1.1 var(--sans);
   font-style: normal;
   text-align: left;
@@ -307,16 +307,16 @@
 }
 
 html[data-tema='glass'] .tg-catalog-table {
-  border-color: #3d2927;
+  border-color: #202124;
   background:
-    radial-gradient(ellipse at 50% 30%, #8b5c4c98, transparent 65%),
+    radial-gradient(ellipse at 50% 30%, #d7f45b98, transparent 65%),
     repeating-linear-gradient(
       98deg,
       transparent 0 72px,
-      #26181742 73px 75px,
+      #20212442 73px 75px,
       transparent 76px 153px
     ),
-    linear-gradient(115deg, #65413b, #795348 45%, #503334);
+    linear-gradient(115deg, #d7f45b, #d7f45b 45%, #202124);
 }
 html[data-tema='glass'] .tg-catalog-entry .tg-section-heading p {
   color: #e5d5c7;

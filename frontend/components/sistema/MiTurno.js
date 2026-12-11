@@ -171,7 +171,7 @@ export default function MiTurno() {
             <span
               style={{
                 width: `${Math.min(100, (segundos / (maximo * 60)) * 100)}%`,
-                background: restante < 0 ? '#b91c1c' : undefined,
+                background: restante < 0 ? '#B4232B' : undefined,
               }}
             />
           </div>

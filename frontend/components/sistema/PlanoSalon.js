@@ -3,11 +3,11 @@
 import { useState } from 'react';
 
 export const estadosSalon = {
-  Libre: ['Libre', '#dcebd7', '#3a6140'],
-  Ocupada: ['Ocupada', '#e4e4e6', '#6b6870'],
-  Reservada: ['Reservada', '#f9e6c8', '#835716'],
-  Limpieza: ['Limpieza', '#e8dcf2', '#72537c'],
-  FueraServicio: ['Fuera de servicio', '#f2dce0', '#984655'],
+  Libre: ['Libre', '#FFFFFF', '#202124'],
+  Ocupada: ['Ocupada', '#222226', '#FFFFFF'],
+  Reservada: ['Reservada', '#BEDA4E', '#202124'],
+  Limpieza: ['Limpieza', '#E5E6E8', '#202124'],
+  FueraServicio: ['Fuera de servicio', '#777981', '#FFFFFF'],
 };
 export const horaSalon = (fecha, zona) =>
   new Date(fecha + (/Z$|[+-]\d\d:\d\d$/.test(fecha) ? '' : 'Z')).toLocaleTimeString(
@@ -217,7 +217,7 @@ export default function PlanoSalon({
               Aún no hay mesas en esta zona
             </text>
           )}
-          <path d="M 500 870 L 740 870" stroke="#a2707b" strokeWidth="4" />
+          <path d="M 500 870 L 740 870" stroke="#202124" strokeWidth="4" />
           <text x="620" y="892" textAnchor="middle" className="tg-salon-table-caption">
             ENTRADA
           </text>

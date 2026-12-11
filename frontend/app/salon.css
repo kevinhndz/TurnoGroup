@@ -1,6 +1,6 @@
 .tg-salon {
   --salon-vino: #202124;
-  --salon-borde: #D7F45B40;
+  --salon-borde: #d7f45b40;
 }
 .tg-salon-toolbar {
   display: flex;
@@ -40,7 +40,7 @@
   border: 1px solid var(--salon-borde);
   border-radius: 24px;
   overflow: hidden;
-  background: #E5E6E8;
+  background: #e5e6e8;
   color: #202124;
   min-width: 0;
 }
@@ -150,8 +150,8 @@
   overflow: auto;
 }
 .tg-salon-block {
-  border-left: 3px solid #D1D2D5;
-  background: #E5E6E8;
+  border-left: 3px solid #d1d2d5;
+  background: #e5e6e8;
   padding: 12px;
   border-radius: 0 10px 10px 0;
 }
@@ -181,8 +181,8 @@
 }
 .tg-salon-estimate {
   padding: 14px;
-  background: #D7F45B12;
-  border: 1px solid #D7F45B40;
+  background: #d7f45b12;
+  border: 1px solid #d7f45b40;
   border-radius: 12px;
   font-size: 13px;
   line-height: 1.7;
@@ -203,7 +203,7 @@
 }
 .tg-salon-empty > span {
   font-size: 50px;
-  color: #292A2E;
+  color: #292a2e;
 }
 .tg-salon-wait,
 .tg-salon-event,
@@ -236,9 +236,9 @@
   align-items: center;
   min-height: 42px;
   padding: 9px 13px;
-  border: 1px solid #D1D2D5;
+  border: 1px solid #d1d2d5;
   border-radius: 8px;
-  background: #E5E6E8;
+  background: #e5e6e8;
   color: #202124;
   cursor: pointer;
   list-style: none;
@@ -248,7 +248,7 @@
 }
 .tg-hora-reserva summary:focus-visible,
 .tg-hora-reserva-lista button:focus-visible {
-  outline: 3px solid #87964D;
+  outline: 3px solid #87964d;
   outline-offset: 2px;
 }
 .tg-hora-reserva-panel {
@@ -258,9 +258,9 @@
   left: 0;
   width: min(360px, calc(100vw - 40px));
   padding: 17px;
-  border: 1px solid #D1D2D5;
+  border: 1px solid #d1d2d5;
   border-radius: 16px;
-  background: #E5E6E8;
+  background: #e5e6e8;
   box-shadow: 0 18px 45px #3a192730;
 }
 .tg-hora-reserva-panel > strong,
@@ -281,9 +281,9 @@
 .tg-hora-reserva-lista button {
   min-height: 38px;
   padding: 5px;
-  border: 1px solid #D1D2D5;
+  border: 1px solid #d1d2d5;
   border-radius: 8px;
-  background: #E5E6E8;
+  background: #e5e6e8;
   color: #202124;
   cursor: pointer;
 }
@@ -296,7 +296,7 @@
 .tg-modal:has(.tg-reservation-history) {
   width: min(700px, calc(100% - 32px));
   padding: 28px;
-  border-color: #D1D2D5;
+  border-color: #d1d2d5;
   border-radius: 18px;
 }
 .tg-modal:has(.tg-reservation-history) > header {
@@ -326,7 +326,7 @@
   bottom: 19px;
   left: 8px;
   width: 1px;
-  background: #E5E6E8;
+  background: #e5e6e8;
   content: '';
 }
 .tg-reservation-timeline-item {
@@ -341,7 +341,7 @@
   width: 17px;
   height: 17px;
   margin-top: 17px;
-  border: 4px solid #D1D2D5;
+  border: 4px solid #d1d2d5;
   border-radius: 50%;
   background: #202124;
   box-shadow: 0 0 0 1px #d8bdb1;
@@ -349,9 +349,9 @@
 .tg-reservation-timeline-card {
   min-width: 0;
   padding: 15px 17px;
-  border: 1px solid #D1D2D5;
+  border: 1px solid #d1d2d5;
   border-radius: 13px;
-  background: #E5E6E8;
+  background: #e5e6e8;
 }
 .tg-reservation-timeline-heading {
   display: flex;
@@ -383,7 +383,7 @@
   display: grid;
   gap: 6px;
   padding: 24px;
-  border: 1px dashed #D1D2D5;
+  border: 1px dashed #d1d2d5;
   border-radius: 13px;
   color: #72665e;
   text-align: center;
@@ -428,7 +428,7 @@
 .tg-public-booking-brand span {
   font: 12px var(--sans);
   letter-spacing: 2px;
-  color: #292A2E;
+  color: #292a2e;
 }
 .tg-public-confirm {
   text-align: center;
@@ -503,7 +503,7 @@ html[data-tema='glass'] .tg-salon-seat .tg-salon-table-caption {
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 1px solid #D7F45B;
+  border: 1px solid #d7f45b;
   border-radius: 50%;
 }
 .tg-reserva-pasos [aria-current='step'] {
@@ -516,7 +516,7 @@ html[data-tema='glass'] .tg-salon-seat .tg-salon-table-caption {
 }
 .tg-reserva-horarios {
   margin-top: 24px;
-  border-top: 1px solid #D7F45B40;
+  border-top: 1px solid #d7f45b40;
   padding-top: 16px;
 }
 .tg-reserva-horarios summary {
@@ -540,7 +540,7 @@ html[data-tema='glass'] .tg-salon-seat .tg-salon-table-caption {
   gap: 10px;
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid #D1D2D5;
+  border-top: 1px solid #d1d2d5;
 }
 .tg-hora-exacta label {
   display: grid;
@@ -555,9 +555,9 @@ html[data-tema='glass'] .tg-salon-seat .tg-salon-table-caption {
   min-width: 0;
   max-width: 100%;
   padding: 9px;
-  border: 1px solid #D1D2D5;
+  border: 1px solid #d1d2d5;
   border-radius: 8px;
-  background: #E5E6E8;
+  background: #e5e6e8;
   color: #202124;
 }
 .tg-hora-exacta .tg-button {

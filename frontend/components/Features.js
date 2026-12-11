@@ -53,11 +53,10 @@ export default function Features() {
       <div className="container">
         <div className="section-intro">
           <p className="eyebrow">Herramientas para el día a día</p>
-          <h2 id="features-title">
-            Pedidos, catálogo, equipo y sucursales.
-          </h2>
+          <h2 id="features-title">Pedidos, catálogo, equipo y sucursales.</h2>
           <p>
-            Consulta los pedidos, actualiza el menú y administra los empleados de cada local.
+            Consulta los pedidos, actualiza el menú y administra los empleados de cada
+            local.
           </p>
         </div>
         <div className="features-grid">

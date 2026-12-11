@@ -14,7 +14,7 @@ export const metadata = {
     'Organiza los pedidos, el catálogo y las sucursales de tu restaurante o cafetería con Turno Group. Empieza con un mes de prueba gratis.',
   applicationName: 'Turno Group',
   openGraph: {
-  title: 'Turno Group | Pedidos y sucursales',
+    title: 'Turno Group | Pedidos y sucursales',
     description:
       'Registra pedidos, administra el catálogo y consulta sucursales desde una cuenta para tu restaurante o cafetería.',
     siteName: 'Turno Group',

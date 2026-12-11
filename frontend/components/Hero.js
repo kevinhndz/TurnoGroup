@@ -16,8 +16,8 @@ export default function Hero() {
             sistema.
           </h1>
           <p>
-            Configura el menú, invita a tu equipo y consulta los pedidos de cada local desde tu
-            cuenta.
+            Configura el menú, invita a tu equipo y consulta los pedidos de cada local
+            desde tu cuenta.
           </p>
           <div className="hero-actions">
             <ActionButton arrow />

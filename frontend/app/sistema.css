@@ -7172,11 +7172,9 @@ body:has(.tg-app.tg-stitch) {
 @keyframes tg-panel-enter {
   from {
     opacity: 0;
-    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 .tg-stitch .tg-main > * {
